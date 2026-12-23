@@ -38,13 +38,13 @@
   --sihua-ke: #1677ff;        /* 科：蓝 */
   --sihua-ji: #d92b2b;        /* 忌：红 */
 
-  /* 运限层级分色 (生年/大限/流年/流月/流日/流时) */
+  /* 运限层级分色 (严格对齐文墨天机：生红 / 大绿 / 年蓝 / 月橙 / 日紫 / 时青) */
   --lvl-natal: #d02828;       /* 生年：红 */
   --lvl-decadal: #1d8a4b;     /* 大限：绿 */
   --lvl-year: #1677ff;        /* 流年：蓝 */
   --lvl-xiaoxian: #5c6bc0;    /* 小限：靛蓝 */
-  --lvl-month: #8e24aa;       /* 流月：紫 */
-  --lvl-day: #df6500;         /* 流日：橙 */
+  --lvl-month: #e67e22;       /* 流月：橙 (与文墨截图一致) */
+  --lvl-day: #8e24aa;         /* 流日：紫 */
   --lvl-hour: #00838f;        /* 流时：青 */
 
   /* 八字五行色 (严格参考文墨天机) */
@@ -349,46 +349,53 @@ html, body {
   background: var(--sihua-ji);
 }
 
-/* 流曜行 */
-.transit-stars-line {
+/* 右对齐竖排流曜 (参考文墨天机：月鸾/月禄/年禄/大禄，固定占位不撑高宫格) */
+.v-tstars-row {
   display: flex;
-  flex-wrap: wrap;
-  gap: 1px 2px;
-  margin-top: 1px;
-  line-height: 1.02;
+  flex-direction: row;
+  justify-content: flex-end;
+  align-items: flex-end;
+  gap: 1px;
+  width: 100%;
+  overflow: hidden;
 }
 
-.t-star {
-  font-size: clamp(7.5px, 1.8vw, 9.2px);
-  padding: 0 1.5px;
-  border-radius: 2px;
+.v-tstar {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-size: clamp(8px, 2.05vw, 10.5px);
+  line-height: 1;
+  letter-spacing: -0.5px;
+  font-weight: 500;
   white-space: nowrap;
 }
 
-.t-star.lvl-decadal { color: var(--lvl-decadal); background: rgba(29, 138, 75, 0.08); }
-.t-star.lvl-year { color: var(--lvl-year); background: rgba(22, 119, 255, 0.08); }
-.t-star.lvl-month { color: var(--lvl-month); background: rgba(142, 36, 170, 0.08); }
-.t-star.lvl-day { color: var(--lvl-day); background: rgba(223, 101, 0, 0.1); }
+.v-tstar.lvl-decadal { color: var(--lvl-decadal); }
+.v-tstar.lvl-year { color: var(--lvl-year); }
+.v-tstar.lvl-month { color: var(--lvl-month); }
+.v-tstar.lvl-day { color: var(--lvl-day); }
 
-/* ---------- 宫内中部：身宫徽章 + 运限宫名 + 流年/小限岁数 ---------- */
+/* ---------- 宫内中部：身宫徽章 + 岁数 / 右对齐竖排流曜 ---------- */
 .palace-mid {
-  margin: 2px 0;
+  margin: 1px 0;
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  justify-content: flex-end;
+  flex: 1 1 auto;
+  min-height: 18px;
 }
 
 .shen-pill {
   position: absolute;
   right: 0;
-  top: -12px;
+  top: -8px;
   border: 1px solid var(--shen-color);
   color: var(--shen-color);
   background: #ffffff;
   border-radius: 3px;
-  font-size: clamp(8.5px, 2vw, 10px);
-  line-height: 1.05;
+  font-size: clamp(8px, 1.95vw, 9.5px);
+  line-height: 1.02;
   padding: 1px 1px;
   writing-mode: vertical-rl;
   text-orientation: upright;
@@ -396,80 +403,31 @@ html, body {
   z-index: 2;
 }
 
-.transit-labels-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px;
-  margin-bottom: 1px;
-}
-
-.t-palace-tag {
-  font-size: clamp(8.5px, 2.1vw, 10px);
-  font-weight: 600;
-  padding: 0 3px;
-  border-radius: 2px;
-  line-height: 1.25;
-  white-space: nowrap;
-}
-
-.t-palace-tag.lvl-decadal { color: var(--lvl-decadal); background: rgba(29, 138, 75, 0.12); }
-.t-palace-tag.lvl-year { color: var(--lvl-year); background: rgba(22, 119, 255, 0.12); }
-.t-palace-tag.lvl-xiaoxian { color: var(--lvl-xiaoxian); background: rgba(92, 107, 192, 0.1); }
-.t-palace-tag.lvl-month { color: var(--lvl-month); background: rgba(142, 36, 170, 0.12); }
-.t-palace-tag.lvl-day { color: var(--lvl-day); background: rgba(223, 101, 0, 0.14); }
-.t-palace-tag.lvl-hour { color: var(--lvl-hour); background: rgba(0, 131, 143, 0.12); }
-
-.t-palace-tag.is-ming {
-  color: #ffffff;
-}
-.t-palace-tag.is-ming.lvl-decadal { background: var(--lvl-decadal); }
-.t-palace-tag.is-ming.lvl-year { background: var(--lvl-year); }
-.t-palace-tag.is-ming.lvl-month { background: var(--lvl-month); }
-.t-palace-tag.is-ming.lvl-day { background: var(--lvl-day); }
-.t-palace-tag.is-ming.lvl-hour { background: var(--lvl-hour); }
-
-/* 流年盘十二宫流月标注 (正月..腊月) */
-.t-month-badge {
-  font-size: clamp(8.5px, 2.05vw, 10px);
-  font-weight: 600;
-  color: var(--lvl-month);
-  border: 1px solid rgba(142, 36, 170, 0.45);
-  background: rgba(142, 36, 170, 0.06);
-  border-radius: 2px;
-  padding: 0 3px;
-  line-height: 1.2;
-  white-space: nowrap;
-}
-
-.t-month-badge.is-active-m {
-  background: var(--lvl-month);
-  color: #ffffff;
-  border-color: var(--lvl-month);
-}
-
 .ages-text {
-  font-size: clamp(7.5px, 1.85vw, 9.5px);
+  font-size: clamp(7.2px, 1.8vw, 9.2px);
   color: #555555;
-  line-height: 1.18;
+  line-height: 1.15;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* ---------- 宫内底部：三栏 (神煞 | 大限与宫名 | 长生与干支) ---------- */
+/* ---------- 宫内底部：三栏固定三行高度 (神煞 | 运限叠宫名 | 长生与干支) ---------- */
 .palace-foot {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 2px;
   margin-top: 1px;
+  min-height: 36px;
 }
 
 .foot-left {
   display: flex;
   flex-direction: column;
+  justify-content: flex-end;
   font-size: clamp(8px, 2vw, 10px);
-  line-height: 1.12;
+  line-height: 1.14;
   white-space: nowrap;
   min-width: 0;
 }
@@ -487,6 +445,44 @@ html, body {
   min-width: 0;
 }
 
+/* 运限激活时的双栏紧凑底栏 (左:日/月 右:年/大/本宫，严格对齐三行高度不跳动) */
+.foot-transit-wrap {
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 3px;
+  padding-right: 2px;
+}
+
+.foot-sub-col,
+.foot-main-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-end;
+  line-height: 1.14;
+}
+
+.tp-lbl {
+  font-size: clamp(9.5px, 2.4vw, 12px);
+  font-weight: 600;
+  white-space: nowrap;
+  line-height: 1.14;
+}
+
+.tp-lbl.lvl-decadal { color: var(--lvl-decadal); }
+.tp-lbl.lvl-year { color: var(--lvl-year); }
+.tp-lbl.lvl-month { color: var(--lvl-month); }
+.tp-lbl.lvl-day { color: var(--lvl-day); }
+.tp-lbl.lvl-hour { color: var(--lvl-hour); }
+.tp-lbl.lvl-xiaoxian { color: var(--lvl-xiaoxian); font-size: clamp(8px, 2vw, 10px); }
+
+.tp-lbl.is-ming {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 1px;
+}
+
 .decadal-range {
   font-size: clamp(9px, 2.3vw, 11.5px);
   color: #111111;
@@ -495,11 +491,18 @@ html, body {
 }
 
 .palace-name {
-  font-size: clamp(11px, 2.8vw, 13.5px);
+  font-size: clamp(10.5px, 2.65vw, 13px);
   font-weight: 700;
   color: var(--palace-name);
-  line-height: 1.15;
+  line-height: 1.14;
   white-space: nowrap;
+}
+
+.palace-name.is-shen-pair em {
+  font-style: normal;
+  font-weight: 400;
+  margin: 0 0.5px;
+  opacity: 0.7;
 }
 
 .foot-right {
@@ -702,41 +705,24 @@ html, body {
   color: #666666;
 }
 
-/* 当前运限激活信息条 (细化到流日时显示) */
-.active-transit-pill {
+/* 中宫底部固定区 (单行状态 + 文墨经典六色[本|限|年|月|日|时]切换条) */
+.center-bottom-area {
   width: 100%;
-  margin-top: 3px;
-  background: rgba(242, 248, 255, 0.92);
-  border: 1px solid #c5dcf7;
-  border-radius: 4px;
-  padding: 2px 5px;
-  font-size: clamp(8.2px, 2.05vw, 10px);
-  color: #1f3b5c;
-  line-height: 1.28;
-  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
 }
 
-.active-transit-pill strong {
-  color: #c02020;
-}
-
-/* 点击宫位即时宫干四化速览条 */
-.palace-sihua-bar {
-  width: 100%;
-  margin-top: 2px;
-  background: rgba(255, 252, 240, 0.94);
-  border: 1px solid #e7d8b1;
-  border-radius: 4px;
-  padding: 2px 4px;
-  font-size: clamp(7.8px, 1.95vw, 9.8px);
-  color: #333333;
+.center-transit-line {
+  font-size: clamp(9.5px, 2.4vw, 11.5px);
+  color: #222222;
+  font-weight: 500;
   line-height: 1.25;
-  text-align: center;
-}
-
-.palace-sihua-bar small {
-  font-size: 0.88em;
-  opacity: 0.82;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 
 /* 中宫快捷微调栏 [日↑][日↓][天盘▽][时↑][时↓] */
@@ -745,18 +731,17 @@ html, body {
   align-items: center;
   justify-content: center;
   gap: 0;
-  margin-top: 2px;
 }
 
 .step-btn {
-  border: 1px solid #8a8a8a;
+  border: 1px solid #969ba3;
   border-right-width: 0;
-  background: linear-gradient(180deg, #f9f9f9 0%, #e5e5e5 100%);
+  background: linear-gradient(180deg, #fafafa 0%, #e7e9ec 100%);
   color: #1f1f1f;
-  font-size: clamp(9.5px, 2.45vw, 12px);
-  padding: 2px clamp(4px, 1.3vw, 8px);
+  font-size: clamp(9px, 2.3vw, 11.5px);
+  padding: 1.5px clamp(4px, 1.2vw, 8px);
   cursor: pointer;
-  line-height: 1.35;
+  line-height: 1.3;
   white-space: nowrap;
 }
 
@@ -764,91 +749,66 @@ html, body {
 .step-btn:last-child { border-right-width: 1px; border-radius: 0 2px 2px 0; }
 .step-btn:active { background: #d5d5d5; }
 
-.self-legend {
-  font-size: clamp(8.5px, 2.2vw, 10.5px);
-  color: #444444;
-  margin-top: 2px;
-  white-space: nowrap;
+/* 文墨六色运限快捷条 [本|限|年|月|日|时] */
+.wm-level-bar {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  width: 96%;
+  border: 1px solid #b8bec7;
+  border-radius: 2px;
+  overflow: hidden;
+  background: #eceef1;
 }
+
+.wm-lvl-btn {
+  border: none;
+  border-right: 1px solid #c5cad2;
+  background: #e9ebee;
+  color: #333333;
+  font-size: clamp(10.5px, 2.7vw, 13px);
+  font-weight: 600;
+  padding: 2.5px 0;
+  cursor: pointer;
+  line-height: 1.25;
+  font-family: inherit;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.wm-lvl-btn:last-child { border-right: none; }
+.wm-lvl-btn:hover { background: #dde2e9; }
+
+.wm-lvl-btn.lvl-natal.active { background: #6b7280; color: #ffffff; }
+.wm-lvl-btn.lvl-decadal.active { background: var(--lvl-decadal); color: #ffffff; }
+.wm-lvl-btn.lvl-year.active { background: var(--lvl-year); color: #ffffff; }
+.wm-lvl-btn.lvl-month.active { background: var(--lvl-month); color: #ffffff; }
+.wm-lvl-btn.lvl-day.active { background: var(--lvl-day); color: #ffffff; }
+.wm-lvl-btn.lvl-hour.active { background: var(--lvl-hour); color: #ffffff; }
 
 .lg-lu { color: var(--sihua-lu); font-weight: 600; }
 .lg-quan { color: var(--sihua-quan); font-weight: 600; }
 .lg-ke { color: var(--sihua-ke); font-weight: 600; }
 .lg-ji { color: var(--sihua-ji); font-weight: 600; }
 
-/* ---------- 运限五排选择条 (一键今运 + 大限 / 流年小限 / 流月 / 流日 / 流时) ---------- */
+/* ---------- 运限五排选择条 (参考文墨天机：大限 / 流年小限 / 流月 / 3x10 流日宫格 / 流时) ---------- */
 .transit-bar {
   border-top: 1px solid #b8bcc0;
   background: #f5f5f5;
   user-select: none;
 }
 
-.quick-transit-bar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 8px;
-  background: #eef1f5;
-  border-bottom: 1px solid #c9cdd2;
-}
-
-.qt-title {
-  font-size: 11px;
-  font-weight: 600;
-  color: #444444;
-  white-space: nowrap;
-}
-
-.qt-btns {
-  flex: 1;
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 4px;
-}
-
-.qt-btn {
-  border: 1px solid #cfd5de;
-  background: #ffffff;
-  color: #333333;
-  border-radius: 4px;
-  font-size: 11.5px;
-  font-weight: 500;
-  padding: 3px 2px;
-  cursor: pointer;
-  line-height: 1.25;
-  text-align: center;
-  white-space: nowrap;
-  font-family: inherit;
-  transition: background-color 0.12s ease, border-color 0.12s ease;
-}
-
-.qt-btn:hover {
-  background: #f0f6ff;
-  border-color: #9bc2ff;
-}
-
-.qt-btn.active {
-  background: #c8232c;
-  color: #ffffff;
-  border-color: #c8232c;
-  font-weight: 600;
-}
-
-.qt-btn.lvl-decadal.active { background: var(--lvl-decadal); border-color: var(--lvl-decadal); }
-.qt-btn.lvl-year.active { background: var(--lvl-year); border-color: var(--lvl-year); }
-.qt-btn.lvl-month.active { background: var(--lvl-month); border-color: var(--lvl-month); }
-.qt-btn.lvl-day.active { background: var(--lvl-day); border-color: var(--lvl-day); }
-.qt-btn.lvl-hour.active { background: var(--lvl-hour); border-color: var(--lvl-hour); }
-
 .transit-row {
   display: flex;
   align-items: stretch;
   border-bottom: 1px solid #c9cdd2;
-  min-height: 33px;
+  min-height: 30px;
+}
+
+.transit-row-day {
+  min-height: auto;
 }
 
 .transit-label {
-  flex: 0 0 42px;
+  flex: 0 0 38px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -856,9 +816,9 @@ html, body {
   font-size: 11px;
   font-weight: 600;
   color: #222222;
-  background: #ebebeb;
+  background: #ededed;
   border-right: 1px solid #c9cdd2;
-  line-height: 1.15;
+  line-height: 1.12;
   cursor: pointer;
 }
 
@@ -877,18 +837,18 @@ html, body {
 
 .t-cell {
   flex: 0 0 auto;
-  min-width: 58px;
-  padding: 3px 6px;
+  min-width: 48px;
+  padding: 2px 4px;
   border-right: 1px solid #d4d7dc;
   background: #f5f5f5;
-  color: #333333;
+  color: #222222;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   text-align: center;
-  line-height: 1.2;
+  line-height: 1.14;
   position: relative;
   border-top: none;
   border-bottom: none;
@@ -896,59 +856,114 @@ html, body {
   font-family: inherit;
 }
 
+.t-cell-hour {
+  min-width: 40px;
+  padding: 4px 4px;
+}
+
 .t-cell:hover {
-  background: #e9f2ff;
+  background: #e6f0ff;
 }
 
 .t-cell.active {
-  background: #d8ebff;
-  color: #0b57d0;
-  box-shadow: inset 0 -2px 0 #1677ff;
+  background: #6da5f5;
+  color: #ffffff;
 }
 
-.t-cell.active.lvl-decadal { background: #dff4e7; color: #146c3a; box-shadow: inset 0 -2px 0 var(--lvl-decadal); }
-.t-cell.active.lvl-year { background: #dbeeff; color: #0e58c8; box-shadow: inset 0 -2px 0 var(--lvl-year); }
-.t-cell.active.lvl-month { background: #f2e1f8; color: #6e1a86; box-shadow: inset 0 -2px 0 var(--lvl-month); }
-.t-cell.active.lvl-day { background: #ffeedc; color: #b95200; box-shadow: inset 0 -2px 0 var(--lvl-day); }
-.t-cell.active.lvl-hour { background: #ddf3f5; color: #006670; box-shadow: inset 0 -2px 0 var(--lvl-hour); }
+.t-cell.active .t-cell-sub {
+  color: #ffffff;
+  opacity: 0.95;
+}
 
 .t-cell-main {
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 500;
   white-space: nowrap;
 }
 
 .t-cell-sub {
   font-size: 9.5px;
-  color: #666666;
+  color: #555555;
   white-space: nowrap;
 }
 
-.t-cell.active .t-cell-sub {
-  color: inherit;
-  opacity: 0.85;
+.t-cell.is-today::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #d92b2b;
 }
 
-.t-cell.is-today::after {
-  content: '今';
-  position: absolute;
-  top: 1px;
-  right: 2px;
-  font-size: 8px;
+/* 流日 3x10 紧凑日历宫格 (初一~三十一屏全显，参考文墨天机) */
+.day-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  grid-template-rows: repeat(3, 1fr);
+  background: #f5f5f5;
+}
+
+.day-cell {
+  border: none;
+  border-right: 1px solid #d4d7dc;
+  border-bottom: 1px solid #d4d7dc;
+  background: #f5f5f5;
+  color: #222222;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 4px 0;
+  text-align: center;
+  cursor: pointer;
+  line-height: 1.15;
+  font-family: inherit;
+  position: relative;
+}
+
+.day-cell:nth-child(10n) {
+  border-right: none;
+}
+
+.day-cell:nth-child(n+21) {
+  border-bottom: none;
+}
+
+.day-cell:hover:not(.disabled) {
+  background: #e6f0ff;
+}
+
+.day-cell.active {
+  background: #6da5f5;
   color: #ffffff;
+  font-weight: 600;
+}
+
+.day-cell.disabled {
+  background: #efefef;
+  cursor: default;
+}
+
+.day-cell.is-today::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
   background: #d92b2b;
-  border-radius: 2px;
-  padding: 0 2px;
-  line-height: 1.2;
 }
 
 .transit-arrow {
-  flex: 0 0 28px;
+  flex: 0 0 24px;
   border: none;
   background: #efefef;
   border-left: 1px solid #c9cdd2;
   color: #666666;
-  font-size: 12px;
+  font-size: 11px;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -1522,113 +1537,105 @@ html, body {
 /* ---------- 手机小屏微调 ---------- */
 @media (max-width: 480px) {
   .top-bar {
-    height: 34px;
+    height: 36px;
     padding: 0 8px;
   }
   .nav-btn {
-    font-size: 13.5px;
+    font-size: 14px;
     padding: 3px 2px;
   }
   .nav-title {
-    font-size: 15px;
+    font-size: 15.5px;
   }
   .chart-outer {
-    padding: 11px 12px 11px 12px;
+    padding: 12px 13px 12px 13px;
   }
   .palace-grid {
-    grid-template-rows: repeat(4, minmax(96px, 1fr));
+    grid-template-rows: repeat(4, minmax(104px, 1fr));
   }
   .palace-cell {
-    padding: 1.5px 1.5px 1px;
+    padding: 2px 1.5px 1.5px;
   }
   .star-col {
     flex: 0 1 10.5px;
   }
   .star-name {
-    font-size: 9.5px;
+    font-size: 9.8px;
   }
   .star-col.g-minor .star-name {
-    font-size: 8.4px;
+    font-size: 8.8px;
   }
   .star-bright {
-    font-size: 7.8px;
-    min-height: 7.5px;
+    font-size: 8px;
+    min-height: 8px;
   }
   .sh-badge {
     min-width: 10.5px;
     height: 10.5px;
     font-size: 7.8px;
   }
-  .transit-stars-line {
-    gap: 1px 1.5px;
-    margin-top: 0.5px;
-  }
-  .t-star {
-    font-size: 7px;
-    padding: 0 1px;
-  }
-  .palace-mid {
-    margin: 0.5px 0;
-    gap: 0.5px;
-  }
-  .t-palace-tag, .t-month-badge {
-    font-size: 7.8px;
-    padding: 0 2px;
-    line-height: 1.12;
-  }
-  .ages-text {
-    font-size: 6.8px;
-    line-height: 1.05;
-  }
-  .foot-left {
-    font-size: 7.2px;
-    line-height: 1.02;
-  }
-  .decadal-range {
+  .v-tstar {
     font-size: 8.2px;
   }
+  .ages-text {
+    font-size: 7px;
+    line-height: 1.08;
+  }
+  .palace-foot {
+    min-height: 32px;
+  }
+  .foot-left {
+    font-size: 7.5px;
+    line-height: 1.08;
+  }
+  .tp-lbl {
+    font-size: 9.5px;
+  }
+  .decadal-range {
+    font-size: 8.5px;
+  }
   .palace-name {
-    font-size: 10px;
+    font-size: 10.2px;
   }
   .changsheng-txt {
-    font-size: 7.5px;
+    font-size: 7.8px;
   }
   .ganzhi-txt {
-    font-size: 10px;
+    font-size: 10.5px;
   }
   .center-content {
-    padding: 1px 2.5px 1px;
+    padding: 2px 3px 2px;
     justify-content: space-between;
   }
   .center-brand {
     margin-top: 0;
   }
   .brand-main {
-    font-size: 12px;
+    font-size: 13px;
   }
   .brand-sub {
-    font-size: 7.5px;
+    font-size: 8px;
   }
   .center-meta {
-    font-size: 8.2px;
-    line-height: 1.12;
+    font-size: 8.6px;
+    line-height: 1.18;
     padding: 0 1px;
   }
   .bazi-group-title {
-    font-size: 7px;
+    font-size: 7.4px;
   }
   .pillar-col {
-    font-size: 10.5px;
-    line-height: 1.02;
+    font-size: 11px;
+    line-height: 1.04;
   }
   .dayun-info {
-    font-size: 7.4px;
-    margin-top: 0.5px;
+    font-size: 7.8px;
+    margin-top: 1px;
   }
   .dayun-strip {
     gap: 0px;
     justify-content: space-between;
-    margin-top: 0.5px;
+    margin-top: 1px;
   }
   .dayun-col {
     padding: 0.5px 0.5px;
@@ -1636,7 +1643,7 @@ html, body {
     min-width: 0;
   }
   .dayun-gz {
-    font-size: 8.4px;
+    font-size: 8.8px;
   }
   .dayun-god {
     font-size: 5.8px;
@@ -1645,59 +1652,43 @@ html, body {
     font-size: 6px;
     letter-spacing: -0.3px;
   }
-  .active-transit-pill {
-    margin-top: 1px;
-    padding: 1px 2px;
-    font-size: 7.2px;
-    line-height: 1.12;
-  }
-  .palace-sihua-bar {
-    margin-top: 1px;
-    padding: 1px 2px;
-    font-size: 7px;
-    line-height: 1.12;
-  }
-  .center-controls {
-    margin-top: 0.5px;
+  .center-transit-line {
+    font-size: 8.8px;
   }
   .step-btn {
-    font-size: 8.6px;
-    padding: 0.5px 3.5px;
-    line-height: 1.22;
+    font-size: 8.8px;
+    padding: 1px 3.5px;
+    line-height: 1.2;
   }
-  .self-legend {
-    font-size: 7.5px;
-    margin-top: 0.5px;
-  }
-  .quick-transit-bar {
-    padding: 2px 5px;
-    gap: 3px;
-  }
-  .qt-title {
-    font-size: 9.5px;
-  }
-  .qt-btn {
-    font-size: 10px;
-    padding: 1.5px 1px;
-    line-height: 1.15;
+  .wm-lvl-btn {
+    font-size: 10.5px;
+    padding: 2px 0;
   }
   .transit-row {
-    min-height: 24px;
+    min-height: 26px;
   }
   .transit-label {
     flex: 0 0 34px;
     font-size: 9.5px;
   }
   .t-cell {
-    min-width: 48px;
-    padding: 1px 3.5px;
-    line-height: 1.06;
+    min-width: 40px;
+    padding: 1.5px 2.5px;
+    line-height: 1.08;
+  }
+  .t-cell-hour {
+    min-width: 34px;
+    padding: 3px 2px;
   }
   .t-cell-main {
-    font-size: 10px;
+    font-size: 9.8px;
   }
   .t-cell-sub {
     font-size: 8px;
+  }
+  .day-cell {
+    font-size: 9.8px;
+    padding: 3px 0;
   }
   .transit-arrow {
     flex: 0 0 22px;
@@ -1707,12 +1698,12 @@ html, body {
     padding: 4px 10px calc(4px + env(safe-area-inset-bottom, 0px));
   }
   .bottom-btn {
-    padding: 4.5px 8px;
-    font-size: 12px;
+    padding: 5px 9px;
+    font-size: 12.5px;
   }
   .mode-tab {
-    padding: 3.5px 7px;
-    font-size: 11.5px;
+    padding: 4px 8px;
+    font-size: 12px;
   }
 }
 
@@ -1778,19 +1769,8 @@ html, body {
       </div>
     </main>
 
-    <!-- 运限选择条 (一键今运 + 大限 / 流年小限 / 流月 / 流日 / 流时) -->
+    <!-- 运限选择条 (参考文墨天机紧凑排版：大限 / 流年小限 / 流月 / 3x10 流日宫格 / 流时) -->
     <section class="transit-bar" id="transitBar">
-      <div class="quick-transit-bar" id="quickTransitBar">
-        <span class="qt-title">一键今运</span>
-        <div class="qt-btns">
-          <button type="button" class="qt-btn" data-qlevel="natal">本命</button>
-          <button type="button" class="qt-btn lvl-decadal" data-qlevel="decadal">大限</button>
-          <button type="button" class="qt-btn lvl-year" data-qlevel="year">流年</button>
-          <button type="button" class="qt-btn lvl-month" data-qlevel="month">流月</button>
-          <button type="button" class="qt-btn lvl-day" data-qlevel="day">流日</button>
-          <button type="button" class="qt-btn lvl-hour" data-qlevel="hour">流时</button>
-        </div>
-      </div>
       <div class="transit-row">
         <div class="transit-label" id="lblDecadal" title="点击复位到本命盘">大限</div>
         <div class="transit-scroll" id="rowDecadal"></div>
@@ -1806,10 +1786,9 @@ html, body {
         <div class="transit-scroll" id="rowMonth"></div>
         <button class="transit-arrow" data-scroll="rowMonth" type="button" aria-label="向右滚动">▷</button>
       </div>
-      <div class="transit-row">
+      <div class="transit-row transit-row-day">
         <div class="transit-label">流日</div>
-        <div class="transit-scroll" id="rowDay"></div>
-        <button class="transit-arrow" data-scroll="rowDay" type="button" aria-label="向右滚动">▷</button>
+        <div class="day-grid" id="rowDay"></div>
       </div>
       <div class="transit-row">
         <div class="transit-label">流时</div>
@@ -3633,7 +3612,7 @@ html, body {
         isMing: false
       });
       result.year.sihuaStars = applySihua(yStem, 'year');
-      applyTransitStars(yStem, yBranch, 'year', '流', true);
+      applyTransitStars(yStem, yBranch, 'year', '年', true);
 
       // 流年激活时，在十二宫内逐宫标注当年 12 个流月位置 (正月..腊月)
       let monthStartB;
@@ -4064,37 +4043,28 @@ html, body {
       }
       starsHtml += '</div>';
 
-      // 流曜紧凑行
-      let transitStarsHtml = '';
-      if (state.settings.showTransitStars && ov.transitStars.length > 0) {
-        transitStarsHtml = '<div class="transit-stars-line">';
-        for (const ts of ov.transitStars) {
-          transitStarsHtml += '<span class="t-star lvl-' + ts.level + '">' + ts.name + '</span>';
-        }
-        transitStarsHtml += '</div>';
-      }
-
-      // 2. 中部: 身宫徽章 + 运限宫名 + 流年/小限岁数
+      // 2. 中部区域 (固定占高：本命盘显示流年/小限岁数；运限盘原位替换为右对齐竖排流曜，保证格高零变化)
+      const isTransitActive = (transit.level !== 'natal');
       let midHtml = '<div class="palace-mid">';
-      if (p.isShen) {
-        midHtml += '<span class="shen-pill">身宫</span>';
-      }
-      if (ov.labels.length > 0 || ov.monthTag) {
-        midHtml += '<div class="transit-labels-row">';
-        for (const lb of ov.labels) {
-          midHtml += '<span class="t-palace-tag lvl-' + lb.level + (lb.isMing ? ' is-ming' : '') + '">' + lb.text + '</span>';
+      if (!isTransitActive) {
+        if (p.isShen) {
+          midHtml += '<span class="shen-pill">身宫</span>';
         }
-        if (ov.monthTag) {
-          const isActiveM = (transit.month && transit.month.branch === b);
-          midHtml += '<span class="t-month-badge' + (isActiveM ? ' is-active-m' : '') + '">' + ov.monthTag + '</span>';
+        midHtml += '<div class="ages-text">流年:' + p.liuNianAges.join(',') + '</div>';
+        midHtml += '<div class="ages-text">小限:' + p.xiaoXianAges.join(',') + '</div>';
+      } else if (state.settings.showTransitStars && ov.transitStars.length > 0) {
+        // 参考文墨天机：流曜按 层级由高到低(日/月/年/大) 从左到右、右对齐竖排显示，不撑高格子
+        const lvlOrder = { day: 0, month: 1, year: 2, decadal: 3 };
+        const sortedTs = ov.transitStars.slice().sort((a, b) => (lvlOrder[a.level] ?? 9) - (lvlOrder[b.level] ?? 9));
+        midHtml += '<div class="v-tstars-row">';
+        for (const ts of sortedTs) {
+          midHtml += '<span class="v-tstar lvl-' + ts.level + '">' + ts.name + '</span>';
         }
         midHtml += '</div>';
       }
-      midHtml += '<div class="ages-text">流年:' + p.liuNianAges.join(',') + '</div>';
-      midHtml += '<div class="ages-text">小限:' + p.xiaoXianAges.join(',') + '</div>';
       midHtml += '</div>';
 
-      // 3. 底部三栏
+      // 3. 底部三栏 (固定三行高度：本命盘显示大限岁数+宫名；运限盘原位切换为 月/日/年/大 叠宫名，零高度跳动)
       let footHtml = '<div class="palace-foot">';
       if (state.settings.showMinorStars) {
         footHtml += '<div class="foot-left">'
@@ -4105,17 +4075,57 @@ html, body {
       } else {
         footHtml += '<div class="foot-left"></div>';
       }
-      footHtml += '<div class="foot-center">'
-        + '<span class="decadal-range">' + p.decadalStart + '~' + p.decadalEnd + '</span>'
-        + '<span class="palace-name">' + p.name + '</span>'
-        + '</div>';
+
+      if (!isTransitActive) {
+        footHtml += '<div class="foot-center">'
+          + '<span class="decadal-range">' + p.decadalStart + '~' + p.decadalEnd + '</span>'
+          + '<span class="palace-name">' + p.name + '</span>'
+          + '</div>';
+      } else {
+        const lblByLvl = {};
+        for (const lb of ov.labels) {
+          lblByLvl[lb.level] = lb;
+        }
+        // 左侧叠放：流时 / 流日 / 流月 (流年盘未选流月时，在此位显示该宫对应的 正月~腊月!)
+        let subColHtml = '<div class="foot-sub-col">';
+        if (lblByLvl.hour) {
+          subColHtml += '<span class="tp-lbl lvl-hour' + (lblByLvl.hour.isMing ? ' is-ming' : '') + '">' + lblByLvl.hour.text + '</span>';
+        }
+        if (lblByLvl.day) {
+          subColHtml += '<span class="tp-lbl lvl-day' + (lblByLvl.day.isMing ? ' is-ming' : '') + '">' + lblByLvl.day.text + '</span>';
+        }
+        if (lblByLvl.month) {
+          subColHtml += '<span class="tp-lbl lvl-month' + (lblByLvl.month.isMing ? ' is-ming' : '') + '">' + lblByLvl.month.text + '</span>';
+        } else if (ov.monthTag) {
+          subColHtml += '<span class="tp-lbl lvl-month">' + ov.monthTag + '</span>';
+        } else if (lblByLvl.xiaoxian) {
+          subColHtml += '<span class="tp-lbl lvl-xiaoxian">小限</span>';
+        }
+        subColHtml += '</div>';
+
+        // 右侧叠放：流年宫名 / 大限宫名 / 本命宫名 (若带身宫则显示 财|身 紧凑格式，严格对齐三行高度)
+        const baseNameHtml = p.isShen
+          ? '<span class="palace-name is-shen-pair">' + p.shortName + '<em>|</em>身</span>'
+          : '<span class="palace-name">' + p.name + '</span>';
+        let mainColHtml = '<div class="foot-main-col">';
+        if (lblByLvl.year) {
+          mainColHtml += '<span class="tp-lbl lvl-year' + (lblByLvl.year.isMing ? ' is-ming' : '') + '">' + lblByLvl.year.text + '</span>';
+        }
+        if (lblByLvl.decadal) {
+          mainColHtml += '<span class="tp-lbl lvl-decadal' + (lblByLvl.decadal.isMing ? ' is-ming' : '') + '">' + lblByLvl.decadal.text + '</span>';
+        }
+        mainColHtml += baseNameHtml + '</div>';
+
+        footHtml += '<div class="foot-center foot-transit-wrap">' + subColHtml + mainColHtml + '</div>';
+      }
+
       footHtml += '<div class="foot-right">'
         + '<span class="changsheng-txt">' + p.changSheng + '</span>'
         + '<span class="ganzhi-txt">' + p.ganZhi + '</span>'
         + '</div>';
       footHtml += '</div>';
 
-      cell.innerHTML = '<div>' + starsHtml + transitStarsHtml + '</div>' + midHtml + footHtml;
+      cell.innerHTML = '<div>' + starsHtml + '</div>' + midHtml + footHtml;
     });
   }
 
@@ -4181,47 +4191,48 @@ html, body {
     }
     dayunHtml += '</div>';
 
-    // 当前运限摘要 (激活大限/流年/流月/流日/流时时显示)
-    let transitPillHtml = '';
-    if (t.level !== 'natal') {
-      const parts = [];
-      let activeSihuaDesc = '';
-      if (t.decadal) {
-        parts.push('<span style="color:var(--lvl-decadal)">' + t.decadal.label + '</span>');
-        activeSihuaDesc = '大限' + L.STEMS[t.decadal.stem] + '化: ' + formatSihuaBrief(t.decadal.sihuaStars);
-      }
-      if (t.year) {
-        parts.push('<span style="color:var(--lvl-year)">' + t.year.year + ' ' + t.year.ganZhi + '(' + t.year.age + '岁)</span>');
-        activeSihuaDesc = '流年' + L.STEMS[t.year.stem] + '化: ' + formatSihuaBrief(t.year.sihuaStars);
-      }
-      if (t.month) {
-        parts.push('<span style="color:var(--lvl-month)">' + t.month.label + '(' + t.month.calGanZhi + ')</span>');
-        activeSihuaDesc = '流月' + t.month.sihuaStemName + '化: ' + formatSihuaBrief(t.month.sihuaStars);
-      }
-      if (t.day) {
-        parts.push('<strong>' + t.day.dayName + ' ' + t.day.solarText + ' ' + t.day.ganZhi + '日</strong>');
-        activeSihuaDesc = '流日' + t.day.sihuaStemName + '化: ' + formatSihuaBrief(t.day.sihuaStars);
-      }
-      if (t.hour) {
-        parts.push('<span style="color:var(--lvl-hour)">' + t.hour.hourName + '(' + t.hour.ganZhi + ')</span>');
-        activeSihuaDesc = '流时' + t.hour.sihuaStemName + '化: ' + formatSihuaBrief(t.hour.sihuaStars);
-      }
-      transitPillHtml = '<div class="active-transit-pill">'
-        + '<div>' + parts.join(' · ') + '</div>'
-        + '<div>' + activeSihuaDesc + '</div>'
+    // 中宫底部固定两行位 (参考文墨天机：运限单行摘要 + [本|限|年|月|日|时] 六色切换条，绝不撑高界面)
+    let statusLineHtml = '';
+    if (t.level === 'natal') {
+      statusLineHtml = '<div class="center-controls">'
+        + '<button type="button" class="step-btn" data-step="day+">日↑</button>'
+        + '<button type="button" class="step-btn" data-step="day-">日↓</button>'
+        + '<button type="button" class="step-btn" data-step="plate">' + plateNames[state.settings.plateType] + '</button>'
+        + '<button type="button" class="step-btn" data-step="hour+">时↑</button>'
+        + '<button type="button" class="step-btn" data-step="hour-">时↓</button>'
         + '</div>';
+    } else {
+      let infoTxt = '';
+      if (t.level === 'decadal' && t.decadal) {
+        infoTxt = '大限: ' + t.decadal.label + ' (' + L.STEMS[t.decadal.stem] + '干)';
+      } else if (t.level === 'year' && t.year) {
+        infoTxt = '流年: ' + t.year.year + ' ' + t.year.ganZhi + '年 (' + t.year.age + '岁)';
+      } else if (t.level === 'month' && t.month) {
+        infoTxt = '流月: ' + t.year.year + ' ' + t.year.ganZhi + '年 农历' + t.month.label;
+      } else if (t.level === 'day' && t.day) {
+        infoTxt = '流日: ' + t.day.solarText + ' ' + t.month.label + t.day.dayName + ' ' + t.day.ganZhi + '日';
+      } else if (t.level === 'hour' && t.hour) {
+        infoTxt = '流时: ' + t.day.solarText + ' ' + t.day.ganZhi + '日 ' + t.hour.hourName;
+      }
+      statusLineHtml = '<div class="center-transit-line">' + infoTxt + '</div>';
     }
 
-    // 选中宫位的宫干四化即时速览条 (任意模式点击格子即刻显示)
-    const selP = c.palaces[state.selectedBranch];
-    const flies = Z.getPalaceFlyingSihua(c, state.selectedBranch);
-    const flyDesc = flies.map(f => {
-      const tag = f.isSelf ? '·自' : (f.isOpposite ? '·冲' : '');
-      return '<span class="lg-' + ['lu', 'quan', 'ke', 'ji'][f.type] + '">'
-        + f.star + f.label + '<small>(' + f.targetPalaceName.replace('宫', '') + tag + ')</small></span>';
-    }).join(' ');
-    const palaceSihuaHtml = '<div class="palace-sihua-bar">'
-      + '<b>' + selP.name + '(' + selP.stemName + ')四化:</b> ' + flyDesc
+    // 文墨经典 6 色层级/一键今运条 [本 | 限 | 年 | 月 | 日 | 时]
+    const lvlRankMap = { natal: 0, decadal: 1, year: 2, month: 3, day: 4, hour: 5 };
+    const curRank = lvlRankMap[t.level] || 0;
+    const barBtns = [
+      { key: 'natal', text: '本', rank: 0 },
+      { key: 'decadal', text: '限', rank: 1 },
+      { key: 'year', text: '年', rank: 2 },
+      { key: 'month', text: '月', rank: 3 },
+      { key: 'day', text: '日', rank: 4 },
+      { key: 'hour', text: '时', rank: 5 }
+    ];
+    const levelBarHtml = '<div class="wm-level-bar" id="wmLevelBar">'
+      + barBtns.map(b => {
+        const on = (b.rank === 0 ? curRank === 0 : curRank >= b.rank);
+        return '<button type="button" class="wm-lvl-btn lvl-' + b.key + (on ? ' active' : '') + '" data-qlevel="' + b.key + '">' + b.text + '</button>';
+      }).join('')
       + '</div>';
 
     dom.centerContent.innerHTML = ''
@@ -4232,7 +4243,7 @@ html, body {
       + '<div class="center-meta">'
       + '  <div class="meta-row-split">'
       + '    <span>姓名: ' + escapeHtml(c.input.name || '匿名') + '</span>'
-      + '    <span>' + c.yinYangGender + ' · ' + c.bureau.name + '</span>'
+      + '    <span>' + c.yinYangGender + ' ' + c.bureau.name + '</span>'
       + '  </div>'
       + '  <div>真太阳时: ' + tstStr + '</div>'
       + '  <div>钟表时间: ' + clkStr + '</div>'
@@ -4245,22 +4256,10 @@ html, body {
       +      renderFourPillars(c.bazi.nonJieqi, '非节气四柱')
       + '  </div>'
       +    dayunHtml
-      +    transitPillHtml
-      +    palaceSihuaHtml
       + '</div>'
-      + '<div class="center-controls">'
-      + '  <button type="button" class="step-btn" data-step="day+">日↑</button>'
-      + '  <button type="button" class="step-btn" data-step="day-">日↓</button>'
-      + '  <button type="button" class="step-btn" data-step="plate">' + plateNames[state.settings.plateType] + '</button>'
-      + '  <button type="button" class="step-btn" data-step="hour+">时↑</button>'
-      + '  <button type="button" class="step-btn" data-step="hour-">时↓</button>'
-      + '</div>'
-      + '<div class="self-legend">'
-      + '  自化图示: '
-      + '  <span class="lg-lu">→禄</span>'
-      + '  <span class="lg-quan">→权</span>'
-      + '  <span class="lg-ke">→科</span>'
-      + '  <span class="lg-ji">→忌</span>'
+      + '<div class="center-bottom-area">'
+      +    statusLineHtml
+      +    levelBarHtml
       + '</div>';
   }
 
@@ -4518,13 +4517,6 @@ html, body {
     const todaySolar = { year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() };
     const todayLunar = L.solarToLunar(todaySolar.year, todaySolar.month, todaySolar.day);
 
-    // 同步顶部"一键今运"按钮高亮状态
-    if (dom.quickTransitBar) {
-      dom.quickTransitBar.querySelectorAll('.qt-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.qlevel === sel.level);
-      });
-    }
-
     // 1. 大限行
     let decHtml = '';
     const isChildActive = (rank >= 1 && sel.decadalIndex === -1);
@@ -4560,7 +4552,7 @@ html, body {
       const isTodayYear = (y === todayLunar.year);
       yrHtml += '<button type="button" class="t-cell lvl-year' + (act ? ' active' : '') + (isTodayYear ? ' is-today' : '') + '" data-year="' + y + '">'
         + '<span class="t-cell-main">' + y + '年</span>'
-        + '<span class="t-cell-sub">' + gz + age + '岁</span></button>';
+        + '<span class="t-cell-sub">' + gz + age + '</span></button>';
     }
     dom.rowYear.innerHTML = yrHtml;
 
@@ -4581,18 +4573,22 @@ html, body {
     }
     dom.rowMonth.innerHTML = mHtml;
 
-    // 4. 流日行 (列出所选农历月的每一天，含对应公历日期与万年历日干支!)
+    // 4. 流日 3x10 宫格 (参考文墨天机：30天一屏全显，初一~初十 / 十一~二十 / 廿一~三十，零横向滚动)
     const curMonthObj = months.find(m => m.month === sel.lunarMonth && !!m.isLeap === !!sel.isLeapMonth) || months[0];
     let dHtml = '';
-    for (let day = 1; day <= curMonthObj.days; day++) {
+    for (let day = 1; day <= 30; day++) {
+      if (day > curMonthObj.days) {
+        dHtml += '<span class="day-cell disabled"></span>';
+        continue;
+      }
       const solar = L.lunarToSolar(activeYear, curMonthObj.month, day, curMonthObj.isLeap);
       const dayGZ = L.getDayGanZhiByJDN(solar.jdn);
       const gzStr = L.STEMS[dayGZ.stem] + L.BRANCHES[dayGZ.branch];
       const act = (rank >= 4 && sel.lunarDay === day);
       const isTodayDay = (solar.year === todaySolar.year && solar.month === todaySolar.month && solar.day === todaySolar.day);
-      dHtml += '<button type="button" class="t-cell lvl-day' + (act ? ' active' : '') + (isTodayDay ? ' is-today' : '') + '" data-day="' + day + '">'
-        + '<span class="t-cell-main">' + L.LUNAR_DAY_NAMES[day - 1] + '</span>'
-        + '<span class="t-cell-sub">' + L.pad2(solar.month) + '/' + L.pad2(solar.day) + ' ' + gzStr + '</span></button>';
+      const titleTip = L.formatSolarDate(solar.year, solar.month, solar.day) + ' ' + gzStr + '日';
+      dHtml += '<button type="button" class="day-cell' + (act ? ' active' : '') + (isTodayDay ? ' is-today' : '') + '" data-day="' + day + '" title="' + titleTip + '">'
+        + L.LUNAR_DAY_NAMES[day - 1] + '</button>';
     }
     dom.rowDay.innerHTML = dHtml;
 
@@ -4603,9 +4599,8 @@ html, body {
     for (let hb = 0; hb < 12; hb++) {
       const hStem = L.getHourStemByDayStem(activeDayGZ.stem, hb);
       const act = (rank >= 5 && sel.hourBranch === hb);
-      hHtml += '<button type="button" class="t-cell lvl-hour' + (act ? ' active' : '') + '" data-hour="' + hb + '">'
-        + '<span class="t-cell-main">' + L.SHICHEN_NAMES[hb] + '</span>'
-        + '<span class="t-cell-sub">' + L.STEMS[hStem] + L.BRANCHES[hb] + '</span></button>';
+      hHtml += '<button type="button" class="t-cell t-cell-hour lvl-hour' + (act ? ' active' : '') + '" data-hour="' + hb + '" title="' + L.STEMS[hStem] + L.BRANCHES[hb] + '时">'
+        + '<span class="t-cell-main">' + L.SHICHEN_NAMES[hb] + '</span></button>';
     }
     dom.rowHour.innerHTML = hHtml;
 
@@ -4613,7 +4608,6 @@ html, body {
     scrollActiveIntoView(dom.rowDecadal);
     scrollActiveIntoView(dom.rowYear);
     scrollActiveIntoView(dom.rowMonth);
-    scrollActiveIntoView(dom.rowDay);
     scrollActiveIntoView(dom.rowHour);
   }
 
@@ -5158,18 +5152,26 @@ html, body {
       }
     });
 
-    // 中宫微调按钮
+    // 中宫微调按钮 + [本|限|年|月|日|时] 六色一键运限切换条
     dom.centerContent.addEventListener('click', e => {
+      const lvlBtn = e.target.closest('.wm-lvl-btn');
+      if (lvlBtn) {
+        const targetLvl = lvlBtn.dataset.qlevel;
+        // 若当前在本命盘直接点 限/年/月/日/时 -> 一键定位到今日对应运限；
+        // 若已在运限中点击更低或更高层级 -> 在当前已选日期基础上展开/收起（若想重置回今日可点常用功能或点本后再点）
+        if (targetLvl === 'natal' || state.transitSelection.level === 'natal') {
+          jumpToTodayLevel(targetLvl);
+        } else {
+          state.transitSelection.level = targetLvl;
+          state.transit = Z.computeTransit(state.chart, state.transitSelection);
+          syncSelectedBranchToTransit();
+          renderAll();
+        }
+        return;
+      }
       const btn = e.target.closest('.step-btn');
       if (!btn) return;
       handleCenterStep(btn.dataset.step);
-    });
-
-    // 一键今运快捷条 (本命 / 大限 / 流年 / 流月 / 流日 / 流时)
-    dom.quickTransitBar.addEventListener('click', e => {
-      const btn = e.target.closest('.qt-btn');
-      if (!btn) return;
-      jumpToTodayLevel(btn.dataset.qlevel);
     });
 
     // 大限标签点击复位本命
@@ -5244,7 +5246,7 @@ html, body {
     });
 
     dom.rowDay.addEventListener('click', e => {
-      const btn = e.target.closest('.t-cell');
+      const btn = e.target.closest('.day-cell[data-day]');
       if (!btn) return;
       const d = parseInt(btn.dataset.day, 10);
       const sel = state.transitSelection;
@@ -5595,7 +5597,6 @@ html, body {
     dom.centerPanel = $('centerPanel');
     dom.centerSvg = $('centerSvg');
     dom.centerContent = $('centerContent');
-    dom.quickTransitBar = $('quickTransitBar');
     dom.rowDecadal = $('rowDecadal');
     dom.rowYear = $('rowYear');
     dom.rowMonth = $('rowMonth');
