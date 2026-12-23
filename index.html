@@ -1,0 +1,5440 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#f3f3f3" />
+  <title>紫微斗数 · 三合排盘</title>
+  <style>
+/* ==========================================================================
+   紫微斗数 · 三合排盘 (参考文墨天机经典配色与排版，适配手机与桌面端)
+   ========================================================================== */
+
+:root {
+  --bg-page: #e8eaed;
+  --bg-shell: #ffffff;
+  --bg-bar: #f3f3f3;
+  --border-grid: #7a887d;
+  --border-light: #d4d7dc;
+  --nav-blue: #1677ff;
+
+  /* 文墨天机星曜配色 */
+  --star-major: #b81d18;      /* 十四主星：深朱红 */
+  --star-peach: #b81d18;      /* 红鸾天喜：深朱红 */
+  --star-lucky: #702c91;      /* 六吉禄马：文墨紫 */
+  --star-malefic: #1d1d1f;    /* 六煞星：墨黑 */
+  --star-minor: #1d548a;      /* 杂曜：藏青蓝 */
+
+  /* 宫名与底栏配色 */
+  --palace-name: #c02020;
+  --boshi-color: #0e7c86;
+  --shen-color: #c02020;
+
+  /* 自化箭头与按四化分色 */
+  --sihua-lu: #1ea34b;        /* 禄：绿 */
+  --sihua-quan: #8e24aa;      /* 权：紫 */
+  --sihua-ke: #1677ff;        /* 科：蓝 */
+  --sihua-ji: #d92b2b;        /* 忌：红 */
+
+  /* 运限层级分色 (生年/大限/流年/流月/流日/流时) */
+  --lvl-natal: #d02828;       /* 生年：红 */
+  --lvl-decadal: #1d8a4b;     /* 大限：绿 */
+  --lvl-year: #1677ff;        /* 流年：蓝 */
+  --lvl-xiaoxian: #5c6bc0;    /* 小限：靛蓝 */
+  --lvl-month: #8e24aa;       /* 流月：紫 */
+  --lvl-day: #df6500;         /* 流日：橙 */
+  --lvl-hour: #00838f;        /* 流时：青 */
+
+  /* 八字五行色 (严格参考文墨天机) */
+  --wx-wood: #1ea34b;
+  --wx-fire: #d92b2b;
+  --wx-earth: #b46b24;
+  --wx-metal: #1e78d6;
+  --wx-water: #1a1a1a;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg-page);
+  color: #1f1f1f;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  font-size: 14px;
+  line-height: 1.3;
+  -webkit-font-smoothing: antialiased;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* 主应用壳：手机全屏，桌面居中精装版 */
+.app-shell {
+  width: 100%;
+  max-width: 720px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  background: var(--bg-shell);
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 0 24px rgba(0, 0, 0, 0.08);
+}
+
+/* ---------- 顶部导航栏 ---------- */
+.top-bar {
+  height: 44px;
+  background: var(--bg-bar);
+  border-bottom: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  user-select: none;
+}
+
+.nav-btn {
+  background: none;
+  border: none;
+  color: var(--nav-blue);
+  font-size: 15px;
+  font-weight: 500;
+  padding: 6px 4px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.nav-btn:active {
+  opacity: 0.6;
+}
+
+.nav-chevron {
+  font-size: 20px;
+  line-height: 1;
+  font-weight: 400;
+}
+
+.nav-title {
+  font-size: 17px;
+  font-weight: 600;
+  color: #1a1a1a;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- 命盘区域 ---------- */
+.chart-stage {
+  background: #ffffff;
+  padding: 2px 2px 4px;
+  flex: 1 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chart-outer {
+  position: relative;
+  width: 100%;
+  padding: 18px 18px 18px 18px;
+}
+
+.outer-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 6;
+  overflow: visible;
+}
+
+/* 4x4 十二宫格 */
+.palace-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(134px, auto));
+  border-top: 1px solid var(--border-grid);
+  border-left: 1px solid var(--border-grid);
+  background: #ffffff;
+  position: relative;
+}
+
+.palace-cell {
+  border-right: 1px solid var(--border-grid);
+  border-bottom: 1px solid var(--border-grid);
+  padding: 3px 3px 2px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  background: #ffffff;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.palace-cell:hover {
+  background: #fafcff;
+}
+
+.palace-cell.is-selected {
+  background: #f2f8ff;
+  box-shadow: inset 0 0 0 1.5px rgba(22, 119, 255, 0.55);
+}
+
+.palace-cell.is-sanfang {
+  background: #fafcff;
+}
+
+.palace-cell.is-opposite {
+  background: #fffaf5;
+}
+
+/* 飞星模式目标高亮 */
+.palace-cell.fly-lu { box-shadow: inset 0 0 0 1.5px var(--sihua-lu); }
+.palace-cell.fly-quan { box-shadow: inset 0 0 0 1.5px var(--sihua-quan); }
+.palace-cell.fly-ke { box-shadow: inset 0 0 0 1.5px var(--sihua-ke); }
+.palace-cell.fly-ji { box-shadow: inset 0 0 0 1.5px var(--sihua-ji); }
+
+/* ---------- 宫内上部：竖排星曜 ---------- */
+.stars-row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 0px;
+  width: 100%;
+  overflow: hidden;
+}
+
+.star-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 0 1 13.5px;
+  min-width: 0;
+  line-height: 1.02;
+}
+
+.star-name {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-size: clamp(9.8px, 2.45vw, 13.5px);
+  letter-spacing: -0.8px;
+  white-space: nowrap;
+}
+
+.star-col.g-major .star-name {
+  color: var(--star-major);
+  font-weight: 600;
+}
+
+.star-col.g-peach .star-name {
+  color: var(--star-peach);
+  font-weight: 500;
+}
+
+.star-col.g-lucky .star-name {
+  color: var(--star-lucky);
+  font-weight: 500;
+}
+
+.star-col.g-malefic .star-name {
+  color: var(--star-malefic);
+  font-weight: 500;
+}
+
+.star-col.g-minor .star-name {
+  color: var(--star-minor);
+  font-weight: 400;
+  font-size: clamp(8.8px, 2.12vw, 11.8px);
+}
+
+/* 飞星/四化模式淡化杂曜 */
+.mode-feixing .star-col.g-minor,
+.mode-sihua .star-col.g-minor {
+  opacity: 0.25;
+}
+
+.mode-sihua .star-col:not(.has-sihua) {
+  opacity: 0.35;
+}
+
+.star-bright {
+  font-size: clamp(8.5px, 2.1vw, 10.5px);
+  color: #333333;
+  margin-top: 1px;
+  line-height: 1;
+  min-height: 10px;
+}
+
+.sihua-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  margin-top: 1px;
+}
+
+.sh-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 12px;
+  height: 12px;
+  padding: 0 1px;
+  border-radius: 2px;
+  font-size: clamp(8.5px, 2vw, 10px);
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1;
+}
+
+/* 按运限分色 (文墨默认) */
+.sh-badge.lvl-natal { background: var(--lvl-natal); }
+.sh-badge.lvl-decadal { background: var(--lvl-decadal); }
+.sh-badge.lvl-year { background: var(--lvl-year); }
+.sh-badge.lvl-month { background: var(--lvl-month); }
+.sh-badge.lvl-day { background: var(--lvl-day); }
+.sh-badge.lvl-hour { background: var(--lvl-hour); }
+
+/* 按四化分色 */
+.sh-badge.type-0 { background: var(--sihua-lu); }
+.sh-badge.type-1 { background: var(--sihua-quan); }
+.sh-badge.type-2 { background: var(--sihua-ke); }
+.sh-badge.type-3 { background: var(--sihua-ji); }
+
+/* 点击宫格即时宫干四化：直接通过星曜变色+柔光底色标示 (禄绿/权紫/科蓝/忌红) */
+.star-col.fly-star-t0 .star-name,
+.star-col.fly-star-t1 .star-name,
+.star-col.fly-star-t2 .star-name,
+.star-col.fly-star-t3 .star-name {
+  border-radius: 3px;
+  padding: 1px 0;
+  font-weight: 700;
+}
+.star-col.fly-star-t0 .star-name {
+  color: #ffffff;
+  background: var(--sihua-lu);
+}
+.star-col.fly-star-t1 .star-name {
+  color: #ffffff;
+  background: var(--sihua-quan);
+}
+.star-col.fly-star-t2 .star-name {
+  color: #ffffff;
+  background: var(--sihua-ke);
+}
+.star-col.fly-star-t3 .star-name {
+  color: #ffffff;
+  background: var(--sihua-ji);
+}
+
+/* 流曜行 */
+.transit-stars-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px 2px;
+  margin-top: 1px;
+  line-height: 1.02;
+}
+
+.t-star {
+  font-size: clamp(7.5px, 1.8vw, 9.2px);
+  padding: 0 1.5px;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+
+.t-star.lvl-decadal { color: var(--lvl-decadal); background: rgba(29, 138, 75, 0.08); }
+.t-star.lvl-year { color: var(--lvl-year); background: rgba(22, 119, 255, 0.08); }
+.t-star.lvl-month { color: var(--lvl-month); background: rgba(142, 36, 170, 0.08); }
+.t-star.lvl-day { color: var(--lvl-day); background: rgba(223, 101, 0, 0.1); }
+
+/* ---------- 宫内中部：身宫徽章 + 运限宫名 + 流年/小限岁数 ---------- */
+.palace-mid {
+  margin: 2px 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.shen-pill {
+  position: absolute;
+  right: 0;
+  top: -12px;
+  border: 1px solid var(--shen-color);
+  color: var(--shen-color);
+  background: #ffffff;
+  border-radius: 3px;
+  font-size: clamp(8.5px, 2vw, 10px);
+  line-height: 1.05;
+  padding: 1px 1px;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-weight: 600;
+  z-index: 2;
+}
+
+.transit-labels-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin-bottom: 1px;
+}
+
+.t-palace-tag {
+  font-size: clamp(8.5px, 2.1vw, 10px);
+  font-weight: 600;
+  padding: 0 3px;
+  border-radius: 2px;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.t-palace-tag.lvl-decadal { color: var(--lvl-decadal); background: rgba(29, 138, 75, 0.12); }
+.t-palace-tag.lvl-year { color: var(--lvl-year); background: rgba(22, 119, 255, 0.12); }
+.t-palace-tag.lvl-xiaoxian { color: var(--lvl-xiaoxian); background: rgba(92, 107, 192, 0.1); }
+.t-palace-tag.lvl-month { color: var(--lvl-month); background: rgba(142, 36, 170, 0.12); }
+.t-palace-tag.lvl-day { color: var(--lvl-day); background: rgba(223, 101, 0, 0.14); }
+.t-palace-tag.lvl-hour { color: var(--lvl-hour); background: rgba(0, 131, 143, 0.12); }
+
+.t-palace-tag.is-ming {
+  color: #ffffff;
+}
+.t-palace-tag.is-ming.lvl-decadal { background: var(--lvl-decadal); }
+.t-palace-tag.is-ming.lvl-year { background: var(--lvl-year); }
+.t-palace-tag.is-ming.lvl-month { background: var(--lvl-month); }
+.t-palace-tag.is-ming.lvl-day { background: var(--lvl-day); }
+.t-palace-tag.is-ming.lvl-hour { background: var(--lvl-hour); }
+
+/* 流年盘十二宫流月标注 (正月..腊月) */
+.t-month-badge {
+  font-size: clamp(8.5px, 2.05vw, 10px);
+  font-weight: 600;
+  color: var(--lvl-month);
+  border: 1px solid rgba(142, 36, 170, 0.45);
+  background: rgba(142, 36, 170, 0.06);
+  border-radius: 2px;
+  padding: 0 3px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.t-month-badge.is-active-m {
+  background: var(--lvl-month);
+  color: #ffffff;
+  border-color: var(--lvl-month);
+}
+
+.ages-text {
+  font-size: clamp(7.5px, 1.85vw, 9.5px);
+  color: #555555;
+  line-height: 1.18;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- 宫内底部：三栏 (神煞 | 大限与宫名 | 长生与干支) ---------- */
+.palace-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2px;
+  margin-top: 1px;
+}
+
+.foot-left {
+  display: flex;
+  flex-direction: column;
+  font-size: clamp(8px, 2vw, 10px);
+  line-height: 1.12;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.god-boshi { color: var(--boshi-color); }
+.god-jiang { color: #444444; }
+.god-sui { color: #444444; }
+
+.foot-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 1;
+  min-width: 0;
+}
+
+.decadal-range {
+  font-size: clamp(9px, 2.3vw, 11.5px);
+  color: #111111;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.palace-name {
+  font-size: clamp(11px, 2.8vw, 13.5px);
+  font-weight: 700;
+  color: var(--palace-name);
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.foot-right {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  line-height: 1.05;
+}
+
+.changsheng-txt {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-size: clamp(8.5px, 2vw, 10px);
+  color: #2c2c2c;
+  margin-bottom: 1px;
+}
+
+.ganzhi-txt {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-size: clamp(11px, 2.8vw, 13.5px);
+  font-weight: 700;
+  color: #111111;
+  letter-spacing: -0.5px;
+}
+
+/* ---------- 中宫 (2x2) ---------- */
+.center-panel {
+  border-right: 1px solid var(--border-grid);
+  border-bottom: 1px solid var(--border-grid);
+  position: relative;
+  background: #ffffff;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.center-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.center-content {
+  position: relative;
+  z-index: 2;
+  padding: 6px 8px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
+  text-align: center;
+}
+
+.center-brand {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.brand-main {
+  font-size: clamp(14px, 4vw, 19px);
+  font-weight: 600;
+  color: #3a3a3a;
+  letter-spacing: 1px;
+}
+
+.brand-sub {
+  font-size: clamp(8.5px, 2vw, 10.5px);
+  color: #7b4ca0;
+  font-weight: 500;
+}
+
+.center-meta {
+  width: 100%;
+  font-size: clamp(9.5px, 2.5vw, 12px);
+  color: #2b2b2b;
+  line-height: 1.38;
+  text-align: left;
+  padding: 0 4px;
+}
+
+.meta-row-split {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+/* 八字双四柱 */
+.bazi-block {
+  width: 100%;
+  padding: 0 2px;
+}
+
+.bazi-columns-wrap {
+  display: flex;
+  justify-content: space-around;
+  gap: 6px;
+}
+
+.bazi-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.bazi-group-title {
+  font-size: clamp(8px, 2vw, 9.5px);
+  color: #666666;
+  margin-bottom: 1px;
+}
+
+.bazi-pillars {
+  display: flex;
+  gap: clamp(3px, 1vw, 7px);
+}
+
+.pillar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: clamp(11.5px, 3.1vw, 15px);
+  font-weight: 700;
+  line-height: 1.12;
+}
+
+.wx-wood { color: var(--wx-wood); }
+.wx-fire { color: var(--wx-fire); }
+.wx-earth { color: var(--wx-earth); }
+.wx-metal { color: var(--wx-metal); }
+.wx-water { color: var(--wx-water); }
+
+/* 八字大运 */
+.dayun-info {
+  font-size: clamp(8.5px, 2.15vw, 10.5px);
+  color: #444444;
+  margin-top: 2px;
+  text-align: center;
+}
+
+.dayun-strip {
+  display: flex;
+  justify-content: center;
+  gap: clamp(1px, 0.55vw, 4px);
+  margin-top: 2px;
+  width: 100%;
+  overflow: hidden;
+}
+
+.dayun-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.04;
+  padding: 1px 1.5px;
+  border-radius: 3px;
+}
+
+.dayun-col.is-cur-dy {
+  background: rgba(22, 119, 255, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(22, 119, 255, 0.4);
+}
+
+.dayun-top {
+  display: flex;
+  align-items: center;
+  gap: 0.5px;
+}
+
+.dayun-gz-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.dayun-gz {
+  font-size: clamp(9.5px, 2.35vw, 11.5px);
+  font-weight: 700;
+}
+
+.dayun-god {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-size: clamp(6.5px, 1.55vw, 8px);
+  color: #777777;
+  letter-spacing: -0.5px;
+  line-height: 1;
+}
+
+.dayun-age, .dayun-yr {
+  font-size: clamp(6.8px, 1.6vw, 8.5px);
+  color: #666666;
+}
+
+/* 当前运限激活信息条 (细化到流日时显示) */
+.active-transit-pill {
+  width: 100%;
+  margin-top: 3px;
+  background: rgba(242, 248, 255, 0.92);
+  border: 1px solid #c5dcf7;
+  border-radius: 4px;
+  padding: 2px 5px;
+  font-size: clamp(8.2px, 2.05vw, 10px);
+  color: #1f3b5c;
+  line-height: 1.28;
+  text-align: center;
+}
+
+.active-transit-pill strong {
+  color: #c02020;
+}
+
+/* 点击宫位即时宫干四化速览条 */
+.palace-sihua-bar {
+  width: 100%;
+  margin-top: 2px;
+  background: rgba(255, 252, 240, 0.94);
+  border: 1px solid #e7d8b1;
+  border-radius: 4px;
+  padding: 2px 4px;
+  font-size: clamp(7.8px, 1.95vw, 9.8px);
+  color: #333333;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.palace-sihua-bar small {
+  font-size: 0.88em;
+  opacity: 0.82;
+}
+
+/* 中宫快捷微调栏 [日↑][日↓][天盘▽][时↑][时↓] */
+.center-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  margin-top: 2px;
+}
+
+.step-btn {
+  border: 1px solid #8a8a8a;
+  border-right-width: 0;
+  background: linear-gradient(180deg, #f9f9f9 0%, #e5e5e5 100%);
+  color: #1f1f1f;
+  font-size: clamp(9.5px, 2.45vw, 12px);
+  padding: 2px clamp(4px, 1.3vw, 8px);
+  cursor: pointer;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.step-btn:first-child { border-radius: 2px 0 0 2px; }
+.step-btn:last-child { border-right-width: 1px; border-radius: 0 2px 2px 0; }
+.step-btn:active { background: #d5d5d5; }
+
+.self-legend {
+  font-size: clamp(8.5px, 2.2vw, 10.5px);
+  color: #444444;
+  margin-top: 2px;
+  white-space: nowrap;
+}
+
+.lg-lu { color: var(--sihua-lu); font-weight: 600; }
+.lg-quan { color: var(--sihua-quan); font-weight: 600; }
+.lg-ke { color: var(--sihua-ke); font-weight: 600; }
+.lg-ji { color: var(--sihua-ji); font-weight: 600; }
+
+/* ---------- 运限五排选择条 (一键今运 + 大限 / 流年小限 / 流月 / 流日 / 流时) ---------- */
+.transit-bar {
+  border-top: 1px solid #b8bcc0;
+  background: #f5f5f5;
+  user-select: none;
+}
+
+.quick-transit-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  background: #eef1f5;
+  border-bottom: 1px solid #c9cdd2;
+}
+
+.qt-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: #444444;
+  white-space: nowrap;
+}
+
+.qt-btns {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+}
+
+.qt-btn {
+  border: 1px solid #cfd5de;
+  background: #ffffff;
+  color: #333333;
+  border-radius: 4px;
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 3px 2px;
+  cursor: pointer;
+  line-height: 1.25;
+  text-align: center;
+  white-space: nowrap;
+  font-family: inherit;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.qt-btn:hover {
+  background: #f0f6ff;
+  border-color: #9bc2ff;
+}
+
+.qt-btn.active {
+  background: #c8232c;
+  color: #ffffff;
+  border-color: #c8232c;
+  font-weight: 600;
+}
+
+.qt-btn.lvl-decadal.active { background: var(--lvl-decadal); border-color: var(--lvl-decadal); }
+.qt-btn.lvl-year.active { background: var(--lvl-year); border-color: var(--lvl-year); }
+.qt-btn.lvl-month.active { background: var(--lvl-month); border-color: var(--lvl-month); }
+.qt-btn.lvl-day.active { background: var(--lvl-day); border-color: var(--lvl-day); }
+.qt-btn.lvl-hour.active { background: var(--lvl-hour); border-color: var(--lvl-hour); }
+
+.transit-row {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid #c9cdd2;
+  min-height: 33px;
+}
+
+.transit-label {
+  flex: 0 0 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: #222222;
+  background: #ebebeb;
+  border-right: 1px solid #c9cdd2;
+  line-height: 1.15;
+  cursor: pointer;
+}
+
+.transit-scroll {
+  flex: 1;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.transit-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.t-cell {
+  flex: 0 0 auto;
+  min-width: 58px;
+  padding: 3px 6px;
+  border-right: 1px solid #d4d7dc;
+  background: #f5f5f5;
+  color: #333333;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  text-align: center;
+  line-height: 1.2;
+  position: relative;
+  border-top: none;
+  border-bottom: none;
+  border-left: none;
+  font-family: inherit;
+}
+
+.t-cell:hover {
+  background: #e9f2ff;
+}
+
+.t-cell.active {
+  background: #d8ebff;
+  color: #0b57d0;
+  box-shadow: inset 0 -2px 0 #1677ff;
+}
+
+.t-cell.active.lvl-decadal { background: #dff4e7; color: #146c3a; box-shadow: inset 0 -2px 0 var(--lvl-decadal); }
+.t-cell.active.lvl-year { background: #dbeeff; color: #0e58c8; box-shadow: inset 0 -2px 0 var(--lvl-year); }
+.t-cell.active.lvl-month { background: #f2e1f8; color: #6e1a86; box-shadow: inset 0 -2px 0 var(--lvl-month); }
+.t-cell.active.lvl-day { background: #ffeedc; color: #b95200; box-shadow: inset 0 -2px 0 var(--lvl-day); }
+.t-cell.active.lvl-hour { background: #ddf3f5; color: #006670; box-shadow: inset 0 -2px 0 var(--lvl-hour); }
+
+.t-cell-main {
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.t-cell-sub {
+  font-size: 9.5px;
+  color: #666666;
+  white-space: nowrap;
+}
+
+.t-cell.active .t-cell-sub {
+  color: inherit;
+  opacity: 0.85;
+}
+
+.t-cell.is-today::after {
+  content: '今';
+  position: absolute;
+  top: 1px;
+  right: 2px;
+  font-size: 8px;
+  color: #ffffff;
+  background: #d92b2b;
+  border-radius: 2px;
+  padding: 0 2px;
+  line-height: 1.2;
+}
+
+.transit-arrow {
+  flex: 0 0 28px;
+  border: none;
+  background: #efefef;
+  border-left: 1px solid #c9cdd2;
+  color: #666666;
+  font-size: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.transit-arrow:active {
+  background: #dcdcdc;
+}
+
+/* ---------- 底部功能栏 ---------- */
+.bottom-bar {
+  background: #ececec;
+  border-top: 1px solid #d0d3d8;
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+}
+
+.bottom-btn {
+  background: #ffffff;
+  border: 1px solid #cfd3d9;
+  border-radius: 6px;
+  color: var(--nav-blue);
+  font-size: 14px;
+  font-weight: 500;
+  padding: 7px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.bottom-btn:active {
+  background: #eef5ff;
+}
+
+.mode-switch {
+  display: inline-flex;
+  background: #7c7e8c;
+  border-radius: 6px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.mode-tab {
+  border: none;
+  background: transparent;
+  color: #f0f0f4;
+  font-size: 13.5px;
+  font-weight: 500;
+  padding: 5px 11px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.mode-tab.active {
+  background: #4e63eb;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* ---------- 弹窗样式 ---------- */
+.modal-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 100;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+}
+
+@media (min-width: 600px) {
+  .modal-mask {
+    align-items: center;
+    padding: 16px;
+  }
+}
+
+.modal-sheet {
+  width: 100%;
+  max-width: 520px;
+  max-height: 86dvh;
+  background: #ffffff;
+  border-radius: 14px 14px 0 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.22);
+}
+
+@media (min-width: 600px) {
+  .modal-sheet {
+    border-radius: 12px;
+  }
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: #f5f6f8;
+  border-bottom: 1px solid #e3e6eb;
+}
+
+.modal-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.modal-close {
+  border: none;
+  background: none;
+  font-size: 18px;
+  color: #666666;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+
+.modal-body {
+  padding: 14px 16px 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.form-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.form-row.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.form-row.three-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12.5px;
+  color: #444444;
+}
+
+.field input[type="text"],
+.field input[type="date"],
+.field input[type="time"],
+.field input[type="number"],
+.field input[type="search"],
+.field select {
+  width: 100%;
+  height: 36px;
+  padding: 0 9px;
+  border: 1px solid #cfd4dc;
+  border-radius: 6px;
+  font-size: 14px;
+  color: #1f1f1f;
+  background: #ffffff;
+  font-family: inherit;
+}
+
+.field.checkbox-field {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  padding-top: 22px;
+  font-size: 14px;
+}
+
+.toggle-line {
+  height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #333333;
+}
+
+.seg-group {
+  display: flex;
+  border: 1px solid #cfd4dc;
+  border-radius: 6px;
+  overflow: hidden;
+  height: 36px;
+}
+
+.seg-opt {
+  flex: 1;
+  position: relative;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.seg-opt input {
+  position: absolute;
+  opacity: 0;
+}
+
+.seg-opt span {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13.5px;
+  color: #333333;
+  background: #f9fafb;
+}
+
+.seg-opt input:checked + span {
+  background: #1677ff;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+
+.btn-primary {
+  background: #1677ff;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.btn-secondary {
+  background: #f2f4f7;
+  color: #333333;
+  border: 1px solid #d5d9e0;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.btn-sm {
+  padding: 6px 10px;
+  font-size: 12.5px;
+}
+
+/* 四柱反推输入区 */
+.bazi-input-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.bazi-picker-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  background: #f7f9fc;
+  border: 1px solid #e1e6ef;
+  border-radius: 8px;
+  padding: 6px 5px;
+}
+
+.bazi-col-lbl {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #555555;
+}
+
+.bz-sel {
+  width: 100%;
+  height: 32px;
+  border: 1px solid #cfd4dc;
+  border-radius: 5px;
+  background: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+  text-align-last: center;
+  color: #1f1f1f;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.bazi-match-box {
+  margin-top: 8px;
+  background: #f7f9fc;
+  border: 1px solid #dde5f2;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12.5px;
+}
+
+.bazi-match-title {
+  font-size: 12px;
+  color: #555555;
+  margin-bottom: 6px;
+}
+
+.bazi-match-err {
+  color: #c8232c;
+  font-weight: 500;
+}
+
+.bazi-match-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.bazi-match-opt {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 8px;
+  border: 1px solid #d5dde9;
+  border-radius: 6px;
+  background: #ffffff;
+  cursor: pointer;
+  line-height: 1.3;
+}
+
+.bazi-match-opt.selected {
+  border-color: #1677ff;
+  background: #eef6ff;
+}
+
+.bazi-match-opt input {
+  margin: 0;
+  accent-color: #1677ff;
+}
+
+.bazi-match-solar {
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.bazi-match-lunar {
+  font-size: 11.5px;
+  color: #555555;
+  margin-left: 4px;
+}
+
+/* 设置页 */
+.settings-body {
+  gap: 10px;
+}
+
+.setting-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: #333333;
+}
+
+.setting-item select {
+  height: 36px;
+  border: 1px solid #cfd4dc;
+  border-radius: 6px;
+  padding: 0 8px;
+  font-size: 13.5px;
+  background: #ffffff;
+}
+
+.setting-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  color: #222222;
+  padding: 4px 0;
+  cursor: pointer;
+}
+
+/* 命例库 */
+.records-toolbar {
+  display: flex;
+  gap: 8px;
+}
+
+.records-toolbar input {
+  flex: 1;
+  height: 34px;
+  border: 1px solid #cfd4dc;
+  border-radius: 6px;
+  padding: 0 10px;
+  font-size: 13.5px;
+}
+
+.records-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.record-card {
+  border: 1px solid #e1e4ea;
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  background: #fafbfc;
+}
+
+.record-card:hover {
+  border-color: #1677ff;
+  background: #f2f8ff;
+}
+
+.record-name {
+  font-weight: 600;
+  font-size: 14.5px;
+  color: #1a1a1a;
+}
+
+.record-meta {
+  font-size: 12px;
+  color: #666666;
+  margin-top: 2px;
+}
+
+.record-del {
+  border: none;
+  background: #ffecec;
+  color: #c8232c;
+  border-radius: 5px;
+  padding: 4px 8px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* 常用功能网格 */
+.tools-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.tool-card {
+  border: 1px solid #dde1e8;
+  border-radius: 8px;
+  padding: 10px;
+  background: #fafbfc;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tool-card:hover {
+  border-color: #1677ff;
+  background: #f0f7ff;
+}
+
+.tool-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: #1677ff;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tool-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.tool-desc {
+  font-size: 11.5px;
+  color: #666666;
+}
+
+.summary-box {
+  background: #f7f9fc;
+  border: 1px solid #e1e7f0;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #2c3e50;
+}
+
+/* 宫位详情弹窗 */
+.detail-section {
+  border-bottom: 1px solid #eceff4;
+  padding-bottom: 10px;
+}
+
+.detail-section:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.detail-heading {
+  font-size: 13px;
+  font-weight: 600;
+  color: #555555;
+  margin-bottom: 6px;
+}
+
+.fly-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.fly-chip {
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: #f7f8fa;
+  border-left: 3px solid #999;
+  font-size: 12.5px;
+}
+
+.fly-chip.t0 { border-left-color: var(--sihua-lu); }
+.fly-chip.t1 { border-left-color: var(--sihua-quan); }
+.fly-chip.t2 { border-left-color: var(--sihua-ke); }
+.fly-chip.t3 { border-left-color: var(--sihua-ji); }
+
+/* 轻提示 */
+.toast {
+  position: fixed;
+  bottom: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(25, 25, 28, 0.88);
+  color: #ffffff;
+  font-size: 13px;
+  padding: 8px 16px;
+  border-radius: 20px;
+  z-index: 200;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* ---------- 手机小屏微调 ---------- */
+@media (max-width: 460px) {
+  .chart-outer {
+    padding: 15px 15px 15px 15px;
+  }
+  .palace-grid {
+    grid-template-rows: repeat(4, minmax(118px, auto));
+  }
+  .palace-cell {
+    padding: 2px 1.5px 1.5px;
+  }
+  .star-col {
+    flex: 0 1 11px;
+  }
+  .center-content {
+    padding: 3px 4px 2px;
+  }
+  .bottom-btn {
+    padding: 6px 8px;
+    font-size: 13px;
+  }
+  .mode-tab {
+    padding: 5px 8px;
+    font-size: 12.5px;
+  }
+}
+
+@media (min-width: 600px) {
+  .palace-grid {
+    grid-template-rows: repeat(4, minmax(154px, auto));
+  }
+  .chart-outer {
+    padding: 22px 24px 22px 24px;
+  }
+}
+
+</style>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- 顶栏 (参考文墨天机) -->
+    <header class="top-bar">
+      <button id="btnRecords" class="nav-btn nav-left" type="button">
+        <span class="nav-chevron">‹</span> 命例
+      </button>
+      <div class="nav-title" id="navTitle">紫微斗数三合版</div>
+      <button id="btnSettings" class="nav-btn nav-right" type="button">
+        设置 <span class="nav-chevron">›</span>
+      </button>
+    </header>
+
+    <!-- 命盘主体区域 -->
+    <main class="chart-stage">
+      <div class="chart-outer" id="chartOuter">
+        <!-- 外围方位标注 + 离心自化外箭头 SVG 层 -->
+        <svg class="outer-svg" id="outerSvg" aria-hidden="true"></svg>
+
+        <!-- 4x4 紫微十二宫格 -->
+        <div class="palace-grid" id="palaceGrid">
+          <!-- Row 1: 巳(5), 午(6), 未(7), 申(8) -->
+          <div class="palace-cell" data-branch="5" style="grid-area: 1 / 1 / 2 / 2;"></div>
+          <div class="palace-cell" data-branch="6" style="grid-area: 1 / 2 / 2 / 3;"></div>
+          <div class="palace-cell" data-branch="7" style="grid-area: 1 / 3 / 2 / 4;"></div>
+          <div class="palace-cell" data-branch="8" style="grid-area: 1 / 4 / 2 / 5;"></div>
+
+          <!-- Row 2: 辰(4), 中宫(2x2), 酉(9) -->
+          <div class="palace-cell" data-branch="4" style="grid-area: 2 / 1 / 3 / 2;"></div>
+          <div class="center-panel" id="centerPanel" style="grid-area: 2 / 2 / 4 / 4;">
+            <svg class="center-svg" id="centerSvg" aria-hidden="true"></svg>
+            <div class="center-content" id="centerContent"></div>
+          </div>
+          <div class="palace-cell" data-branch="9" style="grid-area: 2 / 4 / 3 / 5;"></div>
+
+          <!-- Row 3: 卯(3), [中宫], 戌(10) -->
+          <div class="palace-cell" data-branch="3" style="grid-area: 3 / 1 / 4 / 2;"></div>
+          <div class="palace-cell" data-branch="10" style="grid-area: 3 / 4 / 4 / 5;"></div>
+
+          <!-- Row 4: 寅(2), 丑(1), 子(0), 亥(11) -->
+          <div class="palace-cell" data-branch="2" style="grid-area: 4 / 1 / 5 / 2;"></div>
+          <div class="palace-cell" data-branch="1" style="grid-area: 4 / 2 / 5 / 3;"></div>
+          <div class="palace-cell" data-branch="0" style="grid-area: 4 / 3 / 5 / 4;"></div>
+          <div class="palace-cell" data-branch="11" style="grid-area: 4 / 4 / 5 / 5;"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 运限选择条 (一键今运 + 大限 / 流年小限 / 流月 / 流日 / 流时) -->
+    <section class="transit-bar" id="transitBar">
+      <div class="quick-transit-bar" id="quickTransitBar">
+        <span class="qt-title">一键今运</span>
+        <div class="qt-btns">
+          <button type="button" class="qt-btn" data-qlevel="natal">本命</button>
+          <button type="button" class="qt-btn lvl-decadal" data-qlevel="decadal">大限</button>
+          <button type="button" class="qt-btn lvl-year" data-qlevel="year">流年</button>
+          <button type="button" class="qt-btn lvl-month" data-qlevel="month">流月</button>
+          <button type="button" class="qt-btn lvl-day" data-qlevel="day">流日</button>
+          <button type="button" class="qt-btn lvl-hour" data-qlevel="hour">流时</button>
+        </div>
+      </div>
+      <div class="transit-row">
+        <div class="transit-label" id="lblDecadal" title="点击复位到本命盘">大限</div>
+        <div class="transit-scroll" id="rowDecadal"></div>
+        <button class="transit-arrow" data-scroll="rowDecadal" type="button" aria-label="向右滚动">▷</button>
+      </div>
+      <div class="transit-row">
+        <div class="transit-label">流年<br />小限</div>
+        <div class="transit-scroll" id="rowYear"></div>
+        <button class="transit-arrow" data-scroll="rowYear" type="button" aria-label="向右滚动">▷</button>
+      </div>
+      <div class="transit-row">
+        <div class="transit-label">流月</div>
+        <div class="transit-scroll" id="rowMonth"></div>
+        <button class="transit-arrow" data-scroll="rowMonth" type="button" aria-label="向右滚动">▷</button>
+      </div>
+      <div class="transit-row">
+        <div class="transit-label">流日</div>
+        <div class="transit-scroll" id="rowDay"></div>
+        <button class="transit-arrow" data-scroll="rowDay" type="button" aria-label="向右滚动">▷</button>
+      </div>
+      <div class="transit-row">
+        <div class="transit-label">流时</div>
+        <div class="transit-scroll" id="rowHour"></div>
+        <button class="transit-arrow" data-scroll="rowHour" type="button" aria-label="向右滚动">▷</button>
+      </div>
+    </section>
+
+    <!-- 底部功能栏 (参考文墨天机) -->
+    <footer class="bottom-bar">
+      <button id="btnTools" class="bottom-btn" type="button">常用功能</button>
+      <div class="mode-switch" role="tablist">
+        <button class="mode-tab" data-mode="feixing" type="button">飞星</button>
+        <button class="mode-tab active" data-mode="sanhe" type="button">三合</button>
+        <button class="mode-tab" data-mode="sihua" type="button">四化</button>
+      </div>
+      <button id="btnQuickInput" class="bottom-btn" type="button">快捷排盘</button>
+    </footer>
+  </div>
+
+  <!-- 弹窗：快捷排盘 -->
+  <div class="modal-mask hidden" id="modalInput">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span class="modal-title">快捷排盘</span>
+        <button class="modal-close" data-close="modalInput" type="button">✕</button>
+      </div>
+      <form id="paipanForm" class="modal-body">
+        <div class="form-row two-col">
+          <label class="field">
+            <span>姓名</span>
+            <input type="text" id="inpName" placeholder="匿名" maxlength="20" />
+          </label>
+          <div class="field">
+            <span>性别</span>
+            <div class="seg-group">
+              <label class="seg-opt"><input type="radio" name="gender" value="M" checked /><span>男</span></label>
+              <label class="seg-opt"><input type="radio" name="gender" value="F" /><span>女</span></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <span>历法类型</span>
+            <div class="seg-group">
+              <label class="seg-opt"><input type="radio" name="calType" value="solar" checked /><span>公历(阳历)</span></label>
+              <label class="seg-opt"><input type="radio" name="calType" value="lunar" /><span>农历(阴历)</span></label>
+              <label class="seg-opt"><input type="radio" name="calType" value="bazi" /><span>四柱(八字)</span></label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 公历输入 -->
+        <div id="solarFields">
+          <div class="form-row two-col">
+            <label class="field">
+              <span>出生日期 (公历)</span>
+              <input type="date" id="inpSolarDate" min="1900-02-01" max="2099-12-31" required />
+            </label>
+            <label class="field">
+              <span>出生时间 (24小时)</span>
+              <input type="time" id="inpSolarTime" required />
+            </label>
+          </div>
+        </div>
+
+        <!-- 农历输入 -->
+        <div id="lunarFields" class="hidden">
+          <div class="form-row three-col">
+            <label class="field">
+              <span>农历年</span>
+              <input type="number" id="inpLunarYear" min="1900" max="2099" value="2026" />
+            </label>
+            <label class="field">
+              <span>农历月</span>
+              <select id="inpLunarMonth"></select>
+            </label>
+            <label class="field">
+              <span>农历日</span>
+              <select id="inpLunarDay"></select>
+            </label>
+          </div>
+          <div class="form-row two-col">
+            <label class="field">
+              <span>出生时辰</span>
+              <select id="inpLunarHour"></select>
+            </label>
+            <label class="field checkbox-field">
+              <input type="checkbox" id="inpLunarLeap" />
+              <span>闰月</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 四柱(八字)反推排盘 -->
+        <div id="baziFields" class="hidden">
+          <div class="form-row">
+            <label class="field">
+              <span>快捷输入八字 (可直接粘贴，如：丙午 庚子 辛未 乙未)</span>
+              <input type="text" id="inpBaziQuick" placeholder="输入或粘贴八个干支，自动识别四柱" maxlength="20" />
+            </label>
+          </div>
+          <div class="bazi-input-grid">
+            <div class="bazi-picker-col">
+              <span class="bazi-col-lbl">年柱</span>
+              <select id="bzYearStem" class="bz-sel" aria-label="年干"></select>
+              <select id="bzYearBranch" class="bz-sel" aria-label="年支"></select>
+            </div>
+            <div class="bazi-picker-col">
+              <span class="bazi-col-lbl">月柱</span>
+              <select id="bzMonthStem" class="bz-sel" aria-label="月干"></select>
+              <select id="bzMonthBranch" class="bz-sel" aria-label="月支"></select>
+            </div>
+            <div class="bazi-picker-col">
+              <span class="bazi-col-lbl">日柱</span>
+              <select id="bzDayStem" class="bz-sel" aria-label="日干"></select>
+              <select id="bzDayBranch" class="bz-sel" aria-label="日支"></select>
+            </div>
+            <div class="bazi-picker-col">
+              <span class="bazi-col-lbl">时柱</span>
+              <select id="bzHourStem" class="bz-sel" aria-label="时干"></select>
+              <select id="bzHourBranch" class="bz-sel" aria-label="时支"></select>
+            </div>
+          </div>
+          <div class="bazi-match-box" id="baziMatchBox"></div>
+        </div>
+
+        <div class="form-row two-col">
+          <label class="field">
+            <span>出生地经度 (真太阳时)</span>
+            <select id="inpCity">
+              <option value="120.0">标准东经 120.0° (北京时间)</option>
+              <option value="116.4">北京 (116.4°E)</option>
+              <option value="121.5">上海 (121.5°E)</option>
+              <option value="113.3">广州 / 佛山 (113.3°E)</option>
+              <option value="114.1">深圳 / 香港 (114.1°E)</option>
+              <option value="104.1">成都 (104.1°E)</option>
+              <option value="106.5">重庆 (106.5°E)</option>
+              <option value="114.3">武汉 (114.3°E)</option>
+              <option value="120.2">杭州 (120.2°E)</option>
+              <option value="118.8">南京 (118.8°E)</option>
+              <option value="108.9">西安 (108.9°E)</option>
+              <option value="117.2">天津 / 合肥 (117.2°E)</option>
+              <option value="113.6">郑州 (113.6°E)</option>
+              <option value="112.9">长沙 (112.9°E)</option>
+              <option value="123.4">沈阳 (123.4°E)</option>
+              <option value="126.6">哈尔滨 (126.6°E)</option>
+              <option value="102.7">昆明 (102.7°E)</option>
+              <option value="87.6">乌鲁木齐 (87.6°E)</option>
+              <option value="121.6">台北 (121.6°E)</option>
+              <option value="custom">自定义经度...</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>真太阳时开关</span>
+            <div class="toggle-line">
+              <input type="checkbox" id="inpUseTST" checked />
+              <span id="tstLngDisplay">启用 (120.0°E)</span>
+            </div>
+          </label>
+        </div>
+
+        <div class="form-row hidden" id="customLngRow">
+          <label class="field">
+            <span>自定义经度 (东经为正，西经为负，如 116.4)</span>
+            <input type="number" id="inpCustomLng" step="0.1" min="-180" max="180" value="120.0" />
+          </label>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" id="btnNowTime">设为当前时间</button>
+          <button type="button" class="btn-secondary" id="btnSaveRecord">保存并排盘</button>
+          <button type="submit" class="btn-primary">立即排盘</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 弹窗：命例库 -->
+  <div class="modal-mask hidden" id="modalRecords">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span class="modal-title">命例管理</span>
+        <button class="modal-close" data-close="modalRecords" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="records-toolbar">
+          <input type="search" id="inpSearchRecords" placeholder="搜索姓名或日期..." />
+          <button type="button" class="btn-primary btn-sm" id="btnAddCurrentRecord">保存当前命盘</button>
+        </div>
+        <div id="recordsList" class="records-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗：排盘设置 -->
+  <div class="modal-mask hidden" id="modalSettings">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span class="modal-title">排盘设置</span>
+        <button class="modal-close" data-close="modalSettings" type="button">✕</button>
+      </div>
+      <div class="modal-body settings-body">
+        <label class="setting-item">
+          <span>四化派别</span>
+          <select id="setSihuaSchool">
+            <option value="wenmo">文墨默认 (庚阳武府同 / 壬梁紫左武)</option>
+            <option value="zhongzhou">中州派 (庚阳武阴同 / 壬梁紫府武)</option>
+            <option value="quanshu">全书派 (庚阳武阴同 / 戊贪阴太阳机)</option>
+          </select>
+        </label>
+        <label class="setting-item">
+          <span>四化徽章配色</span>
+          <select id="setSihuaColorMode">
+            <option value="level">按运限分色 (生红/大绿/年蓝/月紫/日橙，文墨默认)</option>
+            <option value="type">按四化分色 (禄绿/权紫/科蓝/忌红)</option>
+          </select>
+        </label>
+        <label class="setting-item">
+          <span>闰月排盘规则</span>
+          <select id="setLeapRule">
+            <option value="split">前半月作本月，后半月(16日起)作下月 (文墨默认)</option>
+            <option value="current">闰月全部作本月</option>
+            <option value="next">闰月全部作下月</option>
+          </select>
+        </label>
+        <label class="setting-item">
+          <span>流月命宫起法</span>
+          <select id="setMonthPalaceRule">
+            <option value="doujun">流年斗君起正月 (三合/文墨默认)</option>
+            <option value="liunian">流年命宫起正月</option>
+            <option value="yin">寅宫起正月</option>
+          </select>
+        </label>
+        <label class="setting-item">
+          <span>流月四化依据</span>
+          <select id="setMonthSihuaRule">
+            <option value="stem">依五虎遁流月天干</option>
+            <option value="palace">依流月所在宫干</option>
+          </select>
+        </label>
+        <label class="setting-item">
+          <span>流日四化依据</span>
+          <select id="setDaySihuaRule">
+            <option value="stem">依历法当日日干 (万年历日柱)</option>
+            <option value="palace">依流日所在宫干</option>
+          </select>
+        </label>
+        <label class="setting-check">
+          <input type="checkbox" id="setLateZi" checked />
+          <span>晚子时 (23:00-23:59) 算次日子时</span>
+        </label>
+        <label class="setting-check">
+          <input type="checkbox" id="setShowSelfArrows" checked />
+          <span>显示离心自化与视同自化(向心)箭头</span>
+        </label>
+        <label class="setting-check">
+          <input type="checkbox" id="setShowTransitStars" checked />
+          <span>显示运限流曜 (大/流/月/日 禄羊陀魁钺马昌曲)</span>
+        </label>
+        <label class="setting-check">
+          <input type="checkbox" id="setShowMinorStars" checked />
+          <span>显示全部杂曜与博士/将前/岁前十二神</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗：常用功能 / 运限与宫位详情 -->
+  <div class="modal-mask hidden" id="modalTools">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span class="modal-title">常用功能</span>
+        <button class="modal-close" data-close="modalTools" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="tools-grid">
+          <button type="button" class="tool-card" id="btnJumpToday">
+            <div class="tool-icon">今</div>
+            <div class="tool-name">一键定位今日流日</div>
+            <div class="tool-desc">自动展开今日大限·流年·流月·流日</div>
+          </button>
+          <button type="button" class="tool-card" id="btnResetNatal">
+            <div class="tool-icon">本</div>
+            <div class="tool-name">复位本命天盘</div>
+            <div class="tool-desc">清除大限流年流月流日叠加</div>
+          </button>
+          <button type="button" class="tool-card" id="btnInspectPalace">
+            <div class="tool-icon">宫</div>
+            <div class="tool-name">查看选中宫位详批</div>
+            <div class="tool-desc">宫干飞化、自化、三方四正汇总</div>
+          </button>
+          <button type="button" class="tool-card" id="btnCopyText">
+            <div class="tool-icon">文</div>
+            <div class="tool-name">复制文本命盘</div>
+            <div class="tool-desc">含十二宫星曜、自化与当前流日</div>
+          </button>
+        </div>
+        <div id="transitSummaryBox" class="summary-box"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗：宫位详情 (飞化 & 自化 & 星曜) -->
+  <div class="modal-mask hidden" id="modalPalace">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span class="modal-title" id="palaceModalTitle">宫位详情</span>
+        <button class="modal-close" data-close="modalPalace" type="button">✕</button>
+      </div>
+      <div class="modal-body" id="palaceModalBody"></div>
+    </div>
+  </div>
+
+  <!-- 轻提示 -->
+  <div id="toast" class="toast hidden"></div>
+
+<script>
+/**
+ * 农历历法、二十四节气、真太阳时与八字四柱大运引擎 (1900 - 2100)
+ * 纯前端零依赖实现，精准支持公农历互转、闰月、节气交节时间、日柱干支
+ */
+(function (global) {
+  'use strict';
+
+  const STEMS = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
+  const BRANCHES = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
+  const SHICHEN_NAMES = ['子时', '丑时', '寅时', '卯时', '辰时', '巳时', '午时', '未时', '申时', '酉时', '戌时', '亥时'];
+  const LUNAR_MONTH_NAMES = ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '冬', '腊'];
+  const LUNAR_DAY_NAMES = [
+    '初一', '初二', '初三', '初四', '初五', '初六', '初七', '初八', '初九', '初十',
+    '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十',
+    '廿一', '廿二', '廿三', '廿四', '廿五', '廿六', '廿七', '廿八', '廿九', '三十'
+  ];
+
+  // 天干五行: 0木 1火 2土 3金 4水
+  const STEM_WUXING = [0, 0, 1, 1, 2, 2, 3, 3, 4, 4];
+  // 地支五行: 子水 丑土 寅木 卯木 辰土 巳火 午火 未土 申金 酉金 戌土 亥水
+  const BRANCH_WUXING = [4, 2, 0, 0, 2, 1, 1, 2, 3, 3, 2, 4];
+  const WUXING_CLASS = ['wx-wood', 'wx-fire', 'wx-earth', 'wx-metal', 'wx-water'];
+
+  // 十神名称 (以日干为核心)
+  const TEN_GODS = ['比肩', '劫财', '食神', '伤官', '偏财', '正财', '七杀', '正官', '偏印', '正印'];
+
+  /**
+   * 1900-2100 农历数据表 (紫金山天文台/香港天文台标准)
+   * 每项 20 位二进制:
+   * - bit 0..3   (0x0000f): 闰月月份 (0表示无闰月, 1..12)
+   * - bit 4..15  (0x0fff0): 1..12月大小月 (bit 15为正月, bit 4为腊月; 1=30天, 0=29天)
+   * - bit 16     (0x10000): 闰月大小 (1=30天, 0=29天)
+   */
+  const LUNAR_INFO = [
+    0x04bd8, 0x04ae0, 0x0a570, 0x054d5, 0x0d260, 0x0d950, 0x16554, 0x056a0, 0x09ad0, 0x055d2, // 1900-1909
+    0x04ae0, 0x0a5b6, 0x0a4d0, 0x0d250, 0x1d255, 0x0b540, 0x0d6a0, 0x0ada2, 0x095b0, 0x14977, // 1910-1919
+    0x04970, 0x0a4b0, 0x0b4b5, 0x06a50, 0x06d40, 0x1ab54, 0x02b60, 0x09570, 0x052f2, 0x04970, // 1920-1929
+    0x06566, 0x0d4a0, 0x0ea50, 0x06e95, 0x05ad0, 0x02b60, 0x186e3, 0x092e0, 0x1c8d7, 0x0c950, // 1930-1939
+    0x0d4a0, 0x1d8a6, 0x0b550, 0x056a0, 0x1a5b4, 0x025d0, 0x092d0, 0x0d2b2, 0x0a950, 0x0b557, // 1940-1949
+    0x06ca0, 0x0b550, 0x15355, 0x04da0, 0x0a5b0, 0x14573, 0x052b0, 0x0a9a8, 0x0e950, 0x06aa0, // 1950-1959
+    0x0aea6, 0x0ab50, 0x04b60, 0x0aae4, 0x0a570, 0x05260, 0x0f263, 0x0d950, 0x05b57, 0x056a0, // 1960-1969
+    0x096d0, 0x04dd5, 0x04ad0, 0x0a4d0, 0x0d4d4, 0x0d250, 0x0d558, 0x0b540, 0x0b6a0, 0x195a6, // 1970-1979
+    0x095b0, 0x049b0, 0x0a974, 0x0a4b0, 0x0b27a, 0x06a50, 0x06d40, 0x0af46, 0x0ab60, 0x09570, // 1980-1989
+    0x04af5, 0x04970, 0x064b0, 0x074a3, 0x0ea50, 0x06b58, 0x055c0, 0x0ab60, 0x096d5, 0x092e0, // 1990-1999
+    0x0c960, 0x0d954, 0x0d4a0, 0x0da50, 0x07552, 0x056a0, 0x0abb7, 0x025d0, 0x092d0, 0x0cab5, // 2000-2009
+    0x0a950, 0x0b4a0, 0x0baa4, 0x0ad50, 0x055d9, 0x04ba0, 0x0a5b0, 0x15176, 0x052b0, 0x0a930, // 2010-2019
+    0x07954, 0x06aa0, 0x0ad50, 0x05b52, 0x04b60, 0x0a6e6, 0x0a4e0, 0x0d260, 0x0ea65, 0x0d530, // 2020-2029
+    0x05aa0, 0x076a3, 0x096d0, 0x04afb, 0x04ad0, 0x0a4d0, 0x1d0b6, 0x0d250, 0x0d520, 0x0dd45, // 2030-2039
+    0x0b5a0, 0x056d0, 0x055b2, 0x049b0, 0x0a577, 0x0a4b0, 0x0aa50, 0x1b255, 0x06d20, 0x0ada0, // 2040-2049
+    0x14b63, 0x09370, 0x049f8, 0x04970, 0x064b0, 0x168a6, 0x0ea50, 0x06b20, 0x1a6c4, 0x0aae0, // 2050-2059
+    0x092e0, 0x0d2e3, 0x0c960, 0x0d557, 0x0d4a0, 0x0da50, 0x05d55, 0x056a0, 0x0a6d0, 0x055d4, // 2060-2069
+    0x052d0, 0x0a9b8, 0x0a950, 0x0b4a0, 0x0b6a6, 0x0ad50, 0x055a0, 0x0aba4, 0x0a5b0, 0x052b0, // 2070-2079
+    0x0b273, 0x06930, 0x07337, 0x06aa0, 0x0ad50, 0x14b55, 0x04b60, 0x0a570, 0x054e4, 0x0d160, // 2080-2089
+    0x0e968, 0x0d520, 0x0daa0, 0x16aa6, 0x056d0, 0x04ae0, 0x0a9d4, 0x0a2d0, 0x0d150, 0x0f252, // 2090-2099
+    0x0d520 // 2100
+  ];
+
+  // 基准日期: 1900-01-31 为 1900年农历正月初一 (JDN = 2415051)
+  const BASE_JDN = 2415051;
+
+  function toJDN(year, month, day) {
+    const a = Math.floor((14 - month) / 12);
+    const y = year + 4800 - a;
+    const m = month + 12 * a - 3;
+    return day + Math.floor((153 * m + 2) / 5) + 365 * y +
+      Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045;
+  }
+
+  function fromJDN(jdn) {
+    const a = jdn + 32044;
+    const b = Math.floor((4 * a + 3) / 146097);
+    const c = a - Math.floor((146097 * b) / 4);
+    const d = Math.floor((4 * c + 3) / 1461);
+    const e = c - Math.floor((1461 * d) / 4);
+    const m = Math.floor((5 * e + 2) / 153);
+    const day = e - Math.floor((153 * m + 2) / 5) + 1;
+    const month = m + 3 - 12 * Math.floor(m / 10);
+    const year = 100 * b + d - 4800 + Math.floor(m / 10);
+    return { year, month, day };
+  }
+
+  function leapMonth(y) {
+    if (y < 1900 || y > 2100) return 0;
+    return LUNAR_INFO[y - 1900] & 0xf;
+  }
+
+  function leapDays(y) {
+    if (leapMonth(y)) {
+      return (LUNAR_INFO[y - 1900] & 0x10000) ? 30 : 29;
+    }
+    return 0;
+  }
+
+  function monthDays(y, m) {
+    if (y < 1900 || y > 2100) return 29;
+    return (LUNAR_INFO[y - 1900] & (0x10000 >> m)) ? 30 : 29;
+  }
+
+  function yearDays(y) {
+    let sum = 348;
+    const info = LUNAR_INFO[y - 1900];
+    for (let i = 0x8000; i > 0x8; i >>= 1) {
+      sum += (info & i) ? 1 : 0;
+    }
+    return sum + leapDays(y);
+  }
+
+  /**
+   * 公历转农历
+   */
+  function solarToLunar(year, month, day) {
+    const jdn = toJDN(year, month, day);
+    let offset = jdn - BASE_JDN;
+    if (offset < 0) offset = 0;
+
+    let lunarYear = 1900;
+    let temp = 0;
+    for (; lunarYear < 2101 && offset > 0; lunarYear++) {
+      temp = yearDays(lunarYear);
+      if (offset < temp) break;
+      offset -= temp;
+    }
+
+    const leap = leapMonth(lunarYear);
+    let isLeap = false;
+    let lunarMonth = 1;
+    for (; lunarMonth < 13 && offset > 0; lunarMonth++) {
+      if (leap > 0 && lunarMonth === leap + 1 && !isLeap) {
+        --lunarMonth;
+        isLeap = true;
+        temp = leapDays(lunarYear);
+      } else {
+        temp = monthDays(lunarYear, lunarMonth);
+      }
+      if (offset < temp) break;
+      offset -= temp;
+      if (isLeap && lunarMonth === leap) {
+        isLeap = false;
+      }
+    }
+
+    if (offset === 0 && leap > 0 && lunarMonth === leap + 1) {
+      if (isLeap) {
+        isLeap = false;
+      } else {
+        isLeap = true;
+        --lunarMonth;
+      }
+    }
+
+    const lunarDay = offset + 1;
+    const daysInMonth = isLeap ? leapDays(lunarYear) : monthDays(lunarYear, lunarMonth);
+
+    return {
+      year: lunarYear,
+      month: lunarMonth,
+      day: lunarDay,
+      isLeap: isLeap,
+      daysInMonth: daysInMonth,
+      monthName: (isLeap ? '闰' : '') + LUNAR_MONTH_NAMES[lunarMonth - 1] + '月',
+      dayName: LUNAR_DAY_NAMES[lunarDay - 1],
+      yearStem: ((lunarYear - 4) % 10 + 10) % 10,
+      yearBranch: ((lunarYear - 4) % 12 + 12) % 12,
+      jdn: jdn
+    };
+  }
+
+  /**
+   * 农历转公历
+   */
+  function lunarToSolar(lunarYear, lunarMonth, lunarDay, isLeap) {
+    let offset = 0;
+    for (let y = 1900; y < lunarYear; y++) {
+      offset += yearDays(y);
+    }
+    const leap = leapMonth(lunarYear);
+    for (let m = 1; m < lunarMonth; m++) {
+      offset += monthDays(lunarYear, m);
+      if (leap === m) {
+        offset += leapDays(lunarYear);
+      }
+    }
+    if (isLeap && leap === lunarMonth) {
+      offset += monthDays(lunarYear, lunarMonth);
+    }
+    offset += (lunarDay - 1);
+    const jdn = BASE_JDN + offset;
+    const s = fromJDN(jdn);
+    return { year: s.year, month: s.month, day: s.day, jdn };
+  }
+
+  /**
+   * 获取指定农历年的全部月份列表 (包含闰月)
+   */
+  function getLunarMonthsOfYear(lunarYear) {
+    const leap = leapMonth(lunarYear);
+    const list = [];
+    for (let m = 1; m <= 12; m++) {
+      list.push({
+        month: m,
+        isLeap: false,
+        days: monthDays(lunarYear, m),
+        label: LUNAR_MONTH_NAMES[m - 1] + '月'
+      });
+      if (leap === m) {
+        list.push({
+          month: m,
+          isLeap: true,
+          days: leapDays(lunarYear),
+          label: '闰' + LUNAR_MONTH_NAMES[m - 1] + '月'
+        });
+      }
+    }
+    return list;
+  }
+
+  /**
+   * 干支计算
+   */
+  function getDayGanZhiByJDN(jdn) {
+    const idx = ((jdn + 49) % 60 + 60) % 60;
+    return { stem: idx % 10, branch: idx % 12, index: idx };
+  }
+
+  function getDayGanZhi(year, month, day) {
+    return getDayGanZhiByJDN(toJDN(year, month, day));
+  }
+
+  // 五虎遁: 根据年干和地支月(寅=2, 卯=3 ... 子=0, 丑=1)求月干
+  // monthOrder: 1=寅(正月), 2=卯(二月)... 11=子, 12=丑
+  function getMonthStemByYearStem(yearStem, monthOrder) {
+    const yinStem = ((yearStem % 5) * 2 + 2) % 10; // 甲己丙(2), 乙庚戊(4), 丙辛庚(6), 丁壬壬(8), 戊癸甲(0)
+    return (yinStem + monthOrder - 1) % 10;
+  }
+
+  // 五鼠遁: 根据日干和时支(0=子..11=亥)求时干
+  function getHourStemByDayStem(dayStem, hourBranch) {
+    const ziStem = ((dayStem % 5) * 2) % 10; // 甲己甲(0), 乙庚丙(2), 丙辛戊(4), 丁壬庚(6), 戊癸壬(8)
+    return (ziStem + hourBranch) % 10;
+  }
+
+  /**
+   * 天文算法: 计算指定太阳黄经(度)的精确 UTC+8 时刻 (毫秒时间戳)
+   * 基于 Meeus 天文算法，1900-2100 误差 < 2 分钟
+   * 节气角度: 315=立春, 330=雨水, 345=惊蛰, 0=春分, 15=清明, 30=谷雨, 45=立夏, ...
+   * 285=小寒, 300=大寒
+   */
+  function sunApparentLongitude(jd) {
+    const T = (jd - 2451545.0) / 36525.0;
+    let L0 = 280.46646 + 36000.76983 * T + 0.0003032 * T * T;
+    let M = 357.52911 + 35999.05029 * T - 0.0001537 * T * T;
+    const Mrad = M * Math.PI / 180;
+    const C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(Mrad)
+      + (0.019993 - 0.000101 * T) * Math.sin(2 * Mrad)
+      + 0.000289 * Math.sin(3 * Mrad);
+    const trueLong = L0 + C;
+    const omega = 125.04 - 1934.136 * T;
+    const lambda = trueLong - 0.00569 - 0.00478 * Math.sin(omega * Math.PI / 180);
+    return ((lambda % 360) + 360) % 360;
+  }
+
+  function jdToBeijingDate(jd) {
+    // JD to Unix ms: (jd - 2440587.5) * 86400000
+    const utcMs = (jd - 2440587.5) * 86400000;
+    // Return components in UTC+8
+    const bj = new Date(utcMs + 8 * 3600000);
+    return {
+      utcMs: utcMs,
+      year: bj.getUTCFullYear(),
+      month: bj.getUTCMonth() + 1,
+      day: bj.getUTCDate(),
+      hour: bj.getUTCHours(),
+      minute: bj.getUTCMinutes(),
+      second: bj.getUTCSeconds()
+    };
+  }
+
+  function beijingToJD(year, month, day, hour, minute, second) {
+    const utcMs = Date.UTC(year, month - 1, day, hour - 8, minute || 0, second || 0);
+    return utcMs / 86400000 + 2440587.5;
+  }
+
+  // 计算某公历年对应 12 节 (每月中前半的节气) 的精确 JD
+  // jieIndex: 0=小寒(285°), 1=立春(315°), 2=惊蛰(345°), 3=清明(15°), 4=立夏(45°),
+  // 5=芒种(75°), 6=小暑(105°), 7=立秋(135°), 8=白露(165°), 9=寒露(195°), 10=立冬(225°), 11=大雪(255°)
+  const JIE_ANGLES = [285, 315, 345, 15, 45, 75, 105, 135, 165, 195, 225, 255];
+  const JIE_APPROX_MONTH = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+  const JIE_APPROX_DAY = [6, 4, 6, 5, 6, 6, 7, 8, 8, 8, 7, 7];
+  const _jieCache = {};
+
+  function getJieJD(year, jieIndex) {
+    const key = year + '_' + jieIndex;
+    if (_jieCache[key] !== undefined) return _jieCache[key];
+
+    const target = JIE_ANGLES[jieIndex];
+    let jd = beijingToJD(year, JIE_APPROX_MONTH[jieIndex], JIE_APPROX_DAY[jieIndex], 12, 0, 0);
+    for (let i = 0; i < 6; i++) {
+      const lon = sunApparentLongitude(jd);
+      let diff = target - lon;
+      if (diff > 180) diff -= 360;
+      if (diff < -180) diff += 360;
+      jd += diff / 0.985647;
+      if (Math.abs(diff) < 1e-5) break;
+    }
+    _jieCache[key] = jd;
+    return jd;
+  }
+
+  /**
+   * 真太阳时计算 (Equation of Time + 经度差)
+   * longitude: 东经度数 (默认 120.0 北京时间标准经度)
+   */
+  function getTrueSolarTime(year, month, day, hour, minute, longitude) {
+    const lng = (typeof longitude === 'number' && !isNaN(longitude)) ? longitude : 120.0;
+    const jd = beijingToJD(year, month, day, hour, minute, 0);
+    const T = (jd - 2451545.0) / 36525.0;
+    // 均时差 (Meeus)
+    const L0 = (280.46646 + 36000.76983 * T) * Math.PI / 180;
+    const M = (357.52911 + 35999.05029 * T) * Math.PI / 180;
+    const e = 0.016708634 - 0.000042037 * T;
+    const eps = (23.439291 - 0.0130042 * T) * Math.PI / 180;
+    const y = Math.tan(eps / 2) * Math.tan(eps / 2);
+    const E = y * Math.sin(2 * L0) - 2 * e * Math.sin(M)
+      + 4 * e * y * Math.sin(M) * Math.cos(2 * L0)
+      - 0.5 * y * y * Math.sin(4 * L0)
+      - 1.25 * e * e * Math.sin(2 * M);
+    const eotMinutes = E * 4 * 180 / Math.PI; // 弧度转分钟
+    const lngOffsetMinutes = (lng - 120.0) * 4.0;
+    const totalOffsetMin = Math.round(eotMinutes + lngOffsetMinutes);
+
+    const baseMs = Date.UTC(year, month - 1, day, hour, minute, 0);
+    const tst = new Date(baseMs + totalOffsetMin * 60000);
+    return {
+      year: tst.getUTCFullYear(),
+      month: tst.getUTCMonth() + 1,
+      day: tst.getUTCDate(),
+      hour: tst.getUTCHours(),
+      minute: tst.getUTCMinutes(),
+      offsetMinutes: totalOffsetMin,
+      eotMinutes: eotMinutes
+    };
+  }
+
+  /**
+   * 小时转时辰索引 (0=子, 1=丑, ... 11=亥)
+   * isLateZiNextDay: 23:00-23:59 是否算次日子时
+   */
+  function hourToShichen(hour) {
+    if (hour === 23 || hour === 0) return 0;
+    return Math.floor((hour + 1) / 2);
+  }
+
+  /**
+   * 计算八字四柱 (节气四柱 & 非节气四柱) + 八字大运
+   * gender: 'M' (男) | 'F' (女)
+   */
+  function getBazi(year, month, day, hour, minute, gender, lateZiNextDay) {
+    const jd = beijingToJD(year, month, day, hour, minute, 0);
+    const isLateZi = (hour === 23);
+
+    // 1. 节气四柱
+    const lichunJD = getJieJD(year, 1); // 当年立春
+    const baziYear = (jd < lichunJD) ? year - 1 : year;
+    const yStem = ((baziYear - 4) % 10 + 10) % 10;
+    const yBranch = ((baziYear - 4) % 12 + 12) % 12;
+
+    // 确定节气月 (1=寅月 .. 12=丑月)
+    // 获取相邻 12 节时间轴: 去年大雪(11) -> 当年小寒(0)..当年大雪(11) -> 明年小寒(0)
+    const jies = [];
+    jies.push({ jd: getJieJD(year - 1, 11), monthOrder: 11 }); // 去年大雪 -> 子月
+    for (let i = 0; i < 12; i++) {
+      // i=0小寒->丑月(12), i=1立春->寅月(1), i=2惊蛰->卯月(2)... i=11大雪->子月(11)
+      const mOrder = (i === 0) ? 12 : i;
+      jies.push({ jd: getJieJD(year, i), monthOrder: mOrder });
+    }
+    jies.push({ jd: getJieJD(year + 1, 0), monthOrder: 12 }); // 明年小寒 -> 丑月
+
+    let jieMonthOrder = 12;
+    let prevJieJD = jies[0].jd;
+    let nextJieJD = jies[jies.length - 1].jd;
+    for (let i = 0; i < jies.length - 1; i++) {
+      if (jd >= jies[i].jd && jd < jies[i + 1].jd) {
+        jieMonthOrder = jies[i].monthOrder;
+        prevJieJD = jies[i].jd;
+        nextJieJD = jies[i + 1].jd;
+        break;
+      }
+    }
+    const mBranch = (jieMonthOrder + 1) % 12; // 1->寅(2), 11->子(0), 12->丑(1)
+    const mStem = getMonthStemByYearStem(yStem, jieMonthOrder);
+
+    // 日柱
+    let dayJDN = toJDN(year, month, day);
+    if (isLateZi && lateZiNextDay) {
+      dayJDN += 1;
+    }
+    const dGZ = getDayGanZhiByJDN(dayJDN);
+    const hBranch = hourToShichen(hour);
+    const hStem = getHourStemByDayStem(dGZ.stem, hBranch);
+
+    // 2. 非节气四柱 (按农历年月)
+    const solarForLunar = (isLateZi && lateZiNextDay) ? fromJDN(dayJDN) : { year, month, day };
+    const lunar = solarToLunar(solarForLunar.year, solarForLunar.month, solarForLunar.day);
+    const nlYStem = lunar.yearStem;
+    const nlYBranch = lunar.yearBranch;
+    const nlMOrder = lunar.month; // 正月=1(寅) .. 冬月=11(子), 腊月=12(丑)
+    const nlMBranch = (nlMOrder + 1) % 12;
+    const nlMStem = getMonthStemByYearStem(nlYStem, nlMOrder);
+
+    // 3. 八字起运与大运 (阳男阴女顺行，阴男阳女逆行)
+    const isYangYear = (yStem % 2 === 0);
+    const isMale = (gender === 'M');
+    const isForward = (isYangYear && isMale) || (!isYangYear && !isMale);
+
+    const diffDays = isForward ? (nextJieJD - jd) : (jd - prevJieJD);
+    // 3天 = 1岁, 1天 = 4个月(120天), 1小时 = 5天
+    const totalDaysForLuck = Math.max(0, diffDays);
+    const startYears = Math.floor(totalDaysForLuck / 3);
+    const remDays = totalDaysForLuck - startYears * 3;
+    const startMonths = Math.floor(remDays * 4);
+    const remDays2 = remDays * 4 - startMonths;
+    const startDays = Math.round(remDays2 * 30);
+
+    // 精确起运公历年份与虚岁 (出生公历日 + 起运年月日)
+    const luckStartDate = new Date(Date.UTC(year + startYears, month - 1 + startMonths, day + startDays));
+    const firstDaYunYear = luckStartDate.getUTCFullYear();
+    const firstDaYunVirtualAge = firstDaYunYear - year + 1;
+
+    const daYun = [];
+    for (let i = 1; i <= 8; i++) {
+      const step = isForward ? i : -i;
+      const s = ((mStem + step) % 10 + 10) % 10;
+      const b = ((mBranch + step) % 12 + 12) % 12;
+      const age = firstDaYunVirtualAge + (i - 1) * 10;
+      const yr = firstDaYunYear + (i - 1) * 10;
+      daYun.push({
+        stem: s,
+        branch: b,
+        stemName: STEMS[s],
+        branchName: BRANCHES[b],
+        tenGod: getTenGod(dGZ.stem, s),
+        age: age,
+        year: yr
+      });
+    }
+
+    return {
+      jieqi: {
+        year: { stem: yStem, branch: yBranch },
+        month: { stem: mStem, branch: mBranch },
+        day: { stem: dGZ.stem, branch: dGZ.branch },
+        hour: { stem: hStem, branch: hBranch }
+      },
+      nonJieqi: {
+        year: { stem: nlYStem, branch: nlYBranch },
+        month: { stem: nlMStem, branch: nlMBranch },
+        day: { stem: dGZ.stem, branch: dGZ.branch },
+        hour: { stem: hStem, branch: hBranch }
+      },
+      startLuck: {
+        years: startYears,
+        months: startMonths,
+        days: startDays,
+        isForward: isForward
+      },
+      daYun: daYun
+    };
+  }
+
+  function getTenGod(dayStem, targetStem) {
+    const dayEl = Math.floor(dayStem / 2);
+    const targetEl = Math.floor(targetStem / 2);
+    const samePolarity = (dayStem % 2) === (targetStem % 2);
+    const diff = ((targetEl - dayEl) % 5 + 5) % 5;
+    // 0:比劫, 1:食伤, 2:财, 3:官杀, 4:印
+    const idx = diff * 2 + (samePolarity ? 0 : 1);
+    return TEN_GODS[idx];
+  }
+
+  /**
+   * 四柱八字反推公历日期列表 (1900 - 2099，严格按节气四柱校验)
+   * 返回 { ok, error, matches: [{ year, month, day, hour, minute, lunar, jdn, solarText, lunarText }] }
+   */
+  function baziToSolarMatches(yStem, yBranch, mStem, mBranch, dStem, dBranch, hStem, hBranch) {
+    if ((yStem % 2) !== (yBranch % 2)) {
+      return { ok: false, error: '年柱干支阴阳不配（阳干需配阳支，阴干需配阴支）', matches: [] };
+    }
+    if ((mStem % 2) !== (mBranch % 2)) {
+      return { ok: false, error: '月柱干支阴阳不配', matches: [] };
+    }
+    if ((dStem % 2) !== (dBranch % 2)) {
+      return { ok: false, error: '日柱干支阴阳不配', matches: [] };
+    }
+    if ((hStem % 2) !== (hBranch % 2)) {
+      return { ok: false, error: '时柱干支阴阳不配', matches: [] };
+    }
+
+    // 校验五虎遁
+    const monthOrder = ((mBranch - 2) % 12 + 12) % 12 + 1; // 寅=1 .. 子=11, 丑=12
+    const expectedMStem = getMonthStemByYearStem(yStem, monthOrder);
+    if (mStem !== expectedMStem) {
+      return {
+        ok: false,
+        error: '月柱不合五虎遁：' + STEMS[yStem] + '年' + BRANCHES[mBranch] + '月应为「' + STEMS[expectedMStem] + BRANCHES[mBranch] + '」',
+        matches: []
+      };
+    }
+
+    // 校验五鼠遁
+    const expectedHStem = getHourStemByDayStem(dStem, hBranch);
+    if (hStem !== expectedHStem) {
+      return {
+        ok: false,
+        error: '时柱不合五鼠遁：' + STEMS[dStem] + '日' + BRANCHES[hBranch] + '时应为「' + STEMS[expectedHStem] + BRANCHES[hBranch] + '」',
+        matches: []
+      };
+    }
+
+    // 目标时辰的候选测试时刻 (中点优先，若卡交节则尝试时辰首尾)
+    const testHours = hBranch === 0
+      ? [{ h: 0, m: 30 }, { h: 0, m: 5 }, { h: 0, m: 55 }]
+      : [
+          { h: hBranch * 2, m: 0 },
+          { h: hBranch * 2 - 1, m: 10 },
+          { h: hBranch * 2, m: 50 }
+        ];
+
+    const matches = [];
+    for (let Y = 1900; Y <= 2099; Y++) {
+      if (((Y - 4) % 10 + 10) % 10 !== yStem) continue;
+      if (((Y - 4) % 12 + 12) % 12 !== yBranch) continue;
+
+      // 计算该年对应月支的精确节气区间 [startJD, endJD)
+      let startJD, endJD;
+      if (mBranch === 0) {
+        // 子月: 当年大雪 ~ 次年小寒
+        startJD = getJieJD(Y, 11);
+        endJD = getJieJD(Y + 1, 0);
+      } else if (mBranch === 1) {
+        // 丑月: 次年小寒 ~ 次年立春
+        startJD = getJieJD(Y + 1, 0);
+        endJD = getJieJD(Y + 1, 1);
+      } else {
+        // 寅(2)..亥(11): 当年 jieIndex = mBranch - 1 ~ mBranch
+        startJD = getJieJD(Y, mBranch - 1);
+        endJD = getJieJD(Y, mBranch);
+      }
+
+      const startDate = jdToBeijingDate(startJD);
+      const endDate = jdToBeijingDate(endJD);
+      const jdnStart = toJDN(startDate.year, startDate.month, startDate.day);
+      const jdnEnd = toJDN(endDate.year, endDate.month, endDate.day);
+
+      for (let jdn = jdnStart; jdn <= jdnEnd; jdn++) {
+        const gz = getDayGanZhiByJDN(jdn);
+        if (gz.stem !== dStem || gz.branch !== dBranch) continue;
+
+        const s = fromJDN(jdn);
+        if (s.year < 1900 || s.year > 2099) continue;
+
+        // 寻找落在该节气月内的精确时刻
+        let picked = null;
+        for (const t of testHours) {
+          const tJD = beijingToJD(s.year, s.month, s.day, t.h, t.m, 0);
+          if (tJD >= startJD && tJD < endJD) {
+            picked = t;
+            break;
+          }
+        }
+        if (!picked) continue;
+
+        // 用完整八字引擎做双向核验
+        const verify = getBazi(s.year, s.month, s.day, picked.h, picked.m, 'M', true);
+        const jq = verify.jieqi;
+        if (
+          jq.year.stem === yStem && jq.year.branch === yBranch &&
+          jq.month.stem === mStem && jq.month.branch === mBranch &&
+          jq.day.stem === dStem && jq.day.branch === dBranch &&
+          jq.hour.stem === hStem && jq.hour.branch === hBranch
+        ) {
+          const ln = solarToLunar(s.year, s.month, s.day);
+          matches.push({
+            year: s.year,
+            month: s.month,
+            day: s.day,
+            hour: picked.h,
+            minute: picked.m,
+            jdn: jdn,
+            lunar: ln,
+            solarText: formatSolarDateTime(s.year, s.month, s.day, picked.h, picked.m),
+            lunarText: STEMS[ln.yearStem] + BRANCHES[ln.yearBranch] + '年' + ln.monthName + ln.dayName + '日 ' + SHICHEN_NAMES[hBranch]
+          });
+        }
+      }
+    }
+
+    if (!matches.length) {
+      return { ok: false, error: '1900~2099 年间未找到匹配该四柱的公历日期（该月节气天数内未逢此日柱）', matches: [] };
+    }
+    return { ok: true, error: '', matches: matches };
+  }
+
+  /**
+   * 解析八字字符串 (如 "丙午 庚子 辛未 乙未" 或 "丙午庚子辛未乙未")
+   */
+  function parseBaziString(str) {
+    const clean = String(str || '').replace(/[^甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥]/g, '');
+    if (clean.length !== 8) return null;
+    const ys = STEMS.indexOf(clean[0]);
+    const yb = BRANCHES.indexOf(clean[1]);
+    const ms = STEMS.indexOf(clean[2]);
+    const mb = BRANCHES.indexOf(clean[3]);
+    const ds = STEMS.indexOf(clean[4]);
+    const db = BRANCHES.indexOf(clean[5]);
+    const hs = STEMS.indexOf(clean[6]);
+    const hb = BRANCHES.indexOf(clean[7]);
+    if ([ys, yb, ms, mb, ds, db, hs, hb].some(v => v < 0)) return null;
+    return { ys, yb, ms, mb, ds, db, hs, hb };
+  }
+
+  function pad2(n) {
+    return n < 10 ? '0' + n : '' + n;
+  }
+
+  function formatSolarDate(y, m, d) {
+    return y + '-' + pad2(m) + '-' + pad2(d);
+  }
+
+  function formatSolarDateTime(y, m, d, h, min) {
+    return y + '-' + pad2(m) + '-' + pad2(d) + ' ' + pad2(h) + ':' + pad2(min);
+  }
+
+  global.LunarLib = {
+    STEMS,
+    BRANCHES,
+    SHICHEN_NAMES,
+    LUNAR_MONTH_NAMES,
+    LUNAR_DAY_NAMES,
+    STEM_WUXING,
+    BRANCH_WUXING,
+    WUXING_CLASS,
+    toJDN,
+    fromJDN,
+    leapMonth,
+    leapDays,
+    monthDays,
+    yearDays,
+    solarToLunar,
+    lunarToSolar,
+    getLunarMonthsOfYear,
+    getDayGanZhiByJDN,
+    getDayGanZhi,
+    getMonthStemByYearStem,
+    getHourStemByDayStem,
+    getTrueSolarTime,
+    hourToShichen,
+    getBazi,
+    getTenGod,
+    baziToSolarMatches,
+    parseBaziString,
+    pad2,
+    formatSolarDate,
+    formatSolarDateTime
+  };
+})(window);
+
+</script>
+<script>
+/**
+ * 紫微斗数三合排盘引擎 (参考文墨天机排盘规则)
+ * 包含：十二宫、十四主星、六吉六煞、禄马、完整杂曜、博士/将前/岁前/长生十二神、
+ * 庙旺得利平不陷、生年/大限/流年/流月/流日/流时四化、离心自化、向心自化(视同自化)、流曜
+ */
+(function (global) {
+  'use strict';
+
+  const L = global.LunarLib;
+  const STEMS = L.STEMS;
+  const BRANCHES = L.BRANCHES;
+
+  const PALACE_NAMES = ['命宫', '兄弟', '夫妻', '子女', '财帛', '疾厄', '迁移', '交友', '官禄', '田宅', '福德', '父母'];
+  const PALACE_SHORT = ['命', '兄', '夫', '子', '财', '疾', '迁', '友', '官', '田', '福', '父'];
+
+  // 宫位方位标注 (按地支 0=子 .. 11=亥)
+  const DIRECTION_NAMES = [
+    '正北方', '北偏东', '东偏北', '正东方', '东偏南', '南偏东',
+    '正南方', '南偏西', '西偏南', '正西方', '西偏北', '北偏西'
+  ];
+
+  // 四化派别表: [禄, 权, 科, 忌]
+  const SIHUA_SCHOOLS = {
+    wenmo: {
+      name: '文墨默认 (庚阳武府同 / 壬梁紫左武)',
+      table: [
+        ['廉贞', '破军', '武曲', '太阳'], // 甲
+        ['天机', '天梁', '紫微', '太阴'], // 乙
+        ['天同', '天机', '文昌', '廉贞'], // 丙
+        ['太阴', '天同', '天机', '巨门'], // 丁
+        ['贪狼', '太阴', '右弼', '天机'], // 戊
+        ['武曲', '贪狼', '天梁', '文曲'], // 己
+        ['太阳', '武曲', '天府', '天同'], // 庚 (与文墨天机截图严格一致)
+        ['巨门', '太阳', '文曲', '文昌'], // 辛
+        ['天梁', '紫微', '左辅', '武曲'], // 壬
+        ['破军', '巨门', '太阴', '贪狼']  // 癸
+      ]
+    },
+    zhongzhou: {
+      name: '中州派 (庚阳武阴同 / 壬梁紫府武)',
+      table: [
+        ['廉贞', '破军', '武曲', '太阳'],
+        ['天机', '天梁', '紫微', '太阴'],
+        ['天同', '天机', '文昌', '廉贞'],
+        ['太阴', '天同', '天机', '巨门'],
+        ['贪狼', '太阴', '右弼', '天机'],
+        ['武曲', '贪狼', '天梁', '文曲'],
+        ['太阳', '武曲', '太阴', '天同'],
+        ['巨门', '太阳', '文曲', '文昌'],
+        ['天梁', '紫微', '天府', '武曲'],
+        ['破军', '巨门', '太阴', '贪狼']
+      ]
+    },
+    quanshu: {
+      name: '全书派 (庚阳武阴同 / 戊贪阴太阳机)',
+      table: [
+        ['廉贞', '破军', '武曲', '太阳'],
+        ['天机', '天梁', '紫微', '太阴'],
+        ['天同', '天机', '文昌', '廉贞'],
+        ['太阴', '天同', '天机', '巨门'],
+        ['贪狼', '太阴', '太阳', '天机'],
+        ['武曲', '贪狼', '天梁', '文曲'],
+        ['太阳', '武曲', '太阴', '天同'],
+        ['巨门', '太阳', '文曲', '文昌'],
+        ['天梁', '紫微', '左辅', '武曲'],
+        ['破军', '巨门', '太阴', '贪狼']
+      ]
+    }
+  };
+
+  const SIHUA_LABELS = ['禄', '权', '科', '忌'];
+
+  // 纳音五行局 (按六十甲子 0..59 -> 局数 2水 3木 4金 5土 6火)
+  // 简化直接按天干(0..9)和地支(0..11)求纳音五行:
+  // 天干配数: 甲乙1, 丙丁2, 戊己3, 庚辛4, 壬癸5
+  // 地支配数: 子午丑未1, 寅申卯酉2, 辰戌巳亥3
+  // 和数(超过5减5): 1木(3), 2金(4), 3水(2), 4火(6), 5土(5)
+  const STEM_NAYIN_NUM = [1, 1, 2, 2, 3, 3, 4, 4, 5, 5];
+  const BRANCH_NAYIN_NUM = [1, 1, 2, 2, 3, 3, 1, 1, 2, 2, 3, 3];
+  const NAYIN_TO_BUREAU = {
+    1: { num: 3, name: '木三局', changShengStart: 11 }, // 亥
+    2: { num: 4, name: '金四局', changShengStart: 5 },  // 巳
+    3: { num: 2, name: '水二局', changShengStart: 8 },  // 申
+    4: { num: 6, name: '火六局', changShengStart: 2 },  // 寅
+    5: { num: 5, name: '土五局', changShengStart: 8 }   // 申
+  };
+
+  function getBureau(stem, branch) {
+    let s = STEM_NAYIN_NUM[stem] + BRANCH_NAYIN_NUM[branch];
+    if (s > 5) s -= 5;
+    return NAYIN_TO_BUREAU[s];
+  }
+
+  // 星曜庙旺表 (索引 0=子, 1=丑, 2=寅, 3=卯, 4=辰, 5=巳, 6=午, 7=未, 8=申, 9=酉, 10=戌, 11=亥)
+  const BRIGHTNESS = {
+    '紫微': ['平', '庙', '庙', '旺', '得', '旺', '庙', '庙', '旺', '平', '得', '旺'],
+    '天机': ['庙', '陷', '得', '旺', '利', '平', '庙', '陷', '得', '旺', '利', '平'],
+    '太阳': ['陷', '不', '旺', '庙', '旺', '旺', '庙', '得', '得', '平', '陷', '陷'],
+    '武曲': ['旺', '庙', '得', '利', '庙', '平', '旺', '庙', '得', '利', '庙', '平'],
+    '天同': ['旺', '不', '利', '平', '平', '庙', '陷', '不', '旺', '平', '平', '庙'],
+    '廉贞': ['平', '利', '庙', '平', '利', '陷', '平', '利', '庙', '平', '利', '陷'],
+    '天府': ['庙', '庙', '庙', '得', '庙', '得', '旺', '庙', '得', '旺', '庙', '得'],
+    '太阴': ['庙', '庙', '陷', '陷', '陷', '陷', '陷', '平', '利', '旺', '旺', '庙'],
+    '贪狼': ['旺', '庙', '平', '利', '庙', '陷', '旺', '庙', '平', '利', '庙', '陷'],
+    '巨门': ['旺', '不', '庙', '庙', '陷', '旺', '旺', '不', '庙', '庙', '陷', '旺'],
+    '天相': ['庙', '庙', '庙', '陷', '得', '得', '庙', '得', '庙', '陷', '得', '得'],
+    '天梁': ['庙', '旺', '庙', '庙', '旺', '陷', '庙', '旺', '陷', '得', '旺', '陷'],
+    '七杀': ['旺', '庙', '庙', '陷', '旺', '平', '旺', '庙', '庙', '陷', '旺', '平'],
+    '破军': ['庙', '旺', '得', '陷', '旺', '平', '庙', '旺', '得', '陷', '旺', '平'],
+    '左辅': ['旺', '庙', '庙', '陷', '庙', '平', '旺', '庙', '平', '陷', '庙', '利'],
+    '右弼': ['庙', '庙', '旺', '陷', '庙', '平', '旺', '庙', '利', '陷', '庙', '平'],
+    '文昌': ['得', '庙', '陷', '利', '得', '庙', '陷', '利', '得', '庙', '陷', '利'],
+    '文曲': ['得', '庙', '平', '旺', '得', '庙', '陷', '旺', '得', '庙', '陷', '旺'],
+    '天魁': ['旺', '旺', '平', '庙', '平', '平', '庙', '平', '平', '平', '平', '旺'],
+    '天钺': ['平', '平', '旺', '平', '平', '平', '平', '旺', '庙', '庙', '平', '平'],
+    '禄存': ['旺', '', '庙', '旺', '', '庙', '旺', '', '庙', '旺', '', '庙'],
+    '天马': ['', '', '旺', '', '', '平', '', '', '旺', '', '', '平'],
+    '擎羊': ['陷', '庙', '', '陷', '庙', '', '陷', '庙', '', '陷', '庙', ''],
+    '陀罗': ['', '庙', '陷', '', '庙', '陷', '', '庙', '陷', '', '庙', '陷'],
+    '火星': ['平', '利', '庙', '利', '陷', '得', '庙', '利', '陷', '得', '庙', '平'],
+    '铃星': ['陷', '陷', '庙', '庙', '得', '得', '庙', '庙', '陷', '陷', '庙', '得'],
+    '地空': ['平', '陷', '陷', '平', '陷', '庙', '庙', '平', '庙', '庙', '陷', '陷'],
+    '地劫': ['陷', '陷', '平', '平', '陷', '得', '庙', '平', '庙', '平', '平', '旺']
+  };
+
+  // 博士十二神、将前十二神、岁前十二神、长生十二神
+  const BOSHI_12 = ['博士', '力士', '青龙', '小耗', '将军', '奏书', '飞廉', '喜神', '病符', '大耗', '伏兵', '官符'];
+  const JIANGQIAN_12 = ['将星', '攀鞍', '岁驿', '息神', '华盖', '劫煞', '灾煞', '天煞', '指背', '咸池', '月煞', '亡神'];
+  const SUIQIAN_12 = ['岁建', '晦气', '丧门', '贯索', '官符', '小耗', '岁破', '龙德', '白虎', '天德', '吊客', '病符'];
+  const CHANGSHENG_12 = ['长生', '沐浴', '冠带', '临官', '帝旺', '衰', '病', '死', '墓', '绝', '胎', '养'];
+
+  // 命主 (按命宫地支 0=子..11=亥)
+  const MINGZHU_MAP = ['贪狼', '巨门', '禄存', '文曲', '廉贞', '武曲', '破军', '武曲', '廉贞', '文曲', '禄存', '巨门'];
+  // 身主 (按生年地支 0=子..11=亥)
+  const SHENZHU_MAP = ['火星', '天相', '天梁', '天同', '文昌', '天机', '火星', '天相', '天梁', '天同', '文昌', '天机'];
+
+  // 禄存地支 (按天干 0=甲..9=癸)
+  const LUCUN_MAP = [2, 3, 5, 6, 5, 6, 8, 9, 11, 0]; // 甲寅乙卯丙戊巳丁己午庚申辛酉壬亥癸子
+  // 天魁/天钺 (按天干 0=甲..9=癸) - 文墨默认: 甲戊庚牛羊 乙己鼠猴乡 丙丁猪鸡位 壬癸兔蛇藏 六辛逢马虎
+  const KUI_MAP = [1, 0, 11, 11, 1, 0, 1, 6, 3, 3];  // 丑子亥亥丑子丑午卯卯
+  const YUE_MAP = [7, 8, 9, 9, 7, 8, 7, 2, 5, 5];    // 未申酉酉未申未寅巳巳
+
+  // 流昌/流曲 (按天干 0..9)
+  const LIUCHANG_MAP = [5, 6, 8, 9, 8, 9, 11, 0, 2, 3]; // 巳午申酉申酉亥子寅卯
+  const LIUQU_MAP = [9, 8, 6, 5, 6, 5, 3, 2, 0, 11];    // 酉申午巳午巳卯寅子亥
+
+  // 天官/天福/天厨 (按年干 0..9)
+  const TIANGUAN_MAP = [7, 4, 5, 2, 3, 9, 11, 9, 10, 6];
+  const TIANFU_MAP = [9, 8, 0, 11, 3, 2, 6, 5, 6, 5];
+  const TIANCHU_MAP = [5, 6, 0, 5, 6, 8, 2, 6, 9, 11];
+
+  // 大耗 (按年支 0..11: 子未丑午寅酉卯申辰亥巳戌午丑未子申卯酉寅戌巳亥辰)
+  const DAHAO_MAP = [7, 6, 9, 8, 11, 10, 1, 0, 3, 2, 5, 4];
+  // 蜚廉 (按年支 0..11)
+  const FEILIAN_MAP = [8, 9, 10, 5, 6, 7, 2, 3, 4, 11, 0, 1];
+  // 破碎 (按年支 0..11: 子午卯酉巳, 寅申巳亥酉, 辰戌丑未丑)
+  const POSUI_MAP = [5, 1, 9, 5, 1, 9, 5, 1, 9, 5, 1, 9];
+  // 天月 (按农历生月 1..12)
+  const TIANYUE_MONTH_MAP = [10, 5, 4, 2, 7, 3, 11, 7, 2, 6, 10, 2];
+
+  function mod12(n) {
+    return ((n % 12) + 12) % 12;
+  }
+
+  /**
+   * 安紫微星地支索引 (0..11)
+   * bureau: 五行局数 (2,3,4,5,6), lunarDay: 1..30
+   */
+  function getZiweiBranch(bureau, lunarDay) {
+    let add = 0;
+    while ((lunarDay + add) % bureau !== 0) {
+      add++;
+    }
+    const q = (lunarDay + add) / bureau;
+    // 寅宫为1; 加数为偶数顺行(+add), 加数为奇数逆行(-add)
+    const step = (add % 2 === 0) ? (q + add) : (q - add);
+    return mod12(2 + step - 1);
+  }
+
+  /**
+   * 排本命盘 (天盘 / 地盘 / 人盘)
+   * input: {
+   *   name, gender ('M'|'F'),
+   *   solarYear, solarMonth, solarDay, solarHour, solarMinute,
+   *   longitude (default 120), useTrueSolarTime (default true)
+   * }
+   * settings: {
+   *   sihuaSchool: 'wenmo'|'zhongzhou'|'quanshu',
+   *   leapMonthRule: 'split'|'current'|'next', // 闰月规则: split=前半本月后半下月
+   *   lateZiNextDay: true,
+   *   plateType: 'tian'|'di'|'ren', // 天盘/地盘(身宫立命)/人盘(福德立命)
+   *   monthPalaceRule: 'doujun'|'liunian'|'yin',
+   *   monthSihuaRule: 'stem'|'palace',
+   *   daySihuaRule: 'stem'|'palace',
+   *   hourSihuaRule: 'stem'|'palace'
+   * }
+   */
+  function buildChart(input, settings) {
+    const cfg = Object.assign({
+      sihuaSchool: 'wenmo',
+      leapMonthRule: 'split',
+      lateZiNextDay: true,
+      plateType: 'tian',
+      monthPalaceRule: 'doujun',
+      monthSihuaRule: 'stem',
+      daySihuaRule: 'stem',
+      hourSihuaRule: 'stem'
+    }, settings || {});
+
+    const sihuaTable = (SIHUA_SCHOOLS[cfg.sihuaSchool] || SIHUA_SCHOOLS.wenmo).table;
+
+    // 1. 钟表时间与真太阳时
+    const clockTime = {
+      year: input.solarYear,
+      month: input.solarMonth,
+      day: input.solarDay,
+      hour: input.solarHour,
+      minute: input.solarMinute
+    };
+    const tst = L.getTrueSolarTime(
+      clockTime.year, clockTime.month, clockTime.day,
+      clockTime.hour, clockTime.minute,
+      input.longitude
+    );
+    const calcTime = (input.useTrueSolarTime !== false) ? tst : clockTime;
+
+    // 2. 晚子时处理 (23:00-23:59)
+    const isLateZi = (calcTime.hour === 23);
+    let effYear = calcTime.year;
+    let effMonth = calcTime.month;
+    let effDay = calcTime.day;
+    if (isLateZi && cfg.lateZiNextDay) {
+      const next = L.fromJDN(L.toJDN(effYear, effMonth, effDay) + 1);
+      effYear = next.year;
+      effMonth = next.month;
+      effDay = next.day;
+    }
+
+    const lunar = L.solarToLunar(effYear, effMonth, effDay);
+    const hourBranch = L.hourToShichen(calcTime.hour); // 0=子 .. 11=亥
+
+    // 闰月有效生月
+    let effLunarMonth = lunar.month;
+    if (lunar.isLeap) {
+      if (cfg.leapMonthRule === 'next') {
+        effLunarMonth = (lunar.month % 12) + 1;
+      } else if (cfg.leapMonthRule === 'split' && lunar.day > 15) {
+        effLunarMonth = (lunar.month % 12) + 1;
+      }
+    }
+
+    const yearStem = lunar.yearStem;
+    const yearBranch = lunar.yearBranch;
+    const isYangYear = (yearStem % 2 === 0);
+    const isMale = (input.gender === 'M');
+    const isClockwise = (isYangYear && isMale) || (!isYangYear && !isMale); // 阳男阴女顺行
+    const yinYangGender = (isYangYear ? '阳' : '阴') + (isMale ? '男' : '女');
+
+    // 3. 八字四柱与大运
+    const bazi = L.getBazi(
+      calcTime.year, calcTime.month, calcTime.day,
+      calcTime.hour, calcTime.minute,
+      input.gender, cfg.lateZiNextDay
+    );
+
+    // 4. 命宫 & 身宫
+    // 寅(2)起正月顺数生月 -> monthPos = mod12(2 + effLunarMonth - 1)
+    const monthPos = mod12(2 + effLunarMonth - 1);
+    const tianMingBranch = mod12(monthPos - hourBranch);
+    const shenBranch = mod12(monthPos + hourBranch);
+
+    // 天盘/地盘/人盘切换
+    let mingBranch = tianMingBranch;
+    if (cfg.plateType === 'di') {
+      mingBranch = shenBranch;
+    } else if (cfg.plateType === 'ren') {
+      mingBranch = mod12(tianMingBranch + 2); // 福德宫立命
+    }
+
+    // 5. 五虎遁定十二宫干 (寅宫干开始)
+    const yinStem = ((yearStem % 5) * 2 + 2) % 10;
+    const palaceStems = new Array(12);
+    for (let b = 0; b < 12; b++) {
+      const distFromYin = mod12(b - 2); // 寅=0, 卯=1 ... 丑=11
+      palaceStems[b] = (yinStem + distFromYin) % 10;
+    }
+
+    // 6. 五行局 (按命宫干支)
+    const bureau = getBureau(palaceStems[mingBranch], mingBranch);
+
+    // 7. 命主、身主、子年斗君
+    const mingZhu = MINGZHU_MAP[tianMingBranch];
+    const shenZhu = SHENZHU_MAP[yearBranch];
+    const ziDouJun = mod12(0 - (effLunarMonth - 1) + hourBranch);
+
+    // 初始化十二宫 (索引 0=子 .. 11=亥)
+    const palaces = [];
+    for (let b = 0; b < 12; b++) {
+      // 十二宫逆时针排布: 命(0), 兄(1), 夫(2)...
+      const pIdx = mod12(mingBranch - b);
+      palaces.push({
+        branch: b,
+        branchName: BRANCHES[b],
+        stem: palaceStems[b],
+        stemName: STEMS[palaceStems[b]],
+        ganZhi: STEMS[palaceStems[b]] + BRANCHES[b],
+        name: PALACE_NAMES[pIdx],
+        shortName: PALACE_SHORT[pIdx],
+        palaceIndex: pIdx, // 0=命宫 .. 11=父母
+        isMing: b === mingBranch,
+        isShen: b === shenBranch,
+        direction: DIRECTION_NAMES[b],
+        stars: [], // { name, group: 'major'|'lucky'|'peach'|'malefic'|'minor', brightness, natalSihua: null|0..3 }
+        changSheng: '',
+        boShi: '',
+        jiangQian: '',
+        suiQian: '',
+        decadalStart: 0,
+        decadalEnd: 0,
+        decadalIndex: 0,
+        liuNianAges: [],
+        xiaoXianAges: [],
+        selfOut: [], // 离心自化 [{ type: 0..3, star }]
+        selfIn: []   // 向心自化(视同自化) [{ type: 0..3, star, targetBranch }]
+      });
+    }
+
+    function addStar(branch, name, group) {
+      const b = mod12(branch);
+      const brightArr = BRIGHTNESS[name];
+      const brightness = (brightArr && brightArr[b]) ? brightArr[b] : '';
+      palaces[b].stars.push({
+        name: name,
+        group: group,
+        brightness: brightness,
+        natalSihua: null
+      });
+    }
+
+    // 8. 安十四主星
+    const ziweiB = getZiweiBranch(bureau.num, lunar.day);
+    // 紫微星系 (逆行)
+    addStar(ziweiB, '紫微', 'major');
+    addStar(ziweiB - 1, '天机', 'major');
+    addStar(ziweiB - 3, '太阳', 'major');
+    addStar(ziweiB - 4, '武曲', 'major');
+    addStar(ziweiB - 5, '天同', 'major');
+    addStar(ziweiB - 8, '廉贞', 'major');
+
+    // 天府星系 (紫微与天府寅申轴对称: tianfu = mod12(4 - ziweiB))
+    const tianfuB = mod12(4 - ziweiB);
+    addStar(tianfuB, '天府', 'major');
+    addStar(tianfuB + 1, '太阴', 'major');
+    addStar(tianfuB + 2, '贪狼', 'major');
+    addStar(tianfuB + 3, '巨门', 'major');
+    addStar(tianfuB + 4, '天相', 'major');
+    addStar(tianfuB + 5, '天梁', 'major');
+    addStar(tianfuB + 6, '七杀', 'major');
+    addStar(tianfuB + 10, '破军', 'major');
+
+    // 9. 六吉、禄马、六煞
+    const zuofuB = mod12(4 + effLunarMonth - 1);  // 辰起正月顺
+    const youbiB = mod12(10 - (effLunarMonth - 1)); // 戌起正月逆
+    const wenchangB = mod12(10 - hourBranch);     // 戌起子时逆
+    const wenquB = mod12(4 + hourBranch);         // 辰起子时顺
+    const tiankuiB = KUI_MAP[yearStem];
+    const tianyueB = YUE_MAP[yearStem];
+    const lucunB = LUCUN_MAP[yearStem];
+    const qingyangB = mod12(lucunB + 1);
+    const tuoluoB = mod12(lucunB - 1);
+
+    // 火星/铃星 (按生年地支三合 + 生时顺数)
+    let huoStart, lingStart;
+    const ybMod4 = yearBranch % 4;
+    if (ybMod4 === 2) { // 寅午戌 -> 丑卯
+      huoStart = 1; lingStart = 3;
+    } else if (ybMod4 === 0) { // 申子辰 -> 寅戌
+      huoStart = 2; lingStart = 10;
+    } else if (ybMod4 === 1) { // 巳酉丑 -> 卯戌
+      huoStart = 3; lingStart = 10;
+    } else { // 亥卯未 -> 酉戌
+      huoStart = 9; lingStart = 10;
+    }
+    const huoxingB = mod12(huoStart + hourBranch);
+    const lingxingB = mod12(lingStart + hourBranch);
+
+    const dikongB = mod12(11 - hourBranch); // 亥起子时逆
+    const dijieB = mod12(11 + hourBranch);  // 亥起子时顺
+
+    // 天马 (年马: 寅午戌申, 申子辰寅, 巳酉丑亥, 亥卯未巳)
+    const tianmaMap = [2, 11, 8, 5, 2, 11, 8, 5, 2, 11, 8, 5];
+    const tianmaB = tianmaMap[yearBranch];
+
+    // 桃花双星: 红鸾/天喜
+    const hongluanB = mod12(3 - yearBranch);
+    const tianxiB = mod12(hongluanB + 6);
+
+    // 添加吉星/煞星 (顺序参考文墨天机: 辅弼昌曲魁钺禄存 -> 羊陀火铃空劫 -> 天马红鸾天喜)
+    addStar(zuofuB, '左辅', 'lucky');
+    addStar(youbiB, '右弼', 'lucky');
+    addStar(wenchangB, '文昌', 'lucky');
+    addStar(wenquB, '文曲', 'lucky');
+    addStar(tiankuiB, '天魁', 'lucky');
+    addStar(tianyueB, '天钺', 'lucky');
+    addStar(lucunB, '禄存', 'lucky');
+
+    addStar(qingyangB, '擎羊', 'malefic');
+    addStar(tuoluoB, '陀罗', 'malefic');
+    addStar(huoxingB, '火星', 'malefic');
+    addStar(lingxingB, '铃星', 'malefic');
+    addStar(dikongB, '地空', 'malefic');
+    addStar(dijieB, '地劫', 'malefic');
+
+    addStar(tianmaB, '天马', 'lucky');
+    addStar(hongluanB, '红鸾', 'peach');
+    addStar(tianxiB, '天喜', 'peach');
+
+    // 10. 杂曜 (与文墨天机截图严格核对)
+    // 天刑(酉起正月顺), 天姚(丑起正月顺)
+    addStar(9 + effLunarMonth - 1, '天刑', 'minor');
+    addStar(1 + effLunarMonth - 1, '天姚', 'minor');
+    // 解神(月解: 1-2申, 3-4戌, 5-6子, 7-8寅, 9-10辰, 11-12午)
+    const yueJieB = mod12(8 + Math.floor((effLunarMonth - 1) / 2) * 2);
+    addStar(yueJieB, '解神', 'minor');
+    // 阴煞(寅子戌申午辰)
+    const yinShaB = mod12(2 - ((effLunarMonth - 1) % 6) * 2);
+    addStar(yinShaB, '阴煞', 'minor');
+    // 天巫(巳申寅亥)
+    const tianWuArr = [5, 8, 2, 11];
+    addStar(tianWuArr[(effLunarMonth - 1) % 4], '天巫', 'minor');
+    // 天月
+    addStar(TIANYUE_MONTH_MAP[effLunarMonth - 1], '天月', 'minor');
+
+    // 天官、天福、天厨 (年干)
+    addStar(TIANGUAN_MAP[yearStem], '天官', 'minor');
+    addStar(TIANFU_MAP[yearStem], '天福', 'minor');
+    addStar(TIANCHU_MAP[yearStem], '天厨', 'minor');
+
+    // 三台/八座、恩光/天贵
+    addStar(zuofuB + lunar.day - 1, '三台', 'minor');
+    addStar(youbiB - (lunar.day - 1), '八座', 'minor');
+    addStar(wenchangB + lunar.day - 2, '恩光', 'minor');
+    addStar(wenquB + lunar.day - 2, '天贵', 'minor');
+
+    // 台辅/封诰 (生时)
+    addStar(6 + hourBranch, '台辅', 'minor');
+    addStar(2 + hourBranch, '封诰', 'minor');
+
+    // 龙池/凤阁 (年支)
+    addStar(4 + yearBranch, '龙池', 'minor');
+    addStar(10 - yearBranch, '凤阁', 'minor');
+
+    // 孤辰/寡宿 (年支方局)
+    let guchenB, guasuB;
+    if (yearBranch === 11 || yearBranch === 0 || yearBranch === 1) { guchenB = 2; guasuB = 10; }
+    else if (yearBranch >= 2 && yearBranch <= 4) { guchenB = 5; guasuB = 1; }
+    else if (yearBranch >= 5 && yearBranch <= 7) { guchenB = 8; guasuB = 4; }
+    else { guchenB = 11; guasuB = 7; }
+    addStar(guchenB, '孤辰', 'minor');
+    addStar(guasuB, '寡宿', 'minor');
+
+    // 天哭/天虚 (年支)
+    addStar(6 - yearBranch, '天哭', 'minor');
+    addStar(6 + yearBranch, '天虚', 'minor');
+
+    // 咸池/华盖/劫煞 (按年支三合)
+    const xianchiMap = [9, 6, 3, 0, 9, 6, 3, 0, 9, 6, 3, 0];
+    const huagaiMap = [4, 1, 10, 7, 4, 1, 10, 7, 4, 1, 10, 7];
+    const jieshaMap = [5, 2, 11, 8, 5, 2, 11, 8, 5, 2, 11, 8];
+    addStar(xianchiMap[yearBranch], '咸池', 'minor');
+    addStar(huagaiMap[yearBranch], '华盖', 'minor');
+    addStar(jieshaMap[yearBranch], '劫煞', 'minor');
+
+    // 天空(年支前一位)、年解(戌起子年逆)、大耗、蜚廉、破碎
+    addStar(yearBranch + 1, '天空', 'minor');
+    addStar(10 - yearBranch, '年解', 'minor');
+    addStar(DAHAO_MAP[yearBranch], '大耗', 'minor');
+    addStar(FEILIAN_MAP[yearBranch], '蜚廉', 'minor');
+    addStar(POSUI_MAP[yearBranch], '破碎', 'minor');
+
+    // 天德(酉起子年顺)、月德(巳起子年顺)、龙德(岁建+7)
+    addStar(9 + yearBranch, '天德', 'minor');
+    addStar(5 + yearBranch, '月德', 'minor');
+    addStar(yearBranch + 7, '龙德', 'minor');
+
+    // 天才(命宫起子年顺)、天寿(身宫起子年顺)
+    addStar(tianMingBranch + yearBranch, '天才', 'minor');
+    addStar(shenBranch + yearBranch, '天寿', 'minor');
+
+    // 天伤(交友)、天使(疾厄)
+    addStar(mod12(mingBranch - 7), '天伤', 'minor');
+    addStar(mod12(mingBranch - 5), '天使', 'minor');
+
+    // 截空/副截 (年干: 甲己申酉 乙庚午未 丙辛辰巳 丁壬寅卯 戊癸子丑; 阳干取阳支正截空, 阴干取阴支正截空)
+    const jiekongPairs = [[8, 9], [6, 7], [4, 5], [2, 3], [0, 1]];
+    const jkPair = jiekongPairs[yearStem % 5];
+    if (isYangYear) {
+      addStar(jkPair[0], '截空', 'minor');
+      addStar(jkPair[1], '副截', 'minor');
+    } else {
+      addStar(jkPair[1], '截空', 'minor');
+      addStar(jkPair[0], '副截', 'minor');
+    }
+
+    // 旬空/副旬 (年干支所在旬的空亡两支)
+    const xunStartBranch = mod12(yearBranch - yearStem);
+    const xk1 = mod12(xunStartBranch - 2); // 阳支
+    const xk2 = mod12(xunStartBranch - 1); // 阴支
+    if (isYangYear) {
+      addStar(xk1, '旬空', 'minor');
+      addStar(xk2, '副旬', 'minor');
+    } else {
+      addStar(xk2, '旬空', 'minor');
+      addStar(xk1, '副旬', 'minor');
+    }
+
+    // 11. 博士、将前、岁前、长生十二神
+    // 将星起点: 申子辰->子(0), 巳酉丑->酉(9), 寅午戌->午(6), 亥卯未->卯(3)
+    const jiangStartMap = [0, 9, 6, 3, 0, 9, 6, 3, 0, 9, 6, 3];
+    const jiangStart = jiangStartMap[yearBranch];
+
+    for (let i = 0; i < 12; i++) {
+      const stepDir = isClockwise ? i : -i;
+      palaces[mod12(lucunB + stepDir)].boShi = BOSHI_12[i];
+      palaces[mod12(bureau.changShengStart + stepDir)].changSheng = CHANGSHENG_12[i];
+      palaces[mod12(jiangStart + i)].jiangQian = JIANGQIAN_12[i];
+      palaces[mod12(yearBranch + i)].suiQian = SUIQIAN_12[i];
+    }
+
+    // 12. 生年四化标记
+    const natalSihuaStars = sihuaTable[yearStem];
+    const natalSihuaMap = {};
+    for (let t = 0; t < 4; t++) {
+      natalSihuaMap[natalSihuaStars[t]] = t;
+    }
+    for (let b = 0; b < 12; b++) {
+      for (const st of palaces[b].stars) {
+        if (natalSihuaMap[st.name] !== undefined) {
+          st.natalSihua = natalSihuaMap[st.name];
+        }
+      }
+    }
+
+    // 13. 离心自化 & 向心自化(视同自化)
+    for (let b = 0; b < 12; b++) {
+      const p = palaces[b];
+      const opp = palaces[mod12(b + 6)];
+      const pSihua = sihuaTable[p.stem];
+      const starNamesHere = new Set(p.stars.map(s => s.name));
+      const starNamesOpp = new Set(opp.stars.map(s => s.name));
+      for (let t = 0; t < 4; t++) {
+        const targetStar = pSihua[t];
+        if (starNamesHere.has(targetStar)) {
+          p.selfOut.push({ type: t, label: SIHUA_LABELS[t], star: targetStar });
+        }
+        if (starNamesOpp.has(targetStar)) {
+          p.selfIn.push({ type: t, label: SIHUA_LABELS[t], star: targetStar, targetBranch: opp.branch });
+        }
+      }
+    }
+
+    // 14. 大限 (12步大限)
+    const decadals = [];
+    for (let i = 0; i < 12; i++) {
+      const b = mod12(mingBranch + (isClockwise ? i : -i));
+      const startAge = bureau.num + i * 10;
+      const endAge = startAge + 9;
+      palaces[b].decadalStart = startAge;
+      palaces[b].decadalEnd = endAge;
+      palaces[b].decadalIndex = i;
+      decadals.push({
+        index: i,
+        branch: b,
+        stem: palaces[b].stem,
+        ganZhi: palaces[b].ganZhi,
+        palaceName: palaces[b].name,
+        startAge: startAge,
+        endAge: endAge,
+        startYear: lunar.year + startAge - 1,
+        endYear: lunar.year + endAge - 1
+      });
+    }
+
+    // 15. 每宫流年虚岁 & 小限虚岁标注 (5轮 1~60岁, 如文墨天机)
+    // 小限起点: 寅午戌->辰(4), 申子辰->戌(10), 巳酉丑->未(7), 亥卯未->丑(1); 男顺女逆
+    const xiaoXianStartMap = [10, 7, 4, 1, 10, 7, 4, 1, 10, 7, 4, 1];
+    const xxStart = xiaoXianStartMap[yearBranch];
+    for (let age = 1; age <= 60; age++) {
+      const lnBranch = mod12(yearBranch + age - 1);
+      palaces[lnBranch].liuNianAges.push(age);
+      const xxBranch = mod12(xxStart + (isMale ? (age - 1) : -(age - 1)));
+      palaces[xxBranch].xiaoXianAges.push(age);
+    }
+
+    return {
+      input: input,
+      settings: cfg,
+      clockTime: clockTime,
+      trueSolarTime: tst,
+      calcTime: calcTime,
+      lunar: lunar,
+      effLunarMonth: effLunarMonth,
+      hourBranch: hourBranch,
+      hourName: L.SHICHEN_NAMES[hourBranch],
+      gender: input.gender,
+      isMale: isMale,
+      isYangYear: isYangYear,
+      isClockwise: isClockwise,
+      yinYangGender: yinYangGender,
+      yearStem: yearStem,
+      yearBranch: yearBranch,
+      bureau: bureau,
+      mingBranch: mingBranch,
+      tianMingBranch: tianMingBranch,
+      shenBranch: shenBranch,
+      mingZhu: mingZhu,
+      shenZhu: shenZhu,
+      ziDouJun: ziDouJun,
+      bazi: bazi,
+      sihuaTable: sihuaTable,
+      natalSihuaStars: natalSihuaStars,
+      palaces: palaces,
+      decadals: decadals,
+      xxStart: xxStart
+    };
+  }
+
+  /**
+   * 计算宫干飞宫四化 (用于点击宫位查看飞星/四化落宫)
+   */
+  function getPalaceFlyingSihua(chart, fromBranch) {
+    const p = chart.palaces[fromBranch];
+    const stars = chart.sihuaTable[p.stem];
+    const res = [];
+    for (let t = 0; t < 4; t++) {
+      const starName = stars[t];
+      let targetBranch = -1;
+      for (let b = 0; b < 12; b++) {
+        if (chart.palaces[b].stars.some(s => s.name === starName)) {
+          targetBranch = b;
+          break;
+        }
+      }
+      const isSelf = (targetBranch === fromBranch);
+      const isOpposite = (targetBranch === mod12(fromBranch + 6));
+      res.push({
+        type: t,
+        label: SIHUA_LABELS[t],
+        star: starName,
+        targetBranch: targetBranch,
+        targetPalaceName: targetBranch >= 0 ? chart.palaces[targetBranch].name : '',
+        targetGanZhi: targetBranch >= 0 ? chart.palaces[targetBranch].ganZhi : '',
+        isSelf: isSelf,
+        isOpposite: isOpposite
+      });
+    }
+    return res;
+  }
+
+  /**
+   * 计算流曜 (大限/流年/流月/流日通用)
+   * prefix: '大'|'年'|'月'|'日'
+   */
+  function getTransitStars(stem, branch, prefix, includeLuanXi) {
+    const map = {};
+    function push(b, name, group) {
+      const idx = mod12(b);
+      if (!map[idx]) map[idx] = [];
+      map[idx].push({ name: prefix + name, short: name, group: group });
+    }
+    const lucunB = LUCUN_MAP[stem];
+    push(lucunB, '禄', 'lucky');
+    push(lucunB + 1, '羊', 'malefic');
+    push(lucunB - 1, '陀', 'malefic');
+    push(KUI_MAP[stem], '魁', 'lucky');
+    push(YUE_MAP[stem], '钺', 'lucky');
+    push(LIUCHANG_MAP[stem], '昌', 'lucky');
+    push(LIUQU_MAP[stem], '曲', 'lucky');
+    const maMap = [2, 11, 8, 5, 2, 11, 8, 5, 2, 11, 8, 5];
+    push(maMap[branch], '马', 'lucky');
+    if (includeLuanXi) {
+      const hl = mod12(3 - branch);
+      push(hl, '鸾', 'peach');
+      push(hl + 6, '喜', 'peach');
+    }
+    return map;
+  }
+
+  /**
+   * 计算完整运限叠加状态 (大限 -> 流年/小限 -> 流月 -> 流日 -> 流时)
+   * selection: {
+   *   level: 'natal'|'decadal'|'year'|'month'|'day'|'hour',
+   *   decadalIndex: -1 (童限) | 0..11,
+   *   year: 2026 (农历年/公历对应年),
+   *   lunarMonth: 1..12,
+   *   isLeapMonth: false,
+   *   lunarDay: 1..30,
+   *   hourBranch: 0..11
+   * }
+   */
+  function computeTransit(chart, selection) {
+    const sel = selection || { level: 'natal' };
+    const cfg = chart.settings;
+    const sihuaTable = chart.sihuaTable;
+
+    const result = {
+      level: sel.level || 'natal',
+      decadal: null,
+      year: null,
+      month: null,
+      day: null,
+      hour: null,
+      // 按宫位索引 0..11 聚合的运限宫名、运限四化、运限流曜、流月标注
+      palaceOverlays: Array.from({ length: 12 }, () => ({
+        labels: [],      // [{ level, text, isMing }]
+        sihua: {},       // starName -> [{ level, type, label }]
+        transitStars: [], // [{ level, name, group }]
+        monthTag: ''     // 流年激活时，本宫对应的流月名 (正月..腊月)
+      }))
+    };
+
+    const levelsOrder = ['natal', 'decadal', 'year', 'month', 'day', 'hour'];
+    const activeRank = levelsOrder.indexOf(result.level);
+    if (activeRank <= 0) return result;
+
+    function applyPalaceNames(mingB, levelKey, prefix) {
+      for (let i = 0; i < 12; i++) {
+        const b = mod12(mingB - i);
+        result.palaceOverlays[b].labels.push({
+          level: levelKey,
+          text: prefix + PALACE_SHORT[i],
+          isMing: i === 0
+        });
+      }
+    }
+
+    function applySihua(stem, levelKey) {
+      const stars = sihuaTable[stem];
+      for (let t = 0; t < 4; t++) {
+        const starName = stars[t];
+        for (let b = 0; b < 12; b++) {
+          if (chart.palaces[b].stars.some(s => s.name === starName)) {
+            if (!result.palaceOverlays[b].sihua[starName]) {
+              result.palaceOverlays[b].sihua[starName] = [];
+            }
+            result.palaceOverlays[b].sihua[starName].push({
+              level: levelKey,
+              type: t,
+              label: SIHUA_LABELS[t]
+            });
+            break;
+          }
+        }
+      }
+      return stars;
+    }
+
+    function applyTransitStars(stem, branch, levelKey, prefix, includeLuanXi) {
+      const map = getTransitStars(stem, branch, prefix, includeLuanXi);
+      for (const bStr in map) {
+        const b = parseInt(bStr, 10);
+        for (const st of map[b]) {
+          result.palaceOverlays[b].transitStars.push({
+            level: levelKey,
+            name: st.name,
+            group: st.group
+          });
+        }
+      }
+    }
+
+    // 1. 大限 / 童限
+    if (activeRank >= 1 && sel.decadalIndex !== undefined && sel.decadalIndex !== null) {
+      if (sel.decadalIndex === -1) {
+        // 起限前(童限)
+        const age = Math.max(1, (sel.year || chart.lunar.year) - chart.lunar.year + 1);
+        const childOrder = [0, 4, 5, 2, 10, 8]; // 一命二财三疾四夫五福六官
+        const pIdx = childOrder[(age - 1) % childOrder.length];
+        const b = mod12(chart.mingBranch - pIdx);
+        const stem = chart.palaces[b].stem;
+        result.decadal = {
+          isChild: true,
+          branch: b,
+          stem: stem,
+          ganZhi: chart.palaces[b].ganZhi,
+          label: '童限(' + age + '岁)'
+        };
+        applyPalaceNames(b, 'decadal', '大');
+        result.decadal.sihuaStars = applySihua(stem, 'decadal');
+        applyTransitStars(stem, b, 'decadal', '大', false);
+      } else {
+        const dec = chart.decadals[sel.decadalIndex];
+        if (dec) {
+          result.decadal = {
+            isChild: false,
+            index: dec.index,
+            branch: dec.branch,
+            stem: dec.stem,
+            ganZhi: dec.ganZhi,
+            startAge: dec.startAge,
+            endAge: dec.endAge,
+            label: dec.startAge + '~' + dec.endAge + ' ' + dec.ganZhi + '限'
+          };
+          applyPalaceNames(dec.branch, 'decadal', '大');
+          result.decadal.sihuaStars = applySihua(dec.stem, 'decadal');
+          applyTransitStars(dec.stem, dec.branch, 'decadal', '大', false);
+        }
+      }
+    }
+
+    // 2. 流年 & 小限
+    if (activeRank >= 2 && sel.year) {
+      const y = sel.year;
+      const age = y - chart.lunar.year + 1;
+      const yStem = ((y - 4) % 10 + 10) % 10;
+      const yBranch = ((y - 4) % 12 + 12) % 12;
+      const xxBranch = mod12(chart.xxStart + (chart.isMale ? (age - 1) : -(age - 1)));
+      const liuNianDouJun = mod12(chart.ziDouJun + yBranch);
+
+      result.year = {
+        year: y,
+        age: age,
+        stem: yStem,
+        branch: yBranch,
+        ganZhi: STEMS[yStem] + BRANCHES[yBranch],
+        xiaoXianBranch: xxBranch,
+        douJunBranch: liuNianDouJun
+      };
+      applyPalaceNames(yBranch, 'year', '年');
+      // 额外标记小限宫
+      result.palaceOverlays[xxBranch].labels.push({
+        level: 'xiaoxian',
+        text: '小限',
+        isMing: false
+      });
+      result.year.sihuaStars = applySihua(yStem, 'year');
+      applyTransitStars(yStem, yBranch, 'year', '流', true);
+
+      // 流年激活时，在十二宫内逐宫标注当年 12 个流月位置 (正月..腊月)
+      let monthStartB;
+      if (cfg.monthPalaceRule === 'liunian') {
+        monthStartB = yBranch;
+      } else if (cfg.monthPalaceRule === 'yin') {
+        monthStartB = 2;
+      } else {
+        monthStartB = liuNianDouJun;
+      }
+      for (let m = 1; m <= 12; m++) {
+        const mb = mod12(monthStartB + m - 1);
+        result.palaceOverlays[mb].monthTag = L.LUNAR_MONTH_NAMES[m - 1] + '月';
+      }
+    }
+
+    // 3. 流月
+    if (activeRank >= 3 && result.year && sel.lunarMonth) {
+      const m = sel.lunarMonth;
+      const isLeap = !!sel.isLeapMonth;
+      let effM = m;
+      if (isLeap && cfg.leapMonthRule === 'next') {
+        effM = (m % 12) + 1;
+      }
+
+      let monthBranch;
+      if (cfg.monthPalaceRule === 'liunian') {
+        monthBranch = mod12(result.year.branch + effM - 1);
+      } else if (cfg.monthPalaceRule === 'yin') {
+        monthBranch = mod12(2 + effM - 1);
+      } else {
+        // 默认: 流年斗君起正月顺数 (文墨天机三合标准)
+        monthBranch = mod12(result.year.douJunBranch + effM - 1);
+      }
+
+      const calMonthStem = L.getMonthStemByYearStem(result.year.stem, effM);
+      const calMonthBranch = mod12(2 + effM - 1);
+      const monthSihuaStem = (cfg.monthSihuaRule === 'palace') ? chart.palaces[monthBranch].stem : calMonthStem;
+
+      result.month = {
+        lunarMonth: m,
+        isLeap: isLeap,
+        label: (isLeap ? '闰' : '') + L.LUNAR_MONTH_NAMES[m - 1] + '月',
+        branch: monthBranch,
+        calGanZhi: STEMS[calMonthStem] + BRANCHES[calMonthBranch],
+        sihuaStem: monthSihuaStem,
+        sihuaStemName: STEMS[monthSihuaStem]
+      };
+      applyPalaceNames(monthBranch, 'month', '月');
+      result.month.sihuaStars = applySihua(monthSihuaStem, 'month');
+      applyTransitStars(monthSihuaStem, monthBranch, 'month', '月', false);
+    }
+
+    // 4. 流日 (从流月宫起初一顺数每日)
+    if (activeRank >= 4 && result.month && sel.lunarDay) {
+      const d = sel.lunarDay;
+      const solar = L.lunarToSolar(result.year.year, result.month.lunarMonth, d, result.month.isLeap);
+      const dayGZ = L.getDayGanZhiByJDN(solar.jdn);
+      const dayBranch = mod12(result.month.branch + d - 1);
+      const daySihuaStem = (cfg.daySihuaRule === 'palace') ? chart.palaces[dayBranch].stem : dayGZ.stem;
+
+      result.day = {
+        lunarDay: d,
+        dayName: L.LUNAR_DAY_NAMES[d - 1],
+        solar: solar,
+        solarText: L.formatSolarDate(solar.year, solar.month, solar.day),
+        dayGZ: dayGZ,
+        ganZhi: STEMS[dayGZ.stem] + BRANCHES[dayGZ.branch],
+        branch: dayBranch,
+        sihuaStem: daySihuaStem,
+        sihuaStemName: STEMS[daySihuaStem]
+      };
+      applyPalaceNames(dayBranch, 'day', '日');
+      result.day.sihuaStars = applySihua(daySihuaStem, 'day');
+      applyTransitStars(daySihuaStem, dayBranch, 'day', '日', false);
+    }
+
+    // 5. 流时 (从流日宫起子时顺数)
+    if (activeRank >= 5 && result.day && sel.hourBranch !== undefined && sel.hourBranch !== null) {
+      const hb = sel.hourBranch;
+      const hourBranchPos = mod12(result.day.branch + hb);
+      const calHourStem = L.getHourStemByDayStem(result.day.dayGZ.stem, hb);
+      const hourSihuaStem = (cfg.hourSihuaRule === 'palace') ? chart.palaces[hourBranchPos].stem : calHourStem;
+
+      result.hour = {
+        hourBranch: hb,
+        hourName: L.SHICHEN_NAMES[hb],
+        ganZhi: STEMS[calHourStem] + BRANCHES[hb],
+        branch: hourBranchPos,
+        sihuaStem: hourSihuaStem,
+        sihuaStemName: STEMS[hourSihuaStem]
+      };
+      applyPalaceNames(hourBranchPos, 'hour', '时');
+      result.hour.sihuaStars = applySihua(hourSihuaStem, 'hour');
+    }
+
+    return result;
+  }
+
+  /**
+   * 根据公历日期定位到该命盘的 (大限, 流年, 流月, 流日, 流时)
+   */
+  function locateSolarDate(chart, solarYear, solarMonth, solarDay, solarHour) {
+    const ln = L.solarToLunar(solarYear, solarMonth, solarDay);
+    const age = ln.year - chart.lunar.year + 1;
+    let decadalIndex = -1;
+    if (age >= chart.bureau.num) {
+      decadalIndex = Math.min(11, Math.floor((age - chart.bureau.num) / 10));
+    }
+    return {
+      decadalIndex: decadalIndex,
+      year: ln.year,
+      lunarMonth: ln.month,
+      isLeapMonth: ln.isLeap,
+      lunarDay: ln.day,
+      hourBranch: typeof solarHour === 'number' ? L.hourToShichen(solarHour) : 0
+    };
+  }
+
+  global.ZiWeiLib = {
+    PALACE_NAMES,
+    PALACE_SHORT,
+    SIHUA_SCHOOLS,
+    SIHUA_LABELS,
+    DIRECTION_NAMES,
+    buildChart,
+    getPalaceFlyingSihua,
+    computeTransit,
+    locateSolarDate,
+    mod12
+  };
+})(window);
+
+</script>
+<script>
+/**
+ * 紫微斗数 · 三合排盘交互控制器
+ * 支持：十二宫渲染、三方四正连线、离心自化/视同自化矢量箭头、飞星连线、
+ * 大限/流年小限/流月/流日/流时五级运限联动、命例库持久化、快捷排盘与设置
+ */
+(function () {
+  'use strict';
+
+  const L = window.LunarLib;
+  const Z = window.ZiWeiLib;
+
+  const STORAGE_RECORDS_KEY = 'ziwei_sanhe_records_v1';
+  const STORAGE_SETTINGS_KEY = 'ziwei_sanhe_settings_v1';
+
+  const SIHUA_COLORS = ['#1ea34b', '#8e24aa', '#1677ff', '#d92b2b']; // 禄绿 权紫 科蓝 忌红
+  const LEVEL_NAMES = {
+    natal: '生年',
+    decadal: '大限',
+    year: '流年',
+    month: '流月',
+    day: '流日',
+    hour: '流时'
+  };
+  const LEVEL_SHORT = {
+    natal: '生',
+    decadal: '大',
+    year: '年',
+    month: '月',
+    day: '日',
+    hour: '时'
+  };
+
+  // 中宫(2x2)边界上各宫的归一化锚点坐标 (0..1, 0..1)
+  // 索引 0=子 .. 11=亥
+  const CENTER_ANCHORS = {
+    5: { x: 0.0, y: 0.0 },   // 巳 (左上角)
+    6: { x: 0.25, y: 0.0 },  // 午 (上左)
+    7: { x: 0.75, y: 0.0 },  // 未 (上右)
+    8: { x: 1.0, y: 0.0 },   // 申 (右上角)
+    9: { x: 1.0, y: 0.25 },  // 酉 (右上)
+    10: { x: 1.0, y: 0.75 }, // 戌 (右下)
+    11: { x: 1.0, y: 1.0 },  // 亥 (右下角)
+    0: { x: 0.75, y: 1.0 },  // 子 (下右)
+    1: { x: 0.25, y: 1.0 },  // 丑 (下左)
+    2: { x: 0.0, y: 1.0 },   // 寅 (左下角)
+    3: { x: 0.0, y: 0.75 },  // 卯 (左下)
+    4: { x: 0.0, y: 0.25 }   // 辰 (左上)
+  };
+
+  // 全局状态
+  const state = {
+    input: {
+      name: '匿名',
+      gender: 'M',
+      solarYear: 2026,
+      solarMonth: 12,
+      solarDay: 23,
+      solarHour: 13,
+      solarMinute: 30,
+      longitude: 120.0,
+      useTrueSolarTime: true
+    },
+    settings: {
+      sihuaSchool: 'wenmo',
+      sihuaColorMode: 'level', // 'level' 按运限分色 | 'type' 按四化分色
+      leapMonthRule: 'split',
+      lateZiNextDay: true,
+      plateType: 'tian',       // 'tian' | 'di' | 'ren'
+      monthPalaceRule: 'doujun',
+      monthSihuaRule: 'stem',
+      daySihuaRule: 'stem',
+      hourSihuaRule: 'stem',
+      showSelfArrows: true,
+      showTransitStars: true,
+      showMinorStars: true
+    },
+    mode: 'sanhe',             // 'feixing' | 'sanhe' | 'sihua'
+    selectedBranch: null,      // 当前选中宫位地支 (0..11)
+    chart: null,
+    transitSelection: {
+      level: 'natal',          // 'natal'|'decadal'|'year'|'month'|'day'|'hour'
+      decadalIndex: 0,
+      year: 2027,
+      lunarMonth: 1,
+      isLeapMonth: false,
+      lunarDay: 1,
+      hourBranch: 0
+    },
+    transit: null
+  };
+
+  // DOM 缓存
+  const dom = {};
+
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  function loadSettings() {
+    try {
+      const raw = localStorage.getItem(STORAGE_SETTINGS_KEY);
+      if (raw) {
+        Object.assign(state.settings, JSON.parse(raw));
+      }
+    } catch (e) { /* ignore */ }
+  }
+
+  function saveSettings() {
+    try {
+      localStorage.setItem(STORAGE_SETTINGS_KEY, JSON.stringify(state.settings));
+    } catch (e) { /* ignore */ }
+  }
+
+  function loadRecords() {
+    try {
+      const raw = localStorage.getItem(STORAGE_RECORDS_KEY);
+      if (raw) {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr) && arr.length > 0) return arr;
+      }
+    } catch (e) { /* ignore */ }
+    // 默认预置示例命例 (与参考图完全一致，便于验证)
+    return [
+      {
+        id: 'demo_20261223',
+        name: '参考示例盘',
+        gender: 'M',
+        solarYear: 2026,
+        solarMonth: 12,
+        solarDay: 23,
+        solarHour: 13,
+        solarMinute: 30,
+        longitude: 120.0,
+        useTrueSolarTime: true
+      }
+    ];
+  }
+
+  function saveRecords(records) {
+    try {
+      localStorage.setItem(STORAGE_RECORDS_KEY, JSON.stringify(records));
+    } catch (e) { /* ignore */ }
+  }
+
+  function showToast(msg) {
+    const t = dom.toast;
+    t.textContent = msg;
+    t.classList.remove('hidden');
+    clearTimeout(showToast._timer);
+    showToast._timer = setTimeout(() => t.classList.add('hidden'), 2200);
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  // ---------- 核心计算与重绘 ----------
+  function recompute(keepTransit) {
+    state.chart = Z.buildChart(state.input, state.settings);
+
+    if (state.selectedBranch === null || state.selectedBranch === undefined) {
+      state.selectedBranch = state.chart.mingBranch;
+    }
+
+    if (!keepTransit) {
+      // 初始化默认运限列表指向第一大限首年，但层级保持本命天盘 (与文墨天机打开界面一致)
+      const firstDec = state.chart.decadals[0];
+      state.transitSelection = {
+        level: 'natal',
+        decadalIndex: 0,
+        year: firstDec ? firstDec.startYear : state.chart.lunar.year,
+        lunarMonth: 1,
+        isLeapMonth: false,
+        lunarDay: 1,
+        hourBranch: 0
+      };
+    } else {
+      // 确保所选农历月日在当前年份合法
+      const months = L.getLunarMonthsOfYear(state.transitSelection.year);
+      const found = months.find(m => m.month === state.transitSelection.lunarMonth && m.isLeap === state.transitSelection.isLeapMonth);
+      const activeM = found || months[0];
+      state.transitSelection.lunarMonth = activeM.month;
+      state.transitSelection.isLeapMonth = activeM.isLeap;
+      if (state.transitSelection.lunarDay > activeM.days) {
+        state.transitSelection.lunarDay = activeM.days;
+      }
+    }
+
+    state.transit = Z.computeTransit(state.chart, state.transitSelection);
+    renderAll();
+  }
+
+  function renderAll() {
+    const appEl = $('app');
+    appEl.classList.remove('mode-sanhe', 'mode-feixing', 'mode-sihua');
+    appEl.classList.add('mode-' + state.mode);
+
+    const plateMap = { tian: '天盘', di: '地盘', ren: '人盘' };
+    const modeMap = { sanhe: '三合版', feixing: '飞星版', sihua: '四化版' };
+    dom.navTitle.textContent = '紫微斗数 · ' + modeMap[state.mode];
+
+    renderPalaces();
+    renderCenter();
+    renderTransitBar();
+
+    // 下一帧绘制 SVG 箭头与三方四正连线 (确保布局尺寸精确)
+    requestAnimationFrame(() => {
+      renderOuterSvg();
+      renderCenterSvg();
+    });
+  }
+
+  // ---------- 渲染十二宫 ----------
+  function renderPalaces() {
+    const chart = state.chart;
+    const transit = state.transit;
+    const selB = state.selectedBranch;
+    const oppB = Z.mod12(selB + 6);
+    const tri1 = Z.mod12(selB + 4);
+    const tri2 = Z.mod12(selB + 8);
+
+    // 获取当前选中宫位的宫干四化目标 (三合/飞星/四化模式点击任意宫位均即时显示)
+    const selFlies = Z.getPalaceFlyingSihua(chart, selB);
+    const flyingMap = {};
+    for (const f of selFlies) {
+      if (!flyingMap[f.targetBranch]) flyingMap[f.targetBranch] = [];
+      flyingMap[f.targetBranch].push(f);
+    }
+
+    const cells = dom.palaceGrid.querySelectorAll('.palace-cell');
+    cells.forEach(cell => {
+      const b = parseInt(cell.dataset.branch, 10);
+      const p = chart.palaces[b];
+      const ov = transit.palaceOverlays[b];
+
+      cell.classList.remove('is-selected', 'is-sanfang', 'is-opposite', 'fly-lu', 'fly-quan', 'fly-ke', 'fly-ji');
+      if (b === selB) cell.classList.add('is-selected');
+      else if (b === oppB) cell.classList.add('is-opposite');
+      else if (b === tri1 || b === tri2) cell.classList.add('is-sanfang');
+
+      const flyHere = flyingMap[b] || [];
+      if (state.mode === 'feixing' && flyHere.length > 0) {
+        const clsNames = ['fly-lu', 'fly-quan', 'fly-ke', 'fly-ji'];
+        cell.classList.add(clsNames[flyHere[0].type]);
+      }
+
+      // 1. 顶部星曜列
+      const visibleStars = state.settings.showMinorStars
+        ? p.stars
+        : p.stars.filter(s => s.group !== 'minor');
+
+      let starsHtml = '<div class="stars-row">';
+      for (const st of visibleStars) {
+        const shBadges = [];
+        if (st.natalSihua !== null) {
+          shBadges.push({ level: 'natal', type: st.natalSihua, label: Z.SIHUA_LABELS[st.natalSihua] });
+        }
+        const tSihua = ov.sihua[st.name];
+        if (tSihua && tSihua.length) {
+          for (const item of tSihua) {
+            shBadges.push(item);
+          }
+        }
+        // 点击宫位宫干四化匹配：直接改变星曜本身颜色（不额外标出四化字）
+        const flyMatch = flyHere.filter(f => f.star === st.name);
+        const flyColorCls = flyMatch.length > 0 ? (' fly-star-t' + flyMatch[0].type) : '';
+        const flyTitleAttr = flyMatch.length > 0
+          ? (' title="' + chart.palaces[selB].name + '(' + chart.palaces[selB].stemName + '干)化' + flyMatch[0].label + '"')
+          : '';
+
+        const hasSihuaCls = (shBadges.length > 0 || flyMatch.length > 0) ? ' has-sihua' : '';
+        starsHtml += '<div class="star-col g-' + st.group + hasSihuaCls + flyColorCls + '"' + flyTitleAttr + '>';
+        starsHtml += '<span class="star-name">' + st.name + '</span>';
+        starsHtml += '<span class="star-bright">' + (st.brightness || '&nbsp;') + '</span>';
+
+        if (shBadges.length > 0) {
+          starsHtml += '<div class="sihua-stack">';
+          for (const sh of shBadges) {
+            const colorCls = state.settings.sihuaColorMode === 'type'
+              ? ('type-' + sh.type)
+              : ('lvl-' + sh.level);
+            const titleText = LEVEL_NAMES[sh.level] + '化' + sh.label;
+            const txt = (state.settings.sihuaColorMode === 'type' && sh.level !== 'natal')
+              ? (LEVEL_SHORT[sh.level] + sh.label)
+              : sh.label;
+            starsHtml += '<span class="sh-badge ' + colorCls + '" title="' + titleText + '">' + txt + '</span>';
+          }
+          starsHtml += '</div>';
+        }
+        starsHtml += '</div>';
+      }
+      starsHtml += '</div>';
+
+      // 流曜紧凑行
+      let transitStarsHtml = '';
+      if (state.settings.showTransitStars && ov.transitStars.length > 0) {
+        transitStarsHtml = '<div class="transit-stars-line">';
+        for (const ts of ov.transitStars) {
+          transitStarsHtml += '<span class="t-star lvl-' + ts.level + '">' + ts.name + '</span>';
+        }
+        transitStarsHtml += '</div>';
+      }
+
+      // 2. 中部: 身宫徽章 + 运限宫名 + 流年/小限岁数
+      let midHtml = '<div class="palace-mid">';
+      if (p.isShen) {
+        midHtml += '<span class="shen-pill">身宫</span>';
+      }
+      if (ov.labels.length > 0 || ov.monthTag) {
+        midHtml += '<div class="transit-labels-row">';
+        for (const lb of ov.labels) {
+          midHtml += '<span class="t-palace-tag lvl-' + lb.level + (lb.isMing ? ' is-ming' : '') + '">' + lb.text + '</span>';
+        }
+        if (ov.monthTag) {
+          const isActiveM = (transit.month && transit.month.branch === b);
+          midHtml += '<span class="t-month-badge' + (isActiveM ? ' is-active-m' : '') + '">' + ov.monthTag + '</span>';
+        }
+        midHtml += '</div>';
+      }
+      midHtml += '<div class="ages-text">流年:' + p.liuNianAges.join(',') + '</div>';
+      midHtml += '<div class="ages-text">小限:' + p.xiaoXianAges.join(',') + '</div>';
+      midHtml += '</div>';
+
+      // 3. 底部三栏
+      let footHtml = '<div class="palace-foot">';
+      if (state.settings.showMinorStars) {
+        footHtml += '<div class="foot-left">'
+          + '<span class="god-boshi">' + p.boShi + '</span>'
+          + '<span class="god-jiang">' + p.jiangQian + '</span>'
+          + '<span class="god-sui">' + p.suiQian + '</span>'
+          + '</div>';
+      } else {
+        footHtml += '<div class="foot-left"></div>';
+      }
+      footHtml += '<div class="foot-center">'
+        + '<span class="decadal-range">' + p.decadalStart + '~' + p.decadalEnd + '</span>'
+        + '<span class="palace-name">' + p.name + '</span>'
+        + '</div>';
+      footHtml += '<div class="foot-right">'
+        + '<span class="changsheng-txt">' + p.changSheng + '</span>'
+        + '<span class="ganzhi-txt">' + p.ganZhi + '</span>'
+        + '</div>';
+      footHtml += '</div>';
+
+      cell.innerHTML = '<div>' + starsHtml + transitStarsHtml + '</div>' + midHtml + footHtml;
+    });
+  }
+
+  // ---------- 渲染中宫 (2x2) ----------
+  function renderCenter() {
+    const c = state.chart;
+    const t = state.transit;
+    const plateNames = { tian: '天盘▽', di: '地盘▽', ren: '人盘▽' };
+
+    const tstStr = L.formatSolarDateTime(
+      c.trueSolarTime.year, c.trueSolarTime.month, c.trueSolarTime.day,
+      c.trueSolarTime.hour, c.trueSolarTime.minute
+    );
+    const clkStr = L.formatSolarDateTime(
+      c.clockTime.year, c.clockTime.month, c.clockTime.day,
+      c.clockTime.hour, c.clockTime.minute
+    );
+    const lunarStr = L.STEMS[c.lunar.yearStem] + L.BRANCHES[c.lunar.yearBranch] + '年'
+      + c.lunar.monthName + c.lunar.dayName + '日 ' + c.hourName;
+
+    function renderPillar(gz) {
+      const sCls = L.WUXING_CLASS[L.STEM_WUXING[gz.stem]];
+      const bCls = L.WUXING_CLASS[L.BRANCH_WUXING[gz.branch]];
+      return '<div class="pillar-col">'
+        + '<span class="' + sCls + '">' + L.STEMS[gz.stem] + '</span>'
+        + '<span class="' + bCls + '">' + L.BRANCHES[gz.branch] + '</span>'
+        + '</div>';
+    }
+
+    function renderFourPillars(fp, title) {
+      return '<div class="bazi-group">'
+        + '<div class="bazi-group-title">' + title + '</div>'
+        + '<div class="bazi-pillars">'
+        + renderPillar(fp.year)
+        + renderPillar(fp.month)
+        + renderPillar(fp.day)
+        + renderPillar(fp.hour)
+        + '</div></div>';
+    }
+
+    // 八字大运条 (始终显示，带十神，并高亮当前流年/大限所处八字大运)
+    const sl = c.bazi.startLuck;
+    const activeAge = t.year ? t.year.age : (t.decadal && !t.decadal.isChild ? t.decadal.startAge : null);
+    let dayunHtml = '<div class="dayun-info">出生后 ' + sl.years + '年 ' + sl.months + '月' + sl.days + '天八字起运</div>';
+    dayunHtml += '<div class="dayun-strip">';
+    for (let idx = 0; idx < c.bazi.daYun.length; idx++) {
+      const dy = c.bazi.daYun[idx];
+      const nextAge = idx + 1 < c.bazi.daYun.length ? c.bazi.daYun[idx + 1].age : dy.age + 10;
+      const isCurDy = (activeAge !== null && activeAge >= dy.age && activeAge < nextAge);
+      const sCls = L.WUXING_CLASS[L.STEM_WUXING[dy.stem]];
+      const bCls = L.WUXING_CLASS[L.BRANCH_WUXING[dy.branch]];
+      dayunHtml += '<div class="dayun-col' + (isCurDy ? ' is-cur-dy' : '') + '">'
+        + '<div class="dayun-top">'
+        + '  <div class="dayun-gz-col">'
+        + '    <span class="dayun-gz ' + sCls + '">' + dy.stemName + '</span>'
+        + '    <span class="dayun-gz ' + bCls + '">' + dy.branchName + '</span>'
+        + '  </div>'
+        + '  <span class="dayun-god">' + dy.tenGod + '</span>'
+        + '</div>'
+        + '<span class="dayun-age">' + dy.age + '岁</span>'
+        + '<span class="dayun-yr">' + dy.year + '</span>'
+        + '</div>';
+    }
+    dayunHtml += '</div>';
+
+    // 当前运限摘要 (激活大限/流年/流月/流日/流时时显示)
+    let transitPillHtml = '';
+    if (t.level !== 'natal') {
+      const parts = [];
+      let activeSihuaDesc = '';
+      if (t.decadal) {
+        parts.push('<span style="color:var(--lvl-decadal)">' + t.decadal.label + '</span>');
+        activeSihuaDesc = '大限' + L.STEMS[t.decadal.stem] + '化: ' + formatSihuaBrief(t.decadal.sihuaStars);
+      }
+      if (t.year) {
+        parts.push('<span style="color:var(--lvl-year)">' + t.year.year + ' ' + t.year.ganZhi + '(' + t.year.age + '岁)</span>');
+        activeSihuaDesc = '流年' + L.STEMS[t.year.stem] + '化: ' + formatSihuaBrief(t.year.sihuaStars);
+      }
+      if (t.month) {
+        parts.push('<span style="color:var(--lvl-month)">' + t.month.label + '(' + t.month.calGanZhi + ')</span>');
+        activeSihuaDesc = '流月' + t.month.sihuaStemName + '化: ' + formatSihuaBrief(t.month.sihuaStars);
+      }
+      if (t.day) {
+        parts.push('<strong>' + t.day.dayName + ' ' + t.day.solarText + ' ' + t.day.ganZhi + '日</strong>');
+        activeSihuaDesc = '流日' + t.day.sihuaStemName + '化: ' + formatSihuaBrief(t.day.sihuaStars);
+      }
+      if (t.hour) {
+        parts.push('<span style="color:var(--lvl-hour)">' + t.hour.hourName + '(' + t.hour.ganZhi + ')</span>');
+        activeSihuaDesc = '流时' + t.hour.sihuaStemName + '化: ' + formatSihuaBrief(t.hour.sihuaStars);
+      }
+      transitPillHtml = '<div class="active-transit-pill">'
+        + '<div>' + parts.join(' · ') + '</div>'
+        + '<div>' + activeSihuaDesc + '</div>'
+        + '</div>';
+    }
+
+    // 选中宫位的宫干四化即时速览条 (任意模式点击格子即刻显示)
+    const selP = c.palaces[state.selectedBranch];
+    const flies = Z.getPalaceFlyingSihua(c, state.selectedBranch);
+    const flyDesc = flies.map(f => {
+      const tag = f.isSelf ? '·自' : (f.isOpposite ? '·冲' : '');
+      return '<span class="lg-' + ['lu', 'quan', 'ke', 'ji'][f.type] + '">'
+        + f.star + f.label + '<small>(' + f.targetPalaceName.replace('宫', '') + tag + ')</small></span>';
+    }).join(' ');
+    const palaceSihuaHtml = '<div class="palace-sihua-bar">'
+      + '<b>' + selP.name + '(' + selP.stemName + ')四化:</b> ' + flyDesc
+      + '</div>';
+
+    dom.centerContent.innerHTML = ''
+      + '<div class="center-brand">'
+      + '  <span class="brand-main">紫微天机</span>'
+      + '  <span class="brand-sub">三合排盘</span>'
+      + '</div>'
+      + '<div class="center-meta">'
+      + '  <div class="meta-row-split">'
+      + '    <span>姓名: ' + escapeHtml(c.input.name || '匿名') + '</span>'
+      + '    <span>' + c.yinYangGender + ' · ' + c.bureau.name + '</span>'
+      + '  </div>'
+      + '  <div>真太阳时: ' + tstStr + '</div>'
+      + '  <div>钟表时间: ' + clkStr + '</div>'
+      + '  <div>农历: ' + lunarStr + '</div>'
+      + '  <div>命主:' + c.mingZhu + ' &nbsp;身主:' + c.shenZhu + ' &nbsp;子斗:' + L.BRANCHES[c.ziDouJun] + '</div>'
+      + '</div>'
+      + '<div class="bazi-block">'
+      + '  <div class="bazi-columns-wrap">'
+      +      renderFourPillars(c.bazi.jieqi, '节气四柱')
+      +      renderFourPillars(c.bazi.nonJieqi, '非节气四柱')
+      + '  </div>'
+      +    dayunHtml
+      +    transitPillHtml
+      +    palaceSihuaHtml
+      + '</div>'
+      + '<div class="center-controls">'
+      + '  <button type="button" class="step-btn" data-step="day+">日↑</button>'
+      + '  <button type="button" class="step-btn" data-step="day-">日↓</button>'
+      + '  <button type="button" class="step-btn" data-step="plate">' + plateNames[state.settings.plateType] + '</button>'
+      + '  <button type="button" class="step-btn" data-step="hour+">时↑</button>'
+      + '  <button type="button" class="step-btn" data-step="hour-">时↓</button>'
+      + '</div>'
+      + '<div class="self-legend">'
+      + '  自化图示: '
+      + '  <span class="lg-lu">→禄</span>'
+      + '  <span class="lg-quan">→权</span>'
+      + '  <span class="lg-ke">→科</span>'
+      + '  <span class="lg-ji">→忌</span>'
+      + '</div>';
+  }
+
+  function formatSihuaBrief(stars) {
+    if (!stars) return '';
+    return stars.map((st, i) => {
+      const cls = ['lg-lu', 'lg-quan', 'lg-ke', 'lg-ji'][i];
+      return '<span class="' + cls + '">' + st + Z.SIHUA_LABELS[i] + '</span>';
+    }).join(' ');
+  }
+
+  // ---------- 绘制中宫 SVG：三方四正虚线 + 向心(视同)自化箭头 + 飞星箭头 ----------
+  function renderCenterSvg() {
+    const svg = dom.centerSvg;
+    const rect = dom.centerPanel.getBoundingClientRect();
+    const w = rect.width;
+    const h = rect.height;
+    if (w < 10 || h < 10) return;
+
+    svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    let parts = [];
+
+    // 1. 三方四正虚线
+    const selB = state.selectedBranch;
+    const oppB = Z.mod12(selB + 6);
+    const tri1 = Z.mod12(selB + 4);
+    const tri2 = Z.mod12(selB + 8);
+
+    const pSel = anchorPx(selB, w, h);
+    const pOpp = anchorPx(oppB, w, h);
+    const pT1 = anchorPx(tri1, w, h);
+    const pT2 = anchorPx(tri2, w, h);
+
+    parts.push(svgLine(pSel, pOpp, '#9ca3af', 1.1, '4,3'));
+    parts.push(svgLine(pSel, pT1, '#9ca3af', 1.1, '4,3'));
+    parts.push(svgLine(pSel, pT2, '#9ca3af', 1.1, '4,3'));
+    parts.push(svgLine(pT1, pT2, '#b8bec7', 0.9, '3,3'));
+
+    // 2. 向心自化 (视同自化) 内指箭头
+    if (state.settings.showSelfArrows) {
+      const arrowLen = Math.max(18, Math.min(26, w * 0.085));
+      for (let b = 0; b < 12; b++) {
+        const list = state.chart.palaces[b].selfIn;
+        if (!list.length) continue;
+
+        const start = anchorPx(b, w, h);
+        const opp = anchorPx(Z.mod12(b + 6), w, h);
+        const dx = opp.x - start.x;
+        const dy = opp.y - start.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const ux = dx / dist;
+        const uy = dy / dist;
+        // 垂直偏移用于同宫多重向心自化并排
+        const px = -uy;
+        const py = ux;
+
+        list.forEach((item, idx) => {
+          const offset = (idx - (list.length - 1) / 2) * 8;
+          const sx = start.x + px * offset;
+          const sy = start.y + py * offset;
+          const ex = sx + ux * arrowLen;
+          const ey = sy + uy * arrowLen;
+          parts.push(svgArrow(sx, sy, ex, ey, SIHUA_COLORS[item.type], 1.6));
+        });
+      }
+    }
+
+    // 3. 飞星模式：绘制从选中宫位飞向目标宫位的彩色四化飞线
+    if (state.mode === 'feixing') {
+      const flies = Z.getPalaceFlyingSihua(state.chart, selB);
+      flies.forEach((f, idx) => {
+        if (f.targetBranch < 0 || f.targetBranch === selB) return;
+        const s = anchorPx(selB, w, h);
+        const e = anchorPx(f.targetBranch, w, h);
+        const dx = e.x - s.x;
+        const dy = e.y - s.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const ux = dx / dist;
+        const uy = dy / dist;
+        const px = -uy;
+        const py = ux;
+        const off = (idx - 1.5) * 4;
+        parts.push(svgArrow(
+          s.x + ux * 4 + px * off,
+          s.y + uy * 4 + py * off,
+          e.x - ux * 6 + px * off,
+          e.y - uy * 6 + py * off,
+          SIHUA_COLORS[f.type],
+          1.7
+        ));
+      });
+    }
+
+    svg.innerHTML = parts.join('');
+  }
+
+  function anchorPx(branch, w, h) {
+    const a = CENTER_ANCHORS[branch];
+    return { x: a.x * w, y: a.y * h };
+  }
+
+  // ---------- 绘制外围 SVG：十二方位文字 + 离心自化外指箭头 ----------
+  function renderOuterSvg() {
+    const svg = dom.outerSvg;
+    const outerRect = dom.chartOuter.getBoundingClientRect();
+    const gridRect = dom.palaceGrid.getBoundingClientRect();
+    const W = outerRect.width;
+    const H = outerRect.height;
+    if (W < 20 || H < 20) return;
+
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+
+    const gx = gridRect.left - outerRect.left;
+    const gy = gridRect.top - outerRect.top;
+    const gw = gridRect.width;
+    const gh = gridRect.height;
+
+    const parts = [];
+    const cells = dom.palaceGrid.querySelectorAll('.palace-cell');
+    const cellRects = {};
+    cells.forEach(cell => {
+      const r = cell.getBoundingClientRect();
+      cellRects[parseInt(cell.dataset.branch, 10)] = {
+        x: r.left - outerRect.left,
+        y: r.top - outerRect.top,
+        w: r.width,
+        h: r.height
+      };
+    });
+
+    const fontSize = W < 440 ? 9 : 11;
+
+    // 1. 十二方位标签 (参考文墨天机排布)
+    // 顶部: 午(正南方), 未(南偏西)
+    drawDirText(parts, cellRects[6].x + cellRects[6].w * 0.35, gy - 5, '正南方', fontSize, false);
+    drawDirText(parts, cellRects[7].x + cellRects[7].w * 0.65, gy - 5, '南偏西', fontSize, false);
+    // 底部: 丑(北偏东), 子(正北方)
+    drawDirText(parts, cellRects[1].x + cellRects[1].w * 0.35, gy + gh + fontSize + 2, '北偏东', fontSize, false);
+    drawDirText(parts, cellRects[0].x + cellRects[0].w * 0.65, gy + gh + fontSize + 2, '正北方', fontSize, false);
+    // 左侧竖排: 巳(南偏东), 辰(东偏南), 卯(正东方), 寅(东偏北)
+    drawDirText(parts, gx - fontSize * 0.65, cellRects[5].y + cellRects[5].h * 0.45, '南偏东', fontSize, true);
+    drawDirText(parts, gx - fontSize * 0.65, cellRects[4].y + cellRects[4].h * 0.32, '东偏南', fontSize, true);
+    drawDirText(parts, gx - fontSize * 0.65, cellRects[3].y + cellRects[3].h * 0.68, '正东方', fontSize, true);
+    drawDirText(parts, gx - fontSize * 0.65, cellRects[2].y + cellRects[2].h * 0.55, '东偏北', fontSize, true);
+    // 右侧竖排: 申(西偏南), 酉(正西方), 戌(西偏北), 亥(北偏西)
+    drawDirText(parts, gx + gw + fontSize * 0.65, cellRects[8].y + cellRects[8].h * 0.45, '西偏南', fontSize, true);
+    drawDirText(parts, gx + gw + fontSize * 0.65, cellRects[9].y + cellRects[9].h * 0.32, '正西方', fontSize, true);
+    drawDirText(parts, gx + gw + fontSize * 0.65, cellRects[10].y + cellRects[10].h * 0.68, '西偏北', fontSize, true);
+    drawDirText(parts, gx + gw + fontSize * 0.65, cellRects[11].y + cellRects[11].h * 0.55, '北偏西', fontSize, true);
+
+    // 2. 离心自化外指箭头 (12宫各自外缘锚点与方向)
+    if (state.settings.showSelfArrows) {
+      const len = Math.max(12, Math.min(18, gx - 2));
+      for (let b = 0; b < 12; b++) {
+        const list = state.chart.palaces[b].selfOut;
+        if (!list.length) continue;
+        const r = cellRects[b];
+        if (!r) continue;
+
+        let sx, sy, ux, uy;
+        switch (b) {
+          case 5: // 巳: 左上角向外
+            sx = r.x; sy = r.y; ux = -0.71; uy = -0.71; break;
+          case 6: // 午: 顶边偏中向右一点(避开"正南方")
+            sx = r.x + r.w * 0.58; sy = r.y; ux = -0.22; uy = -0.97; break;
+          case 7: // 未: 顶边偏左(避开"南偏西")
+            sx = r.x + r.w * 0.42; sy = r.y; ux = 0.32; uy = -0.95; break;
+          case 8: // 申: 右上角向外
+            sx = r.x + r.w; sy = r.y; ux = 0.71; uy = -0.71; break;
+          case 9: // 酉: 右边偏下(避开"正西方")
+            sx = r.x + r.w; sy = r.y + r.h * 0.60; ux = 0.92; uy = -0.39; break;
+          case 10: // 戌: 右边偏上(避开"西偏北")
+            sx = r.x + r.w; sy = r.y + r.h * 0.40; ux = 0.92; uy = 0.39; break;
+          case 11: // 亥: 右下角向外
+            sx = r.x + r.w; sy = r.y + r.h; ux = 0.71; uy = 0.71; break;
+          case 0: // 子: 底边偏左(避开"正北方")
+            sx = r.x + r.w * 0.42; sy = r.y + r.h; ux = 0.25; uy = 0.97; break;
+          case 1: // 丑: 底边偏右(避开"北偏东")
+            sx = r.x + r.w * 0.58; sy = r.y + r.h; ux = -0.25; uy = 0.97; break;
+          case 2: // 寅: 左下角向外
+            sx = r.x; sy = r.y + r.h; ux = -0.71; uy = 0.71; break;
+          case 3: // 卯: 左边偏上(避开"正东方")
+            sx = r.x; sy = r.y + r.h * 0.40; ux = -0.92; uy = 0.39; break;
+          case 4: // 辰: 左边偏下(避开"东偏南")
+            sx = r.x; sy = r.y + r.h * 0.60; ux = -0.92; uy = -0.39; break;
+        }
+
+        const px = -uy;
+        const py = ux;
+        list.forEach((item, idx) => {
+          const offset = (idx - (list.length - 1) / 2) * 8;
+          const x1 = sx + px * offset;
+          const y1 = sy + py * offset;
+          const x2 = x1 + ux * len;
+          const y2 = y1 + uy * len;
+          parts.push(svgArrow(x1, y1, x2, y2, SIHUA_COLORS[item.type], 1.55));
+        });
+      }
+    }
+
+    svg.innerHTML = parts.join('');
+  }
+
+  function drawDirText(parts, x, y, text, fontSize, vertical) {
+    if (vertical) {
+      // 使用 tspan 逐字竖排，避免苹果 Safari 忽略 SVG writing-mode="tb"
+      const chars = Array.from(text);
+      const step = fontSize * 1.12;
+      const startY = y - ((chars.length - 1) * step) / 2;
+      let t = '<text x="' + x.toFixed(1) + '" y="' + startY.toFixed(1)
+        + '" font-size="' + fontSize + '" fill="#666666" text-anchor="middle" dominant-baseline="middle">';
+      chars.forEach((ch, idx) => {
+        t += '<tspan x="' + x.toFixed(1) + '" y="' + (startY + idx * step).toFixed(1) + '">' + ch + '</tspan>';
+      });
+      t += '</text>';
+      parts.push(t);
+    } else {
+      parts.push('<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1)
+        + '" font-size="' + fontSize + '" fill="#666666" text-anchor="middle">'
+        + text + '</text>');
+    }
+  }
+
+  function svgLine(p1, p2, color, width, dash) {
+    return '<line x1="' + p1.x.toFixed(1) + '" y1="' + p1.y.toFixed(1)
+      + '" x2="' + p2.x.toFixed(1) + '" y2="' + p2.y.toFixed(1)
+      + '" stroke="' + color + '" stroke-width="' + width
+      + '"' + (dash ? ' stroke-dasharray="' + dash + '"' : '') + ' />';
+  }
+
+  function svgArrow(x1, y1, x2, y2, color, width) {
+    const angle = Math.atan2(y2 - y1, x2 - x1);
+    const headLen = 6.2;
+    const a1 = angle - Math.PI / 6;
+    const a2 = angle + Math.PI / 6;
+    const hx1 = x2 - headLen * Math.cos(a1);
+    const hy1 = y2 - headLen * Math.sin(a1);
+    const hx2 = x2 - headLen * Math.cos(a2);
+    const hy2 = y2 - headLen * Math.sin(a2);
+    return '<g stroke="' + color + '" stroke-width="' + width + '" fill="none" stroke-linecap="round" stroke-linejoin="round">'
+      + '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" />'
+      + '<polyline points="' + hx1.toFixed(1) + ',' + hy1.toFixed(1) + ' ' + x2.toFixed(1) + ',' + y2.toFixed(1) + ' ' + hx2.toFixed(1) + ',' + hy2.toFixed(1) + '" />'
+      + '</g>';
+  }
+
+  // ---------- 渲染底部五级运限选择条 ----------
+  function renderTransitBar() {
+    const c = state.chart;
+    const sel = state.transitSelection;
+    const rankMap = { natal: 0, decadal: 1, year: 2, month: 3, day: 4, hour: 5 };
+    const rank = rankMap[sel.level] || 0;
+
+    // 今日公历/农历用于标注 "今"
+    const now = new Date();
+    const todaySolar = { year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() };
+    const todayLunar = L.solarToLunar(todaySolar.year, todaySolar.month, todaySolar.day);
+
+    // 同步顶部"一键今运"按钮高亮状态
+    if (dom.quickTransitBar) {
+      dom.quickTransitBar.querySelectorAll('.qt-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.qlevel === sel.level);
+      });
+    }
+
+    // 1. 大限行
+    let decHtml = '';
+    const isChildActive = (rank >= 1 && sel.decadalIndex === -1);
+    decHtml += '<button type="button" class="t-cell lvl-decadal' + (isChildActive ? ' active' : '') + '" data-decadal="-1">'
+      + '<span class="t-cell-main">起限前</span><span class="t-cell-sub">(童限)</span></button>';
+
+    for (const d of c.decadals) {
+      const act = (rank >= 1 && sel.decadalIndex === d.index);
+      decHtml += '<button type="button" class="t-cell lvl-decadal' + (act ? ' active' : '') + '" data-decadal="' + d.index + '">'
+        + '<span class="t-cell-main">' + d.startAge + '~' + d.endAge + '</span>'
+        + '<span class="t-cell-sub">' + d.ganZhi + '限</span></button>';
+    }
+    dom.rowDecadal.innerHTML = decHtml;
+
+    // 2. 流年 / 小限行 (展示当前所选大限内的年份; 若为童限则展示出生年至首大限前)
+    let startY, endY;
+    if (sel.decadalIndex === -1) {
+      startY = c.lunar.year;
+      endY = c.lunar.year + Math.max(0, c.bureau.num - 2);
+      if (endY < startY) endY = startY;
+    } else {
+      const dec = c.decadals[sel.decadalIndex] || c.decadals[0];
+      startY = dec.startYear;
+      endY = dec.endYear;
+    }
+
+    let yrHtml = '';
+    for (let y = startY; y <= endY; y++) {
+      const age = y - c.lunar.year + 1;
+      const ys = ((y - 4) % 10 + 10) % 10;
+      const yb = ((y - 4) % 12 + 12) % 12;
+      const gz = L.STEMS[ys] + L.BRANCHES[yb];
+      const act = (rank >= 2 && sel.year === y);
+      const isTodayYear = (y === todayLunar.year);
+      yrHtml += '<button type="button" class="t-cell lvl-year' + (act ? ' active' : '') + (isTodayYear ? ' is-today' : '') + '" data-year="' + y + '">'
+        + '<span class="t-cell-main">' + y + '年</span>'
+        + '<span class="t-cell-sub">' + gz + age + '岁</span></button>';
+    }
+    dom.rowYear.innerHTML = yrHtml;
+
+    // 3. 流月行 (列出当年全部农历月，含闰月)
+    const activeYear = sel.year || startY;
+    const activeYearStem = ((activeYear - 4) % 10 + 10) % 10;
+    const months = L.getLunarMonthsOfYear(activeYear);
+    let mHtml = '';
+    for (const m of months) {
+      const act = (rank >= 3 && sel.lunarMonth === m.month && !!sel.isLeapMonth === !!m.isLeap);
+      const mStem = L.getMonthStemByYearStem(activeYearStem, m.month);
+      const mBranch = Z.mod12(2 + m.month - 1);
+      const isTodayMonth = (activeYear === todayLunar.year && m.month === todayLunar.month && !!m.isLeap === !!todayLunar.isLeap);
+      mHtml += '<button type="button" class="t-cell lvl-month' + (act ? ' active' : '') + (isTodayMonth ? ' is-today' : '')
+        + '" data-month="' + m.month + '" data-leap="' + (m.isLeap ? '1' : '0') + '">'
+        + '<span class="t-cell-main">' + m.label + '</span>'
+        + '<span class="t-cell-sub">' + L.STEMS[mStem] + L.BRANCHES[mBranch] + '</span></button>';
+    }
+    dom.rowMonth.innerHTML = mHtml;
+
+    // 4. 流日行 (列出所选农历月的每一天，含对应公历日期与万年历日干支!)
+    const curMonthObj = months.find(m => m.month === sel.lunarMonth && !!m.isLeap === !!sel.isLeapMonth) || months[0];
+    let dHtml = '';
+    for (let day = 1; day <= curMonthObj.days; day++) {
+      const solar = L.lunarToSolar(activeYear, curMonthObj.month, day, curMonthObj.isLeap);
+      const dayGZ = L.getDayGanZhiByJDN(solar.jdn);
+      const gzStr = L.STEMS[dayGZ.stem] + L.BRANCHES[dayGZ.branch];
+      const act = (rank >= 4 && sel.lunarDay === day);
+      const isTodayDay = (solar.year === todaySolar.year && solar.month === todaySolar.month && solar.day === todaySolar.day);
+      dHtml += '<button type="button" class="t-cell lvl-day' + (act ? ' active' : '') + (isTodayDay ? ' is-today' : '') + '" data-day="' + day + '">'
+        + '<span class="t-cell-main">' + L.LUNAR_DAY_NAMES[day - 1] + '</span>'
+        + '<span class="t-cell-sub">' + L.pad2(solar.month) + '/' + L.pad2(solar.day) + ' ' + gzStr + '</span></button>';
+    }
+    dom.rowDay.innerHTML = dHtml;
+
+    // 5. 流时行 (12时辰)
+    const activeSolarDay = L.lunarToSolar(activeYear, curMonthObj.month, Math.min(sel.lunarDay || 1, curMonthObj.days), curMonthObj.isLeap);
+    const activeDayGZ = L.getDayGanZhiByJDN(activeSolarDay.jdn);
+    let hHtml = '';
+    for (let hb = 0; hb < 12; hb++) {
+      const hStem = L.getHourStemByDayStem(activeDayGZ.stem, hb);
+      const act = (rank >= 5 && sel.hourBranch === hb);
+      hHtml += '<button type="button" class="t-cell lvl-hour' + (act ? ' active' : '') + '" data-hour="' + hb + '">'
+        + '<span class="t-cell-main">' + L.SHICHEN_NAMES[hb] + '</span>'
+        + '<span class="t-cell-sub">' + L.STEMS[hStem] + L.BRANCHES[hb] + '</span></button>';
+    }
+    dom.rowHour.innerHTML = hHtml;
+
+    // 自动把激活项滚动至可见区域
+    scrollActiveIntoView(dom.rowDecadal);
+    scrollActiveIntoView(dom.rowYear);
+    scrollActiveIntoView(dom.rowMonth);
+    scrollActiveIntoView(dom.rowDay);
+    scrollActiveIntoView(dom.rowHour);
+  }
+
+  function scrollActiveIntoView(container) {
+    const act = container.querySelector('.t-cell.active');
+    if (act) {
+      const left = act.offsetLeft - container.clientWidth / 2 + act.clientWidth / 2;
+      container.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+    }
+  }
+
+  // ---------- 宫位详情弹窗 ----------
+  function openPalaceDetail(branch) {
+    const c = state.chart;
+    const p = c.palaces[branch];
+    const ov = state.transit.palaceOverlays[branch];
+    const flies = Z.getPalaceFlyingSihua(c, branch);
+
+    dom.palaceModalTitle.textContent = p.name + ' (' + p.ganZhi + '宫 · ' + p.direction + ')';
+
+    const starsDesc = p.stars.map(s => {
+      let badge = '';
+      if (s.natalSihua !== null) badge += '[生' + Z.SIHUA_LABELS[s.natalSihua] + ']';
+      const ts = ov.sihua[s.name];
+      if (ts) badge += ts.map(x => '[' + LEVEL_SHORT[x.level] + x.label + ']').join('');
+      return '<b>' + s.name + '</b>' + (s.brightness ? '(' + s.brightness + ')' : '') + badge;
+    }).join('、');
+
+    const selfOutDesc = p.selfOut.length
+      ? p.selfOut.map(x => '<span class="lg-' + ['lu', 'quan', 'ke', 'ji'][x.type] + '">' + x.star + '离心自化' + x.label + '</span>').join('，')
+      : '无离心自化';
+
+    const selfInDesc = p.selfIn.length
+      ? p.selfIn.map(x => {
+        const oppP = c.palaces[x.targetBranch];
+        return '<span class="lg-' + ['lu', 'quan', 'ke', 'ji'][x.type] + '">本宫' + p.stemName + '干使对宫' + oppP.name + '(' + oppP.ganZhi + ')' + x.star + '化' + x.label + '（视同自化/向心）</span>';
+      }).join('<br/>')
+      : '无视同自化(向心自化)';
+
+    const flyHtml = '<div class="fly-list">' + flies.map(f => {
+      const note = f.isSelf ? '【本宫自化】' : (f.isOpposite ? '【视同自化/冲照】' : '');
+      return '<div class="fly-chip t' + f.type + '">'
+        + '<div><b>' + p.stemName + '干化' + f.label + '</b> → ' + f.star + '</div>'
+        + '<div>落 ' + f.targetPalaceName + '(' + f.targetGanZhi + ') ' + note + '</div>'
+        + '</div>';
+    }).join('') + '</div>';
+
+    const oppP = c.palaces[Z.mod12(branch + 6)];
+    const t1P = c.palaces[Z.mod12(branch + 4)];
+    const t2P = c.palaces[Z.mod12(branch + 8)];
+    const majorOnly = pal => pal.stars.filter(s => s.group === 'major').map(s => s.name + (s.brightness || '')).join('、') || '空宫';
+
+    dom.palaceModalBody.innerHTML = ''
+      + '<div class="detail-section">'
+      + '  <div class="detail-heading">宫内星曜' + (p.isShen ? '（身宫同度）' : '') + ' · 大限 ' + p.decadalStart + '~' + p.decadalEnd + '岁</div>'
+      + '  <div>' + starsDesc + '</div>'
+      + (ov.labels.length ? '<div style="margin-top:6px;color:#555">运限重迭：' + ov.labels.map(l => l.text).join(' / ') + '</div>' : '')
+      + '</div>'
+      + '<div class="detail-section">'
+      + '  <div class="detail-heading">自化与视同自化 (向心自化)</div>'
+      + '  <div>离心自化：' + selfOutDesc + '</div>'
+      + '  <div style="margin-top:4px">视同自化：' + selfInDesc + '</div>'
+      + '</div>'
+      + '<div class="detail-section">'
+      + '  <div class="detail-heading">宫干飞宫四化 (' + p.stemName + '干)</div>'
+      +    flyHtml
+      + '</div>'
+      + '<div class="detail-section">'
+      + '  <div class="detail-heading">三方四正主星一览</div>'
+      + '  <div>本宫 [' + p.name + '·' + p.ganZhi + ']：' + majorOnly(p) + '</div>'
+      + '  <div>对宫 [' + oppP.name + '·' + oppP.ganZhi + ']：' + majorOnly(oppP) + '</div>'
+      + '  <div>三合 [' + t1P.name + '·' + t1P.ganZhi + ']：' + majorOnly(t1P) + '</div>'
+      + '  <div>三合 [' + t2P.name + '·' + t2P.ganZhi + ']：' + majorOnly(t2P) + '</div>'
+      + '</div>';
+
+    openModal('modalPalace');
+  }
+
+  // ---------- 文本命盘导出 ----------
+  function buildPlainTextChart() {
+    const c = state.chart;
+    const t = state.transit;
+    const lines = [];
+    lines.push('【紫微斗数三合排盘】');
+    lines.push('姓名：' + (c.input.name || '匿名') + ' | ' + c.yinYangGender + ' | ' + c.bureau.name);
+    lines.push('公历：' + L.formatSolarDateTime(c.clockTime.year, c.clockTime.month, c.clockTime.day, c.clockTime.hour, c.clockTime.minute));
+    lines.push('真太阳时：' + L.formatSolarDateTime(c.trueSolarTime.year, c.trueSolarTime.month, c.trueSolarTime.day, c.trueSolarTime.hour, c.trueSolarTime.minute));
+    lines.push('农历：' + L.STEMS[c.lunar.yearStem] + L.BRANCHES[c.lunar.yearBranch] + '年' + c.lunar.monthName + c.lunar.dayName + ' ' + c.hourName);
+    lines.push('命主：' + c.mingZhu + ' | 身主：' + c.shenZhu + ' | 子年斗君：' + L.BRANCHES[c.ziDouJun]);
+    lines.push('生年四化(' + L.STEMS[c.yearStem] + ')：' + c.natalSihuaStars.map((s, i) => s + Z.SIHUA_LABELS[i]).join(' '));
+    if (t.level !== 'natal') {
+      lines.push('--- 当前运限 ---');
+      if (t.decadal) lines.push('大限：' + t.decadal.label + ' (' + t.decadal.sihuaStars.map((s, i) => s + Z.SIHUA_LABELS[i]).join(' ') + ')');
+      if (t.year) lines.push('流年：' + t.year.year + '年 ' + t.year.ganZhi + ' ' + t.year.age + '岁 (' + t.year.sihuaStars.map((s, i) => s + Z.SIHUA_LABELS[i]).join(' ') + ')');
+      if (t.month) lines.push('流月：' + t.month.label + ' ' + t.month.calGanZhi + ' (' + t.month.sihuaStars.map((s, i) => s + Z.SIHUA_LABELS[i]).join(' ') + ')');
+      if (t.day) lines.push('流日：' + t.day.dayName + ' (公历' + t.day.solarText + ' ' + t.day.ganZhi + '日, ' + t.day.sihuaStars.map((s, i) => s + Z.SIHUA_LABELS[i]).join(' ') + ')');
+      if (t.hour) lines.push('流时：' + t.hour.hourName + ' ' + t.hour.ganZhi);
+    }
+    lines.push('--- 十二宫详情 ---');
+    for (let i = 0; i < 12; i++) {
+      const b = Z.mod12(c.mingBranch - i);
+      const p = c.palaces[b];
+      const ov = t.palaceOverlays[b];
+      const mainStars = p.stars.filter(s => s.group !== 'minor').map(s => {
+        let x = s.name + (s.brightness || '');
+        if (s.natalSihua !== null) x += '[生' + Z.SIHUA_LABELS[s.natalSihua] + ']';
+        if (ov.sihua[s.name]) x += ov.sihua[s.name].map(k => '[' + LEVEL_SHORT[k.level] + k.label + ']').join('');
+        return x;
+      }).join(' ');
+      const selfStr = [
+        ...p.selfOut.map(x => '自化' + x.label + '(' + x.star + ')'),
+        ...p.selfIn.map(x => '视同自化' + x.label + '(' + x.star + ')')
+      ].join(' ');
+      const tLabels = ov.labels.map(l => l.text).join('/');
+      lines.push(p.name + '[' + p.ganZhi + (p.isShen ? '·身' : '') + ' ' + p.decadalStart + '~' + p.decadalEnd + ']'
+        + (tLabels ? '<' + tLabels + '>' : '') + '：' + (mainStars || '空宫') + (selfStr ? ' | ' + selfStr : ''));
+    }
+    return lines.join('\n');
+  }
+
+  // ---------- 弹窗辅助 ----------
+  function openModal(id) {
+    $(id).classList.remove('hidden');
+  }
+
+  function closeModal(id) {
+    $(id).classList.add('hidden');
+  }
+
+  function populateInputModal() {
+    const inp = state.input;
+    $('inpName').value = inp.name === '匿名' ? '' : inp.name;
+    document.querySelector('input[name="gender"][value="' + inp.gender + '"]').checked = true;
+    $('inpSolarDate').value = L.formatSolarDate(inp.solarYear, inp.solarMonth, inp.solarDay);
+    $('inpSolarTime').value = L.pad2(inp.solarHour) + ':' + L.pad2(inp.solarMinute);
+    $('inpUseTST').checked = inp.useTrueSolarTime !== false;
+
+    const citySel = $('inpCity');
+    const matchOpt = Array.from(citySel.options).find(o => o.value !== 'custom' && Math.abs(parseFloat(o.value) - inp.longitude) < 0.05);
+    if (matchOpt) {
+      citySel.value = matchOpt.value;
+      $('customLngRow').classList.add('hidden');
+    } else {
+      citySel.value = 'custom';
+      $('inpCustomLng').value = inp.longitude;
+      $('customLngRow').classList.remove('hidden');
+    }
+    $('tstLngDisplay').textContent = (inp.useTrueSolarTime !== false ? '启用' : '关闭') + ' (' + inp.longitude.toFixed(1) + '°E)';
+
+    // 同步农历表单初始值
+    const ln = L.solarToLunar(inp.solarYear, inp.solarMonth, inp.solarDay);
+    $('inpLunarYear').value = ln.year;
+    $('inpLunarMonth').value = String(ln.month);
+    $('inpLunarDay').value = String(ln.day);
+    $('inpLunarLeap').checked = ln.isLeap;
+    $('inpLunarHour').value = String(L.hourToShichen(inp.solarHour));
+
+    // 同步四柱(八字)表单初始值
+    const jq = state.chart.bazi.jieqi;
+    setBaziSelectors(jq.year.stem, jq.year.branch, jq.month.stem, jq.month.branch, jq.day.stem, jq.day.branch, jq.hour.stem, jq.hour.branch);
+    updateBaziMatches(inp.solarYear);
+  }
+
+  let _baziMatches = [];
+  let _selectedBaziMatchIdx = 0;
+
+  function populateBranchOptions(selId, stemVal, preferredBranch) {
+    const sel = $(selId);
+    const parity = stemVal % 2;
+    let html = '';
+    for (let b = 0; b < 12; b++) {
+      if (b % 2 === parity) {
+        html += '<option value="' + b + '">' + L.BRANCHES[b] + '</option>';
+      }
+    }
+    sel.innerHTML = html;
+    if (preferredBranch !== undefined && (preferredBranch % 2 === parity)) {
+      sel.value = String(preferredBranch);
+    } else {
+      sel.selectedIndex = 0;
+    }
+  }
+
+  function applyWuxingColorToSelect(sel, isStem) {
+    const val = parseInt(sel.value, 10);
+    sel.classList.remove('wx-wood', 'wx-fire', 'wx-earth', 'wx-metal', 'wx-water');
+    const wx = isStem ? L.STEM_WUXING[val] : L.BRANCH_WUXING[val];
+    if (wx !== undefined) sel.classList.add(L.WUXING_CLASS[wx]);
+  }
+
+  function setBaziSelectors(ys, yb, ms, mb, ds, db, hs, hb) {
+    $('bzYearStem').value = String(ys);
+    populateBranchOptions('bzYearBranch', ys, yb);
+    $('bzMonthStem').value = String(ms);
+    $('bzMonthBranch').value = String(mb);
+    $('bzDayStem').value = String(ds);
+    populateBranchOptions('bzDayBranch', ds, db);
+    $('bzHourStem').value = String(hs);
+    $('bzHourBranch').value = String(hb);
+
+    syncBaziColorsAndQuickInput();
+  }
+
+  function syncMonthStemByWuhudun() {
+    const ys = parseInt($('bzYearStem').value, 10);
+    const mb = parseInt($('bzMonthBranch').value, 10);
+    const mOrder = Z.mod12(mb - 2) + 1;
+    const ms = L.getMonthStemByYearStem(ys, mOrder);
+    $('bzMonthStem').value = String(ms);
+  }
+
+  function syncHourStemByWushudun() {
+    const ds = parseInt($('bzDayStem').value, 10);
+    const hb = parseInt($('bzHourBranch').value, 10);
+    const hs = L.getHourStemByDayStem(ds, hb);
+    $('bzHourStem').value = String(hs);
+  }
+
+  function syncBaziColorsAndQuickInput() {
+    const ids = [
+      ['bzYearStem', true], ['bzYearBranch', false],
+      ['bzMonthStem', true], ['bzMonthBranch', false],
+      ['bzDayStem', true], ['bzDayBranch', false],
+      ['bzHourStem', true], ['bzHourBranch', false]
+    ];
+    ids.forEach(([id, isS]) => applyWuxingColorToSelect($(id), isS));
+    const txt = L.STEMS[+$('bzYearStem').value] + L.BRANCHES[+$('bzYearBranch').value] + ' '
+      + L.STEMS[+$('bzMonthStem').value] + L.BRANCHES[+$('bzMonthBranch').value] + ' '
+      + L.STEMS[+$('bzDayStem').value] + L.BRANCHES[+$('bzDayBranch').value] + ' '
+      + L.STEMS[+$('bzHourStem').value] + L.BRANCHES[+$('bzHourBranch').value];
+    $('inpBaziQuick').value = txt;
+  }
+
+  function updateBaziMatches(preferYear) {
+    const ys = parseInt($('bzYearStem').value, 10);
+    const yb = parseInt($('bzYearBranch').value, 10);
+    const ms = parseInt($('bzMonthStem').value, 10);
+    const mb = parseInt($('bzMonthBranch').value, 10);
+    const ds = parseInt($('bzDayStem').value, 10);
+    const db = parseInt($('bzDayBranch').value, 10);
+    const hs = parseInt($('bzHourStem').value, 10);
+    const hb = parseInt($('bzHourBranch').value, 10);
+
+    const res = L.baziToSolarMatches(ys, yb, ms, mb, ds, db, hs, hb);
+    const box = $('baziMatchBox');
+    if (!res.ok) {
+      _baziMatches = [];
+      box.innerHTML = '<div class="bazi-match-err">' + escapeHtml(res.error) + '</div>';
+      return;
+    }
+
+    _baziMatches = res.matches;
+    // 默认优先选中距离目标年份(或当前年份)最近的日期
+    const refYear = preferYear || new Date().getFullYear();
+    let bestIdx = 0;
+    let bestDist = Infinity;
+    _baziMatches.forEach((m, i) => {
+      const dist = Math.abs(m.year - refYear);
+      if (dist < bestDist) { bestDist = dist; bestIdx = i; }
+    });
+    _selectedBaziMatchIdx = bestIdx;
+    renderBaziMatchList();
+  }
+
+  function renderBaziMatchList() {
+    const box = $('baziMatchBox');
+    if (!_baziMatches.length) return;
+    let html = '<div class="bazi-match-title">匹配公历日期（1900~2099，共 ' + _baziMatches.length + ' 个，请选择出生年份）：</div>';
+    html += '<div class="bazi-match-list">';
+    _baziMatches.forEach((m, i) => {
+      const sel = i === _selectedBaziMatchIdx;
+      html += '<label class="bazi-match-opt' + (sel ? ' selected' : '') + '" data-bmidx="' + i + '">'
+        + '<input type="radio" name="baziMatchPick" value="' + i + '"' + (sel ? ' checked' : '') + ' />'
+        + '<div><span class="bazi-match-solar">' + m.solarText + '</span>'
+        + '<span class="bazi-match-lunar">(' + m.lunarText + ')</span></div>'
+        + '</label>';
+    });
+    html += '</div>';
+    box.innerHTML = html;
+  }
+
+  function readInputFromForm() {
+    const name = $('inpName').value.trim() || '匿名';
+    const gender = document.querySelector('input[name="gender"]:checked').value;
+    const calType = document.querySelector('input[name="calType"]:checked').value;
+    const useTST = $('inpUseTST').checked;
+    const cityVal = $('inpCity').value;
+    const longitude = cityVal === 'custom' ? (parseFloat($('inpCustomLng').value) || 120.0) : parseFloat(cityVal);
+
+    let solarYear, solarMonth, solarDay, solarHour, solarMinute;
+    if (calType === 'solar') {
+      const dParts = $('inpSolarDate').value.split('-').map(Number);
+      const tParts = $('inpSolarTime').value.split(':').map(Number);
+      if (dParts.length !== 3 || isNaN(dParts[0])) {
+        showToast('请输入有效的公历日期');
+        return null;
+      }
+      solarYear = dParts[0]; solarMonth = dParts[1]; solarDay = dParts[2];
+      solarHour = isNaN(tParts[0]) ? 12 : tParts[0];
+      solarMinute = isNaN(tParts[1]) ? 0 : tParts[1];
+    } else if (calType === 'bazi') {
+      if (!_baziMatches.length || !_baziMatches[_selectedBaziMatchIdx]) {
+        showToast('当前四柱未匹配到有效公历日期，请检查干支');
+        return null;
+      }
+      const m = _baziMatches[_selectedBaziMatchIdx];
+      // 若开启真太阳时且经度非120°，反推钟表时间以保证真太阳时精确落在该四柱时辰内
+      if (useTST) {
+        const tstCheck = L.getTrueSolarTime(m.year, m.month, m.day, m.hour, m.minute, longitude);
+        const adjMs = Date.UTC(m.year, m.month - 1, m.day, m.hour, m.minute, 0) - tstCheck.offsetMinutes * 60000;
+        const adj = new Date(adjMs);
+        solarYear = adj.getUTCFullYear();
+        solarMonth = adj.getUTCMonth() + 1;
+        solarDay = adj.getUTCDate();
+        solarHour = adj.getUTCHours();
+        solarMinute = adj.getUTCMinutes();
+      } else {
+        solarYear = m.year;
+        solarMonth = m.month;
+        solarDay = m.day;
+        solarHour = m.hour;
+        solarMinute = m.minute;
+      }
+    } else {
+      const ly = parseInt($('inpLunarYear').value, 10);
+      const lm = parseInt($('inpLunarMonth').value, 10);
+      const ld = parseInt($('inpLunarDay').value, 10);
+      const isLeap = $('inpLunarLeap').checked;
+      const hb = parseInt($('inpLunarHour').value, 10);
+      if (isNaN(ly) || ly < 1900 || ly > 2099) {
+        showToast('农历年份需在 1900 ~ 2099 之间');
+        return null;
+      }
+      const leapM = L.leapMonth(ly);
+      const effLeap = isLeap && (leapM === lm);
+      const maxD = effLeap ? L.leapDays(ly) : L.monthDays(ly, lm);
+      const s = L.lunarToSolar(ly, lm, Math.min(ld, maxD), effLeap);
+      solarYear = s.year; solarMonth = s.month; solarDay = s.day;
+      // 取该时辰中点小时
+      solarHour = (hb === 0) ? 0 : (hb * 2);
+      solarMinute = 0;
+    }
+
+    return {
+      name, gender,
+      solarYear, solarMonth, solarDay, solarHour, solarMinute,
+      longitude, useTrueSolarTime: useTST
+    };
+  }
+
+  function renderRecordsModal() {
+    const kw = $('inpSearchRecords').value.trim().toLowerCase();
+    const list = loadRecords().filter(r => {
+      if (!kw) return true;
+      const dateStr = L.formatSolarDate(r.solarYear, r.solarMonth, r.solarDay);
+      return (r.name || '').toLowerCase().includes(kw) || dateStr.includes(kw);
+    });
+
+    if (!list.length) {
+      dom.recordsList.innerHTML = '<div style="text-align:center;color:#888;padding:24px 0;">暂无匹配命例</div>';
+      return;
+    }
+
+    dom.recordsList.innerHTML = list.map(r => {
+      const g = r.gender === 'M' ? '男' : '女';
+      const dt = L.formatSolarDateTime(r.solarYear, r.solarMonth, r.solarDay, r.solarHour, r.solarMinute);
+      return '<div class="record-card" data-rid="' + r.id + '">'
+        + '<div>'
+        + '  <div class="record-name">' + escapeHtml(r.name || '匿名') + ' <span style="font-weight:400;color:#666">(' + g + ')</span></div>'
+        + '  <div class="record-meta">公历 ' + dt + ' · ' + (r.longitude || 120).toFixed(1) + '°E</div>'
+        + '</div>'
+        + '<button type="button" class="record-del" data-del="' + r.id + '">删除</button>'
+        + '</div>';
+    }).join('');
+  }
+
+  function syncSettingsUI() {
+    const s = state.settings;
+    $('setSihuaSchool').value = s.sihuaSchool;
+    $('setSihuaColorMode').value = s.sihuaColorMode;
+    $('setLeapRule').value = s.leapMonthRule;
+    $('setMonthPalaceRule').value = s.monthPalaceRule;
+    $('setMonthSihuaRule').value = s.monthSihuaRule;
+    $('setDaySihuaRule').value = s.daySihuaRule;
+    $('setLateZi').checked = s.lateZiNextDay;
+    $('setShowSelfArrows').checked = s.showSelfArrows;
+    $('setShowTransitStars').checked = s.showTransitStars;
+    $('setShowMinorStars').checked = s.showMinorStars;
+  }
+
+  function renderToolsSummary() {
+    const c = state.chart;
+    const t = state.transit;
+    let html = '<div><b>生年四化 (' + L.STEMS[c.yearStem] + '干)：</b>' + formatSihuaBrief(c.natalSihuaStars) + '</div>';
+    if (t.decadal) html += '<div><b>大限四化 (' + L.STEMS[t.decadal.stem] + '干)：</b>' + formatSihuaBrief(t.decadal.sihuaStars) + '</div>';
+    if (t.year) html += '<div><b>流年四化 (' + L.STEMS[t.year.stem] + '干)：</b>' + formatSihuaBrief(t.year.sihuaStars) + '</div>';
+    if (t.month) html += '<div><b>流月四化 (' + t.month.sihuaStemName + '干)：</b>' + formatSihuaBrief(t.month.sihuaStars) + '</div>';
+    if (t.day) html += '<div><b>流日四化 (' + t.day.sihuaStemName + '干 · ' + t.day.solarText + ')：</b>' + formatSihuaBrief(t.day.sihuaStars) + '</div>';
+    if (t.hour) html += '<div><b>流时四化 (' + t.hour.sihuaStemName + '干)：</b>' + formatSihuaBrief(t.hour.sihuaStars) + '</div>';
+    $('transitSummaryBox').innerHTML = html;
+  }
+
+  // ---------- 快捷时间微调 (日↑/日↓/时↑/时↓/天盘▽) ----------
+  function handleCenterStep(action) {
+    const inp = state.input;
+    if (action === 'day+' || action === 'day-') {
+      const delta = action === 'day+' ? 1 : -1;
+      const next = L.fromJDN(L.toJDN(inp.solarYear, inp.solarMonth, inp.solarDay) + delta);
+      inp.solarYear = next.year;
+      inp.solarMonth = next.month;
+      inp.solarDay = next.day;
+      recompute(false);
+      showToast('已调整至 ' + L.formatSolarDate(inp.solarYear, inp.solarMonth, inp.solarDay));
+    } else if (action === 'hour+' || action === 'hour-') {
+      const deltaH = action === 'hour+' ? 2 : -2;
+      const dt = new Date(Date.UTC(inp.solarYear, inp.solarMonth - 1, inp.solarDay, inp.solarHour, inp.solarMinute));
+      dt.setUTCHours(dt.getUTCHours() + deltaH);
+      inp.solarYear = dt.getUTCFullYear();
+      inp.solarMonth = dt.getUTCMonth() + 1;
+      inp.solarDay = dt.getUTCDate();
+      inp.solarHour = dt.getUTCHours();
+      inp.solarMinute = dt.getUTCMinutes();
+      recompute(false);
+      showToast('已调整至 ' + L.pad2(inp.solarHour) + ':' + L.pad2(inp.solarMinute) + ' (' + state.chart.hourName + ')');
+    } else if (action === 'plate') {
+      const order = ['tian', 'di', 'ren'];
+      const labels = { tian: '天盘 (命宫立命)', di: '地盘 (身宫立命)', ren: '人盘 (福德立命)' };
+      const nextIdx = (order.indexOf(state.settings.plateType) + 1) % order.length;
+      state.settings.plateType = order[nextIdx];
+      saveSettings();
+      state.selectedBranch = null;
+      recompute(false);
+      showToast('已切换为 ' + labels[state.settings.plateType]);
+    }
+  }
+
+  function syncSelectedBranchToTransit() {
+    const t = state.transit;
+    if (!t || !state.chart) return;
+    if (t.level === 'hour' && t.hour) state.selectedBranch = t.hour.branch;
+    else if (t.level === 'day' && t.day) state.selectedBranch = t.day.branch;
+    else if (t.level === 'month' && t.month) state.selectedBranch = t.month.branch;
+    else if (t.level === 'year' && t.year) state.selectedBranch = t.year.branch;
+    else if (t.level === 'decadal' && t.decadal) state.selectedBranch = t.decadal.branch;
+    else state.selectedBranch = state.chart.mingBranch;
+  }
+
+  function jumpToTodayLevel(targetLevel) {
+    if (targetLevel === 'natal') {
+      state.transitSelection.level = 'natal';
+      state.transit = Z.computeTransit(state.chart, state.transitSelection);
+      syncSelectedBranchToTransit();
+      renderAll();
+      showToast('已切换至本命天盘');
+      return;
+    }
+
+    const now = new Date();
+    const loc = Z.locateSolarDate(state.chart, now.getFullYear(), now.getMonth() + 1, now.getDate(), now.getHours());
+    // 若命盘出生年份晚于当前年份，回退到出生首年
+    let useLoc = loc;
+    if (loc.year < state.chart.lunar.year) {
+      useLoc = {
+        decadalIndex: 0,
+        year: state.chart.decadals[0] ? state.chart.decadals[0].startYear : state.chart.lunar.year,
+        lunarMonth: 1,
+        isLeapMonth: false,
+        lunarDay: 1,
+        hourBranch: L.hourToShichen(now.getHours())
+      };
+    }
+
+    state.transitSelection = {
+      level: targetLevel,
+      decadalIndex: useLoc.decadalIndex,
+      year: useLoc.year,
+      lunarMonth: useLoc.lunarMonth,
+      isLeapMonth: useLoc.isLeapMonth,
+      lunarDay: useLoc.lunarDay,
+      hourBranch: useLoc.hourBranch
+    };
+    state.transit = Z.computeTransit(state.chart, state.transitSelection);
+    syncSelectedBranchToTransit();
+    renderAll();
+
+    const lblMap = {
+      decadal: '当前大限',
+      year: '今年流年 (' + useLoc.year + '年)',
+      month: '本月流月 (' + (useLoc.isLeapMonth ? '闰' : '') + L.LUNAR_MONTH_NAMES[useLoc.lunarMonth - 1] + '月)',
+      day: '今日流日 (' + L.formatSolarDate(now.getFullYear(), now.getMonth() + 1, now.getDate()) + ')',
+      hour: '当前流时 (' + L.SHICHEN_NAMES[useLoc.hourBranch] + ')'
+    };
+    showToast('已一键定位：' + (lblMap[targetLevel] || '当前运限'));
+  }
+
+  function jumpToToday() {
+    jumpToTodayLevel('day');
+  }
+
+  // ---------- 事件绑定 ----------
+  function bindEvents() {
+    // 顶部栏
+    $('btnRecords').addEventListener('click', () => {
+      renderRecordsModal();
+      openModal('modalRecords');
+    });
+    $('btnSettings').addEventListener('click', () => {
+      syncSettingsUI();
+      openModal('modalSettings');
+    });
+
+    // 底部栏
+    $('btnTools').addEventListener('click', () => {
+      renderToolsSummary();
+      openModal('modalTools');
+    });
+    $('btnQuickInput').addEventListener('click', () => {
+      populateInputModal();
+      openModal('modalInput');
+    });
+
+    // 飞星 / 三合 / 四化 切换
+    document.querySelectorAll('.mode-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.mode-tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.mode = btn.dataset.mode;
+        renderAll();
+      });
+    });
+
+    // 点击十二宫：单击切换三方四正(或飞星源宫)，再次点击已选中宫位弹出宫位详批
+    dom.palaceGrid.addEventListener('click', e => {
+      const cell = e.target.closest('.palace-cell');
+      if (!cell) return;
+      const b = parseInt(cell.dataset.branch, 10);
+      if (state.selectedBranch === b) {
+        openPalaceDetail(b);
+      } else {
+        state.selectedBranch = b;
+        renderAll();
+      }
+    });
+
+    // 中宫微调按钮
+    dom.centerContent.addEventListener('click', e => {
+      const btn = e.target.closest('.step-btn');
+      if (!btn) return;
+      handleCenterStep(btn.dataset.step);
+    });
+
+    // 一键今运快捷条 (本命 / 大限 / 流年 / 流月 / 流日 / 流时)
+    dom.quickTransitBar.addEventListener('click', e => {
+      const btn = e.target.closest('.qt-btn');
+      if (!btn) return;
+      jumpToTodayLevel(btn.dataset.qlevel);
+    });
+
+    // 大限标签点击复位本命
+    $('lblDecadal').addEventListener('click', () => {
+      state.transitSelection.level = 'natal';
+      state.transit = Z.computeTransit(state.chart, state.transitSelection);
+      syncSelectedBranchToTransit();
+      renderAll();
+      showToast('已复位为本命天盘');
+    });
+
+    // 运限五排点击联动 (三方四正虚线自动跟随当前运限命宫)
+    dom.rowDecadal.addEventListener('click', e => {
+      const btn = e.target.closest('.t-cell');
+      if (!btn) return;
+      const idx = parseInt(btn.dataset.decadal, 10);
+      const sel = state.transitSelection;
+      if (sel.level === 'decadal' && sel.decadalIndex === idx) {
+        sel.level = 'natal';
+      } else {
+        sel.level = 'decadal';
+        sel.decadalIndex = idx;
+        sel.year = idx === -1 ? state.chart.lunar.year : state.chart.decadals[idx].startYear;
+        sel.lunarMonth = 1;
+        sel.isLeapMonth = false;
+        sel.lunarDay = 1;
+      }
+      state.transit = Z.computeTransit(state.chart, sel);
+      syncSelectedBranchToTransit();
+      renderAll();
+    });
+
+    dom.rowYear.addEventListener('click', e => {
+      const btn = e.target.closest('.t-cell');
+      if (!btn) return;
+      const y = parseInt(btn.dataset.year, 10);
+      const sel = state.transitSelection;
+      if (sel.level === 'year' && sel.year === y) {
+        sel.level = 'decadal';
+      } else {
+        sel.level = 'year';
+        sel.year = y;
+        // 同步所属大限
+        const age = y - state.chart.lunar.year + 1;
+        sel.decadalIndex = age < state.chart.bureau.num ? -1 : Math.min(11, Math.floor((age - state.chart.bureau.num) / 10));
+        sel.lunarMonth = 1;
+        sel.isLeapMonth = false;
+        sel.lunarDay = 1;
+      }
+      state.transit = Z.computeTransit(state.chart, sel);
+      syncSelectedBranchToTransit();
+      renderAll();
+    });
+
+    dom.rowMonth.addEventListener('click', e => {
+      const btn = e.target.closest('.t-cell');
+      if (!btn) return;
+      const m = parseInt(btn.dataset.month, 10);
+      const leap = btn.dataset.leap === '1';
+      const sel = state.transitSelection;
+      if (sel.level === 'month' && sel.lunarMonth === m && sel.isLeapMonth === leap) {
+        sel.level = 'year';
+      } else {
+        sel.level = 'month';
+        sel.lunarMonth = m;
+        sel.isLeapMonth = leap;
+        sel.lunarDay = 1;
+      }
+      state.transit = Z.computeTransit(state.chart, sel);
+      syncSelectedBranchToTransit();
+      renderAll();
+    });
+
+    dom.rowDay.addEventListener('click', e => {
+      const btn = e.target.closest('.t-cell');
+      if (!btn) return;
+      const d = parseInt(btn.dataset.day, 10);
+      const sel = state.transitSelection;
+      if (sel.level === 'day' && sel.lunarDay === d) {
+        sel.level = 'month';
+      } else {
+        sel.level = 'day';
+        sel.lunarDay = d;
+      }
+      state.transit = Z.computeTransit(state.chart, sel);
+      syncSelectedBranchToTransit();
+      renderAll();
+    });
+
+    dom.rowHour.addEventListener('click', e => {
+      const btn = e.target.closest('.t-cell');
+      if (!btn) return;
+      const hb = parseInt(btn.dataset.hour, 10);
+      const sel = state.transitSelection;
+      if (sel.level === 'hour' && sel.hourBranch === hb) {
+        sel.level = 'day';
+      } else {
+        sel.level = 'hour';
+        sel.hourBranch = hb;
+      }
+      state.transit = Z.computeTransit(state.chart, sel);
+      syncSelectedBranchToTransit();
+      renderAll();
+    });
+
+    // 右侧滚动箭头
+    document.querySelectorAll('.transit-arrow').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const scroller = $(btn.dataset.scroll);
+        if (scroller) {
+          const maxLeft = scroller.scrollWidth - scroller.clientWidth;
+          if (scroller.scrollLeft >= maxLeft - 8) {
+            scroller.scrollTo({ left: 0, behavior: 'smooth' });
+          } else {
+            scroller.scrollBy({ left: 220, behavior: 'smooth' });
+          }
+        }
+      });
+    });
+
+    // 弹窗关闭
+    document.querySelectorAll('.modal-close').forEach(btn => {
+      btn.addEventListener('click', () => closeModal(btn.dataset.close));
+    });
+    document.querySelectorAll('.modal-mask').forEach(mask => {
+      mask.addEventListener('click', e => {
+        if (e.target === mask) mask.classList.add('hidden');
+      });
+    });
+
+    // 快捷排盘表单交互
+    document.querySelectorAll('input[name="calType"]').forEach(r => {
+      r.addEventListener('change', () => {
+        const v = r.value;
+        $('solarFields').classList.toggle('hidden', v !== 'solar');
+        $('lunarFields').classList.toggle('hidden', v !== 'lunar');
+        $('baziFields').classList.toggle('hidden', v !== 'bazi');
+        if (v === 'bazi') {
+          updateBaziMatches(state.input.solarYear);
+        }
+      });
+    });
+
+    // 四柱选择器联动 (自动遵循五虎遁、五鼠遁与干支阴阳配对)
+    $('bzYearStem').addEventListener('change', () => {
+      const ys = +$('bzYearStem').value;
+      populateBranchOptions('bzYearBranch', ys, +$('bzYearBranch').value);
+      syncMonthStemByWuhudun();
+      syncBaziColorsAndQuickInput();
+      updateBaziMatches();
+    });
+    $('bzYearBranch').addEventListener('change', () => {
+      syncBaziColorsAndQuickInput();
+      updateBaziMatches();
+    });
+    $('bzMonthStem').addEventListener('change', () => {
+      syncBaziColorsAndQuickInput();
+      updateBaziMatches();
+    });
+    $('bzMonthBranch').addEventListener('change', () => {
+      syncMonthStemByWuhudun();
+      syncBaziColorsAndQuickInput();
+      updateBaziMatches();
+    });
+    $('bzDayStem').addEventListener('change', () => {
+      const ds = +$('bzDayStem').value;
+      populateBranchOptions('bzDayBranch', ds, +$('bzDayBranch').value);
+      syncHourStemByWushudun();
+      syncBaziColorsAndQuickInput();
+      updateBaziMatches();
+    });
+    $('bzDayBranch').addEventListener('change', () => {
+      syncBaziColorsAndQuickInput();
+      updateBaziMatches();
+    });
+    $('bzHourStem').addEventListener('change', () => {
+      syncBaziColorsAndQuickInput();
+      updateBaziMatches();
+    });
+    $('bzHourBranch').addEventListener('change', () => {
+      syncHourStemByWushudun();
+      syncBaziColorsAndQuickInput();
+      updateBaziMatches();
+    });
+
+    // 快捷粘贴八字文本解析
+    $('inpBaziQuick').addEventListener('input', () => {
+      const parsed = L.parseBaziString($('inpBaziQuick').value);
+      if (parsed) {
+        $('bzYearStem').value = String(parsed.ys);
+        populateBranchOptions('bzYearBranch', parsed.ys, parsed.yb);
+        $('bzMonthStem').value = String(parsed.ms);
+        $('bzMonthBranch').value = String(parsed.mb);
+        $('bzDayStem').value = String(parsed.ds);
+        populateBranchOptions('bzDayBranch', parsed.ds, parsed.db);
+        $('bzHourStem').value = String(parsed.hs);
+        $('bzHourBranch').value = String(parsed.hb);
+        [
+          ['bzYearStem', true], ['bzYearBranch', false],
+          ['bzMonthStem', true], ['bzMonthBranch', false],
+          ['bzDayStem', true], ['bzDayBranch', false],
+          ['bzHourStem', true], ['bzHourBranch', false]
+        ].forEach(([id, isS]) => applyWuxingColorToSelect($(id), isS));
+        updateBaziMatches();
+      }
+    });
+
+    // 选择反推结果中的某个公历年份
+    $('baziMatchBox').addEventListener('change', e => {
+      if (e.target && e.target.name === 'baziMatchPick') {
+        _selectedBaziMatchIdx = parseInt(e.target.value, 10);
+        renderBaziMatchList();
+      }
+    });
+
+    $('inpCity').addEventListener('change', () => {
+      const val = $('inpCity').value;
+      $('customLngRow').classList.toggle('hidden', val !== 'custom');
+      const lng = val === 'custom' ? (parseFloat($('inpCustomLng').value) || 120) : parseFloat(val);
+      $('tstLngDisplay').textContent = ($('inpUseTST').checked ? '启用' : '关闭') + ' (' + lng.toFixed(1) + '°E)';
+    });
+
+    $('inpCustomLng').addEventListener('input', () => {
+      const lng = parseFloat($('inpCustomLng').value) || 120;
+      $('tstLngDisplay').textContent = ($('inpUseTST').checked ? '启用' : '关闭') + ' (' + lng.toFixed(1) + '°E)';
+    });
+
+    $('inpUseTST').addEventListener('change', () => {
+      const val = $('inpCity').value;
+      const lng = val === 'custom' ? (parseFloat($('inpCustomLng').value) || 120) : parseFloat(val);
+      $('tstLngDisplay').textContent = ($('inpUseTST').checked ? '启用' : '关闭') + ' (' + lng.toFixed(1) + '°E)';
+    });
+
+    $('btnNowTime').addEventListener('click', () => {
+      const now = new Date();
+      $('inpSolarDate').value = L.formatSolarDate(now.getFullYear(), now.getMonth() + 1, now.getDate());
+      $('inpSolarTime').value = L.pad2(now.getHours()) + ':' + L.pad2(now.getMinutes());
+      const ln = L.solarToLunar(now.getFullYear(), now.getMonth() + 1, now.getDate());
+      $('inpLunarYear').value = ln.year;
+      $('inpLunarMonth').value = String(ln.month);
+      $('inpLunarDay').value = String(ln.day);
+      $('inpLunarLeap').checked = ln.isLeap;
+      $('inpLunarHour').value = String(L.hourToShichen(now.getHours()));
+      const nowBz = L.getBazi(now.getFullYear(), now.getMonth() + 1, now.getDate(), now.getHours(), now.getMinutes(), 'M', true).jieqi;
+      setBaziSelectors(nowBz.year.stem, nowBz.year.branch, nowBz.month.stem, nowBz.month.branch, nowBz.day.stem, nowBz.day.branch, nowBz.hour.stem, nowBz.hour.branch);
+      updateBaziMatches(now.getFullYear());
+    });
+
+    $('paipanForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const data = readInputFromForm();
+      if (!data) return;
+      state.input = data;
+      state.selectedBranch = null;
+      recompute(false);
+      closeModal('modalInput');
+      showToast('排盘完成');
+    });
+
+    $('btnSaveRecord').addEventListener('click', () => {
+      const data = readInputFromForm();
+      if (!data) return;
+      const records = loadRecords();
+      records.unshift(Object.assign({ id: 'rec_' + Date.now() }, data));
+      saveRecords(records);
+      state.input = data;
+      state.selectedBranch = null;
+      recompute(false);
+      closeModal('modalInput');
+      showToast('已保存命例并排盘');
+    });
+
+    // 命例库交互
+    $('inpSearchRecords').addEventListener('input', renderRecordsModal);
+    $('btnAddCurrentRecord').addEventListener('click', () => {
+      const records = loadRecords();
+      records.unshift(Object.assign({ id: 'rec_' + Date.now() }, state.input));
+      saveRecords(records);
+      renderRecordsModal();
+      showToast('已保存当前命盘到命例库');
+    });
+
+    dom.recordsList.addEventListener('click', e => {
+      const delBtn = e.target.closest('.record-del');
+      if (delBtn) {
+        e.stopPropagation();
+        const id = delBtn.dataset.del;
+        const records = loadRecords().filter(r => r.id !== id);
+        saveRecords(records);
+        renderRecordsModal();
+        showToast('已删除命例');
+        return;
+      }
+      const card = e.target.closest('.record-card');
+      if (card) {
+        const id = card.dataset.rid;
+        const rec = loadRecords().find(r => r.id === id);
+        if (rec) {
+          state.input = {
+            name: rec.name,
+            gender: rec.gender,
+            solarYear: rec.solarYear,
+            solarMonth: rec.solarMonth,
+            solarDay: rec.solarDay,
+            solarHour: rec.solarHour,
+            solarMinute: rec.solarMinute,
+            longitude: rec.longitude || 120.0,
+            useTrueSolarTime: rec.useTrueSolarTime !== false
+          };
+          state.selectedBranch = null;
+          recompute(false);
+          closeModal('modalRecords');
+          showToast('已加载命例：' + rec.name);
+        }
+      }
+    });
+
+    // 设置页实时生效
+    const settingBindings = [
+      ['setSihuaSchool', 'sihuaSchool', 'value'],
+      ['setSihuaColorMode', 'sihuaColorMode', 'value'],
+      ['setLeapRule', 'leapMonthRule', 'value'],
+      ['setMonthPalaceRule', 'monthPalaceRule', 'value'],
+      ['setMonthSihuaRule', 'monthSihuaRule', 'value'],
+      ['setDaySihuaRule', 'daySihuaRule', 'value'],
+      ['setLateZi', 'lateZiNextDay', 'checked'],
+      ['setShowSelfArrows', 'showSelfArrows', 'checked'],
+      ['setShowTransitStars', 'showTransitStars', 'checked'],
+      ['setShowMinorStars', 'showMinorStars', 'checked']
+    ];
+    settingBindings.forEach(([elId, key, prop]) => {
+      $(elId).addEventListener('change', () => {
+        state.settings[key] = $(elId)[prop];
+        saveSettings();
+        recompute(true);
+      });
+    });
+
+    // 常用功能按钮
+    $('btnJumpToday').addEventListener('click', () => {
+      closeModal('modalTools');
+      jumpToToday();
+    });
+    $('btnResetNatal').addEventListener('click', () => {
+      closeModal('modalTools');
+      state.transitSelection.level = 'natal';
+      state.transit = Z.computeTransit(state.chart, state.transitSelection);
+      syncSelectedBranchToTransit();
+      renderAll();
+      showToast('已复位为本命天盘');
+    });
+    $('btnInspectPalace').addEventListener('click', () => {
+      closeModal('modalTools');
+      openPalaceDetail(state.selectedBranch);
+    });
+    $('btnCopyText').addEventListener('click', () => {
+      const txt = buildPlainTextChart();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => {
+          closeModal('modalTools');
+          showToast('文本命盘已复制到剪贴板');
+        }).catch(() => fallbackCopy(txt));
+      } else {
+        fallbackCopy(txt);
+      }
+    });
+
+    // 窗口缩放时重绘 SVG 箭头与三方四正连线
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        renderOuterSvg();
+        renderCenterSvg();
+      }, 60);
+    });
+  }
+
+  function fallbackCopy(txt) {
+    const ta = document.createElement('textarea');
+    ta.value = txt;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast('文本命盘已复制'); } catch (e) { showToast('复制失败，请手动复制'); }
+    document.body.removeChild(ta);
+    closeModal('modalTools');
+  }
+
+  function initLunarDropdowns() {
+    const mSel = $('inpLunarMonth');
+    mSel.innerHTML = L.LUNAR_MONTH_NAMES.map((n, i) => '<option value="' + (i + 1) + '">' + n + '月</option>').join('');
+    const dSel = $('inpLunarDay');
+    dSel.innerHTML = L.LUNAR_DAY_NAMES.map((n, i) => '<option value="' + (i + 1) + '">' + n + '</option>').join('');
+    const hSel = $('inpLunarHour');
+    const hourRanges = [
+      '23:00-01:00', '01:00-03:00', '03:00-05:00', '05:00-07:00',
+      '07:00-09:00', '09:00-11:00', '11:00-13:00', '13:00-15:00',
+      '15:00-17:00', '17:00-19:00', '19:00-21:00', '21:00-23:00'
+    ];
+    hSel.innerHTML = L.SHICHEN_NAMES.map((n, i) => '<option value="' + i + '">' + n + ' (' + hourRanges[i] + ')</option>').join('');
+
+    // 初始化四柱天干下拉框
+    const stemOpts = L.STEMS.map((s, i) => '<option value="' + i + '">' + s + '</option>').join('');
+    ['bzYearStem', 'bzMonthStem', 'bzDayStem', 'bzHourStem'].forEach(id => {
+      $(id).innerHTML = stemOpts;
+    });
+    // 月支与时支包含全部12地支(方便直接选任意月/时，自动依五虎遁/五鼠遁联动天干)
+    const branchOpts = L.BRANCHES.map((b, i) => '<option value="' + i + '">' + b + '</option>').join('');
+    ['bzYearBranch', 'bzMonthBranch', 'bzDayBranch', 'bzHourBranch'].forEach(id => {
+      $(id).innerHTML = branchOpts;
+    });
+  }
+
+  function init() {
+    dom.navTitle = $('navTitle');
+    dom.chartOuter = $('chartOuter');
+    dom.outerSvg = $('outerSvg');
+    dom.palaceGrid = $('palaceGrid');
+    dom.centerPanel = $('centerPanel');
+    dom.centerSvg = $('centerSvg');
+    dom.centerContent = $('centerContent');
+    dom.quickTransitBar = $('quickTransitBar');
+    dom.rowDecadal = $('rowDecadal');
+    dom.rowYear = $('rowYear');
+    dom.rowMonth = $('rowMonth');
+    dom.rowDay = $('rowDay');
+    dom.rowHour = $('rowHour');
+    dom.recordsList = $('recordsList');
+    dom.palaceModalTitle = $('palaceModalTitle');
+    dom.palaceModalBody = $('palaceModalBody');
+    dom.toast = $('toast');
+
+    loadSettings();
+    initLunarDropdowns();
+    bindEvents();
+    recompute(false);
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();
+
+</script>
+</body>
+</html>
