@@ -1331,6 +1331,82 @@ html, body {
   margin-left: 4px;
 }
 
+/* 紫占排盘输入区 */
+.zz-card {
+  margin-top: 8px;
+  background: #faf7ff;
+  border: 1px solid #dfd2f5;
+  border-radius: 8px;
+  padding: 9px 10px;
+}
+
+.zz-card-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.zz-card-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #5b21b6;
+}
+
+.zz-card-desc {
+  font-size: 12px;
+  color: #555555;
+  margin-top: 3px;
+  line-height: 1.4;
+}
+
+.zz-submode-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 12.5px;
+  color: #333333;
+}
+
+.zz-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.zz-radio input {
+  margin: 0;
+  accent-color: #7b2cbf;
+}
+
+.zz-preview-line {
+  margin-top: 7px;
+  font-size: 12px;
+  color: #5b21b6;
+  font-weight: 500;
+  background: #ffffff;
+  border: 1px dashed #cdb4f5;
+  border-radius: 5px;
+  padding: 5px 8px;
+}
+
+.tool-card-accent {
+  border-color: #d8c2f8;
+  background: #faf6ff;
+}
+
+.record-badge-zz {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #6d28d9;
+  background: #ede9fe;
+  border-radius: 3px;
+  padding: 0 4px;
+  margin-right: 4px;
+}
+
 /* 设置页 */
 .settings-body {
   gap: 10px;
@@ -1833,11 +1909,12 @@ html, body {
 
         <div class="form-row">
           <div class="field">
-            <span>历法类型</span>
+            <span>排盘方式</span>
             <div class="seg-group">
-              <label class="seg-opt"><input type="radio" name="calType" value="solar" checked /><span>公历(阳历)</span></label>
-              <label class="seg-opt"><input type="radio" name="calType" value="lunar" /><span>农历(阴历)</span></label>
-              <label class="seg-opt"><input type="radio" name="calType" value="bazi" /><span>四柱(八字)</span></label>
+              <label class="seg-opt"><input type="radio" name="calType" value="solar" checked /><span>公历</span></label>
+              <label class="seg-opt"><input type="radio" name="calType" value="lunar" /><span>农历</span></label>
+              <label class="seg-opt"><input type="radio" name="calType" value="bazi" /><span>四柱</span></label>
+              <label class="seg-opt"><input type="radio" name="calType" value="zizhan" /><span>紫占</span></label>
             </div>
           </div>
         </div>
@@ -1915,6 +1992,72 @@ html, body {
             </div>
           </div>
           <div class="bazi-match-box" id="baziMatchBox"></div>
+        </div>
+
+        <!-- 紫占排盘 (此时此刻 / 随机取盘 / 数字取盘，参考文墨天机紫占方法) -->
+        <div id="zizhanFields" class="hidden">
+          <div class="form-row">
+            <label class="field">
+              <span>占事备忘 (选填，如：这次合作能否顺利？)</span>
+              <input type="text" id="inpZzQuestion" placeholder="输入所占之事（可留空）" maxlength="30" />
+            </label>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <span>紫占取盘方式</span>
+              <div class="seg-group">
+                <label class="seg-opt"><input type="radio" name="zzMode" value="now" checked /><span>此时此刻</span></label>
+                <label class="seg-opt"><input type="radio" name="zzMode" value="random" /><span>随机取盘</span></label>
+                <label class="seg-opt"><input type="radio" name="zzMode" value="number" /><span>数字取盘</span></label>
+              </div>
+            </div>
+          </div>
+
+          <!-- 此时此刻提示 -->
+          <div id="zzNowPanel" class="zz-card">
+            <div class="zz-card-title">即时时空起盘（此时此刻）</div>
+            <div class="zz-card-desc" id="zzNowPreview">将以点击排盘时的精确当下时刻（含真太阳时校正）起紫占盘。</div>
+          </div>
+
+          <!-- 随机取盘面板 -->
+          <div id="zzRandomPanel" class="zz-card hidden">
+            <div class="zz-card-row">
+              <div>
+                <div class="zz-card-title">全甲子等概率随机起盘</div>
+                <div class="zz-card-desc" id="zzRandomPreview">静心默念所占之事，点击「立即排盘」随机抽取一盘。</div>
+              </div>
+              <button type="button" class="btn-secondary btn-sm" id="btnZzReroll">摇一盘</button>
+            </div>
+          </div>
+
+          <!-- 数字取盘面板 -->
+          <div id="zzNumberPanel" class="zz-card hidden">
+            <div class="zz-submode-row">
+              <label class="zz-radio"><input type="radio" name="zzNumSub" value="three" checked /><span>三数定月日时 (文墨常用)</span></label>
+              <label class="zz-radio"><input type="radio" name="zzNumSub" value="taiji" /><span>单数定太极宫 (1~12)</span></label>
+            </div>
+            <div id="zzThreeNumBox" class="form-row three-col" style="margin-top:6px;">
+              <label class="field">
+                <span>数一 (定月)</span>
+                <input type="number" id="inpZzN1" min="1" max="999999" placeholder="如 5" />
+              </label>
+              <label class="field">
+                <span>数二 (定日)</span>
+                <input type="number" id="inpZzN2" min="1" max="999999" placeholder="如 18" />
+              </label>
+              <label class="field">
+                <span>数三 (定时)</span>
+                <input type="number" id="inpZzN3" min="1" max="999999" placeholder="如 9" />
+              </label>
+            </div>
+            <div id="zzSingleNumBox" class="form-row hidden" style="margin-top:6px;">
+              <label class="field">
+                <span>报数 (任意正整数，除12取余定子1~亥12立命宫)</span>
+                <input type="number" id="inpZzSingleN" min="1" max="999999" placeholder="输入 1~12 或任意正整数" />
+              </label>
+            </div>
+            <div class="zz-preview-line" id="zzNumberPreview"></div>
+          </div>
         </div>
 
         <div class="form-row two-col">
@@ -2067,15 +2210,15 @@ html, body {
       </div>
       <div class="modal-body">
         <div class="tools-grid">
+          <button type="button" class="tool-card tool-card-accent" id="btnOpenZizhan">
+            <div class="tool-icon" style="background:#7b2cbf;">占</div>
+            <div class="tool-name">紫占排盘 (紫微占卜)</div>
+            <div class="tool-desc">此时此刻 / 随机取盘 / 数字取盘</div>
+          </button>
           <button type="button" class="tool-card" id="btnJumpToday">
             <div class="tool-icon">今</div>
             <div class="tool-name">一键定位今日流日</div>
             <div class="tool-desc">自动展开今日大限·流年·流月·流日</div>
-          </button>
-          <button type="button" class="tool-card" id="btnResetNatal">
-            <div class="tool-icon">本</div>
-            <div class="tool-name">复位本命天盘</div>
-            <div class="tool-desc">清除大限流年流月流日叠加</div>
           </button>
           <button type="button" class="tool-card" id="btnInspectPalace">
             <div class="tool-icon">宫</div>
@@ -3047,9 +3190,11 @@ html, body {
     const tianMingBranch = mod12(monthPos - hourBranch);
     const shenBranch = mod12(monthPos + hourBranch);
 
-    // 天盘/地盘/人盘切换
+    // 天盘/地盘/人盘切换 (紫占单数定太极点时可指定 customMingBranch)
     let mingBranch = tianMingBranch;
-    if (cfg.plateType === 'di') {
+    if (typeof input.customMingBranch === 'number' && input.customMingBranch >= 0 && input.customMingBranch < 12) {
+      mingBranch = input.customMingBranch;
+    } else if (cfg.plateType === 'di') {
       mingBranch = shenBranch;
     } else if (cfg.plateType === 'ren') {
       mingBranch = mod12(tianMingBranch + 2); // 福德宫立命
@@ -3732,6 +3877,146 @@ html, body {
     };
   }
 
+  /**
+   * 加密级真随机整数 [0, max)
+   */
+  function secureRandomInt(max) {
+    if (max <= 1) return 0;
+    if (global.crypto && global.crypto.getRandomValues) {
+      const buf = new Uint32Array(1);
+      global.crypto.getRandomValues(buf);
+      return buf[0] % max;
+    }
+    return Math.floor(Math.random() * max);
+  }
+
+  /**
+   * 紫占 (紫微占卜) 取盘生成器
+   * mode: 'now' (此时此刻) | 'random' (随机取盘) | 'number' (数字取盘)
+   */
+  function generateZizhanInput(mode, opts) {
+    const o = opts || {};
+    const now = new Date();
+    const gender = o.gender || 'M';
+    const longitude = (typeof o.longitude === 'number' && !isNaN(o.longitude)) ? o.longitude : 120.0;
+    const useTrueSolarTime = o.useTrueSolarTime !== false;
+    const question = (o.question || '').trim();
+    const nameLabel = question || '紫占问事';
+
+    if (mode === 'now') {
+      return {
+        name: nameLabel,
+        gender: gender,
+        solarYear: now.getFullYear(),
+        solarMonth: now.getMonth() + 1,
+        solarDay: now.getDate(),
+        solarHour: now.getHours(),
+        solarMinute: now.getMinutes(),
+        longitude: longitude,
+        useTrueSolarTime: useTrueSolarTime,
+        zizhan: {
+          mode: 'now',
+          modeLabel: '此时此刻',
+          question: question,
+          detail: '即时起盘'
+        }
+      };
+    }
+
+    if (mode === 'random') {
+      // 在完整 60 甲子周期 (1966-01-01 ~ 2025-12-31 共 21915 天) x 12 时辰内等概率随机取盘
+      const startJDN = L.toJDN(1966, 1, 1);
+      const endJDN = L.toJDN(2025, 12, 31);
+      const randJDN = startJDN + secureRandomInt(endJDN - startJDN + 1);
+      const randSolar = L.fromJDN(randJDN);
+      const randHourBranch = secureRandomInt(12);
+      const randHour = randHourBranch === 0 ? 0 : (randHourBranch * 2);
+      const randMinute = 30;
+      const randLunar = L.solarToLunar(randSolar.year, randSolar.month, randSolar.day);
+      return {
+        name: nameLabel,
+        gender: gender,
+        solarYear: randSolar.year,
+        solarMonth: randSolar.month,
+        solarDay: randSolar.day,
+        solarHour: randHour,
+        solarMinute: randMinute,
+        longitude: 120.0,
+        useTrueSolarTime: false,
+        zizhan: {
+          mode: 'random',
+          modeLabel: '随机取盘',
+          question: question,
+          detail: STEMS[randLunar.yearStem] + BRANCHES[randLunar.yearBranch] + '年'
+            + randLunar.monthName + randLunar.dayName + '日 ' + L.SHICHEN_NAMES[randHourBranch]
+        }
+      };
+    }
+
+    if (mode === 'number') {
+      const subMode = o.numSubMode || 'three'; // 'three' 三数定月日时 | 'taiji' 单数定太极宫
+      const todayLunar = L.solarToLunar(now.getFullYear(), now.getMonth() + 1, now.getDate());
+
+      if (subMode === 'taiji') {
+        const rawN = Math.max(1, parseInt(o.n1, 10) || 1);
+        const branchIdx = (rawN - 1) % 12; // 1=子, 2=丑 ... 12=亥
+        return {
+          name: nameLabel,
+          gender: gender,
+          solarYear: now.getFullYear(),
+          solarMonth: now.getMonth() + 1,
+          solarDay: now.getDate(),
+          solarHour: now.getHours(),
+          solarMinute: now.getMinutes(),
+          longitude: longitude,
+          useTrueSolarTime: useTrueSolarTime,
+          customMingBranch: branchIdx,
+          zizhan: {
+            mode: 'number',
+            modeLabel: '数字取盘',
+            question: question,
+            detail: '报数 ' + rawN + ' → ' + BRANCHES[branchIdx] + '宫立命'
+          }
+        };
+      }
+
+      // 默认：三数定月、日、时 (年柱取当年，同数同盘)
+      const n1 = Math.max(1, parseInt(o.n1, 10) || todayLunar.month);
+      const n2 = Math.max(1, parseInt(o.n2, 10) || todayLunar.day);
+      const n3 = Math.max(1, parseInt(o.n3, 10) || (L.hourToShichen(now.getHours()) + 1));
+
+      const targetYear = todayLunar.year;
+      const targetMonth = ((n1 - 1) % 12) + 1;
+      const maxDays = L.monthDays(targetYear, targetMonth);
+      const targetDay = ((n2 - 1) % maxDays) + 1;
+      const targetHourBranch = (n3 - 1) % 12; // 1=子时 .. 12=亥时
+
+      const s = L.lunarToSolar(targetYear, targetMonth, targetDay, false);
+      const targetHour = targetHourBranch === 0 ? 0 : (targetHourBranch * 2);
+
+      return {
+        name: nameLabel,
+        gender: gender,
+        solarYear: s.year,
+        solarMonth: s.month,
+        solarDay: s.day,
+        solarHour: targetHour,
+        solarMinute: 30,
+        longitude: 120.0,
+        useTrueSolarTime: false,
+        zizhan: {
+          mode: 'number',
+          modeLabel: '数字取盘',
+          question: question,
+          detail: '报数 ' + n1 + '·' + n2 + '·' + n3 + ' → '
+            + L.LUNAR_MONTH_NAMES[targetMonth - 1] + '月' + L.LUNAR_DAY_NAMES[targetDay - 1] + ' ' + L.SHICHEN_NAMES[targetHourBranch]
+        }
+      };
+    }
+
+    return null;
+  }
+
   global.ZiWeiLib = {
     PALACE_NAMES,
     PALACE_SHORT,
@@ -3742,6 +4027,8 @@ html, body {
     getPalaceFlyingSihua,
     computeTransit,
     locateSolarDate,
+    generateZizhanInput,
+    secureRandomInt,
     mod12
   };
 })(window);
@@ -4191,16 +4478,29 @@ html, body {
     }
     dayunHtml += '</div>';
 
+    const zz = c.input.zizhan || null;
+    const brandTitle = zz ? '紫微占卜' : '紫微天机';
+    const brandSub = zz ? zz.modeLabel : '三合排盘';
+    const namePrefix = zz ? '占事: ' : '姓名: ';
+    const nameDisplay = zz ? (zz.question || zz.detail || '紫占问事') : (c.input.name || '匿名');
+
     // 中宫底部固定两行位 (参考文墨天机：运限单行摘要 + [本|限|年|月|日|时] 六色切换条，绝不撑高界面)
     let statusLineHtml = '';
     if (t.level === 'natal') {
-      statusLineHtml = '<div class="center-controls">'
-        + '<button type="button" class="step-btn" data-step="day+">日↑</button>'
-        + '<button type="button" class="step-btn" data-step="day-">日↓</button>'
-        + '<button type="button" class="step-btn" data-step="plate">' + plateNames[state.settings.plateType] + '</button>'
-        + '<button type="button" class="step-btn" data-step="hour+">时↑</button>'
-        + '<button type="button" class="step-btn" data-step="hour-">时↓</button>'
-        + '</div>';
+      if (zz) {
+        statusLineHtml = '<div class="center-transit-line" style="color:#5b21b6;">'
+          + escapeHtml(zz.modeLabel + ' · ' + (zz.detail || '即时起盘'))
+          + (zz.mode === 'random' ? ' <button type="button" class="step-btn" data-step="zzReroll" style="margin-left:3px;border-width:1px;border-radius:3px;">重摇</button>' : '')
+          + '</div>';
+      } else {
+        statusLineHtml = '<div class="center-controls">'
+          + '<button type="button" class="step-btn" data-step="day+">日↑</button>'
+          + '<button type="button" class="step-btn" data-step="day-">日↓</button>'
+          + '<button type="button" class="step-btn" data-step="plate">' + plateNames[state.settings.plateType] + '</button>'
+          + '<button type="button" class="step-btn" data-step="hour+">时↑</button>'
+          + '<button type="button" class="step-btn" data-step="hour-">时↓</button>'
+          + '</div>';
+      }
     } else {
       let infoTxt = '';
       if (t.level === 'decadal' && t.decadal) {
@@ -4237,12 +4537,12 @@ html, body {
 
     dom.centerContent.innerHTML = ''
       + '<div class="center-brand">'
-      + '  <span class="brand-main">紫微天机</span>'
-      + '  <span class="brand-sub">三合排盘</span>'
+      + '  <span class="brand-main">' + brandTitle + '</span>'
+      + '  <span class="brand-sub">' + brandSub + '</span>'
       + '</div>'
       + '<div class="center-meta">'
       + '  <div class="meta-row-split">'
-      + '    <span>姓名: ' + escapeHtml(c.input.name || '匿名') + '</span>'
+      + '    <span>' + namePrefix + escapeHtml(nameDisplay) + '</span>'
       + '    <span>' + c.yinYangGender + ' ' + c.bureau.name + '</span>'
       + '  </div>'
       + '  <div>真太阳时: ' + tstStr + '</div>'
@@ -4769,6 +5069,64 @@ html, body {
     const jq = state.chart.bazi.jieqi;
     setBaziSelectors(jq.year.stem, jq.year.branch, jq.month.stem, jq.month.branch, jq.day.stem, jq.day.branch, jq.hour.stem, jq.hour.branch);
     updateBaziMatches(inp.solarYear);
+
+    // 同步紫占表单初始值
+    $('inpZzQuestion').value = (inp.zizhan && inp.zizhan.question) ? inp.zizhan.question : '';
+    updateZizhanPreviews();
+  }
+
+  let _zzRandomPending = null;
+
+  function updateZizhanPreviews() {
+    const now = new Date();
+    const ln = L.solarToLunar(now.getFullYear(), now.getMonth() + 1, now.getDate());
+    const hb = L.hourToShichen(now.getHours());
+    const nowTxt = L.formatSolarDateTime(now.getFullYear(), now.getMonth() + 1, now.getDate(), now.getHours(), now.getMinutes())
+      + ' (' + L.STEMS[ln.yearStem] + L.BRANCHES[ln.yearBranch] + '年' + ln.monthName + ln.dayName + '日 ' + L.SHICHEN_NAMES[hb] + ')';
+    $('zzNowPreview').textContent = '当前时刻：' + nowTxt;
+
+    // 默认给数字取盘填上直观示例（若为空）
+    if (!$('inpZzN1').value) $('inpZzN1').value = String(ln.month);
+    if (!$('inpZzN2').value) $('inpZzN2').value = String(ln.day);
+    if (!$('inpZzN3').value) $('inpZzN3').value = String(hb + 1);
+    if (!$('inpZzSingleN').value) $('inpZzSingleN').value = String(hb + 1);
+
+    updateZizhanNumberPreview();
+  }
+
+  function updateZizhanNumberPreview() {
+    const subEl = document.querySelector('input[name="zzNumSub"]:checked');
+    const subMode = subEl ? subEl.value : 'three';
+    const previewEl = $('zzNumberPreview');
+    const now = new Date();
+    const todayLunar = L.solarToLunar(now.getFullYear(), now.getMonth() + 1, now.getDate());
+
+    if (subMode === 'taiji') {
+      const n = Math.max(1, parseInt($('inpZzSingleN').value, 10) || 1);
+      const bIdx = (n - 1) % 12;
+      previewEl.textContent = '推演预览：报数 ' + n + ' → 以此时此刻为星盘，取「' + L.BRANCHES[bIdx] + '宫」立为占卜命宫(太极点)';
+    } else {
+      const n1 = Math.max(1, parseInt($('inpZzN1').value, 10) || todayLunar.month);
+      const n2 = Math.max(1, parseInt($('inpZzN2').value, 10) || todayLunar.day);
+      const n3 = Math.max(1, parseInt($('inpZzN3').value, 10) || (L.hourToShichen(now.getHours()) + 1));
+      const m = ((n1 - 1) % 12) + 1;
+      const maxD = L.monthDays(todayLunar.year, m);
+      const d = ((n2 - 1) % maxD) + 1;
+      const h = (n3 - 1) % 12;
+      previewEl.textContent = '推演预览：' + L.STEMS[todayLunar.yearStem] + L.BRANCHES[todayLunar.yearBranch] + '年 · '
+        + L.LUNAR_MONTH_NAMES[m - 1] + '月' + L.LUNAR_DAY_NAMES[d - 1] + '日 · ' + L.SHICHEN_NAMES[h] + ' (同数同盘)';
+    }
+  }
+
+  function switchInputCalType(calType) {
+    const radio = document.querySelector('input[name="calType"][value="' + calType + '"]');
+    if (radio) radio.checked = true;
+    $('solarFields').classList.toggle('hidden', calType !== 'solar');
+    $('lunarFields').classList.toggle('hidden', calType !== 'lunar');
+    $('baziFields').classList.toggle('hidden', calType !== 'bazi');
+    $('zizhanFields').classList.toggle('hidden', calType !== 'zizhan');
+    if (calType === 'bazi') updateBaziMatches(state.input.solarYear);
+    if (calType === 'zizhan') updateZizhanPreviews();
   }
 
   let _baziMatches = [];
@@ -4897,6 +5255,30 @@ html, body {
     const cityVal = $('inpCity').value;
     const longitude = cityVal === 'custom' ? (parseFloat($('inpCustomLng').value) || 120.0) : parseFloat(cityVal);
 
+    if (calType === 'zizhan') {
+      const zzMode = document.querySelector('input[name="zzMode"]:checked').value;
+      const question = $('inpZzQuestion').value.trim();
+      if (zzMode === 'random') {
+        const res = _zzRandomPending
+          ? Object.assign({}, _zzRandomPending, { gender, name: question || '紫占问事' })
+          : Z.generateZizhanInput('random', { gender, longitude, useTrueSolarTime: useTST, question });
+        if (res.zizhan) res.zizhan.question = question;
+        _zzRandomPending = null;
+        return res;
+      }
+      if (zzMode === 'number') {
+        const numSubMode = document.querySelector('input[name="zzNumSub"]:checked').value;
+        const n1 = numSubMode === 'taiji' ? $('inpZzSingleN').value : $('inpZzN1').value;
+        const n2 = $('inpZzN2').value;
+        const n3 = $('inpZzN3').value;
+        return Z.generateZizhanInput('number', {
+          gender, longitude, useTrueSolarTime: useTST, question,
+          numSubMode, n1, n2, n3
+        });
+      }
+      return Z.generateZizhanInput('now', { gender, longitude, useTrueSolarTime: useTST, question });
+    }
+
     let solarYear, solarMonth, solarDay, solarHour, solarMinute;
     if (calType === 'solar') {
       const dParts = $('inpSolarDate').value.split('-').map(Number);
@@ -4974,10 +5356,11 @@ html, body {
     dom.recordsList.innerHTML = list.map(r => {
       const g = r.gender === 'M' ? '男' : '女';
       const dt = L.formatSolarDateTime(r.solarYear, r.solarMonth, r.solarDay, r.solarHour, r.solarMinute);
+      const zzTag = r.zizhan ? '<span class="record-badge-zz">紫占·' + escapeHtml(r.zizhan.modeLabel || '占卜') + '</span>' : '';
       return '<div class="record-card" data-rid="' + r.id + '">'
         + '<div>'
-        + '  <div class="record-name">' + escapeHtml(r.name || '匿名') + ' <span style="font-weight:400;color:#666">(' + g + ')</span></div>'
-        + '  <div class="record-meta">公历 ' + dt + ' · ' + (r.longitude || 120).toFixed(1) + '°E</div>'
+        + '  <div class="record-name">' + zzTag + escapeHtml(r.name || '匿名') + ' <span style="font-weight:400;color:#666">(' + g + ')</span></div>'
+        + '  <div class="record-meta">' + (r.zizhan && r.zizhan.detail ? escapeHtml(r.zizhan.detail) + ' · ' : '公历 ') + dt + '</div>'
         + '</div>'
         + '<button type="button" class="record-del" data-del="' + r.id + '">删除</button>'
         + '</div>';
@@ -5010,9 +5393,17 @@ html, body {
     $('transitSummaryBox').innerHTML = html;
   }
 
-  // ---------- 快捷时间微调 (日↑/日↓/时↑/时↓/天盘▽) ----------
+  // ---------- 快捷时间微调 (日↑/日↓/时↑/时↓/天盘▽/紫占重摇) ----------
   function handleCenterStep(action) {
     const inp = state.input;
+    if (action === 'zzReroll') {
+      const q = (inp.zizhan && inp.zizhan.question) ? inp.zizhan.question : '';
+      state.input = Z.generateZizhanInput('random', { gender: inp.gender, question: q });
+      state.selectedBranch = null;
+      recompute(false);
+      showToast('已重新随机摇盘：' + state.input.zizhan.detail);
+      return;
+    }
     if (action === 'day+' || action === 'day-') {
       const delta = action === 'day+' ? 1 : -1;
       const next = L.fromJDN(L.toJDN(inp.solarYear, inp.solarMonth, inp.solarDay) + delta);
@@ -5305,14 +5696,42 @@ html, body {
     // 快捷排盘表单交互
     document.querySelectorAll('input[name="calType"]').forEach(r => {
       r.addEventListener('change', () => {
-        const v = r.value;
-        $('solarFields').classList.toggle('hidden', v !== 'solar');
-        $('lunarFields').classList.toggle('hidden', v !== 'lunar');
-        $('baziFields').classList.toggle('hidden', v !== 'bazi');
-        if (v === 'bazi') {
-          updateBaziMatches(state.input.solarYear);
-        }
+        switchInputCalType(r.value);
       });
+    });
+
+    // 紫占子方式切换 (此时此刻 / 随机取盘 / 数字取盘)
+    document.querySelectorAll('input[name="zzMode"]').forEach(r => {
+      r.addEventListener('change', () => {
+        const m = r.value;
+        $('zzNowPanel').classList.toggle('hidden', m !== 'now');
+        $('zzRandomPanel').classList.toggle('hidden', m !== 'random');
+        $('zzNumberPanel').classList.toggle('hidden', m !== 'number');
+        if (m === 'now') updateZizhanPreviews();
+        if (m === 'number') updateZizhanNumberPreview();
+      });
+    });
+
+    // 随机取盘 "摇一盘" 预览
+    $('btnZzReroll').addEventListener('click', () => {
+      const gender = document.querySelector('input[name="gender"]:checked').value;
+      const question = $('inpZzQuestion').value.trim();
+      _zzRandomPending = Z.generateZizhanInput('random', { gender, question });
+      $('zzRandomPreview').textContent = '已摇出随机盘：' + _zzRandomPending.zizhan.detail
+        + '（公历 ' + L.formatSolarDate(_zzRandomPending.solarYear, _zzRandomPending.solarMonth, _zzRandomPending.solarDay) + '）';
+    });
+
+    // 数字取盘子模式与实时预览
+    document.querySelectorAll('input[name="zzNumSub"]').forEach(r => {
+      r.addEventListener('change', () => {
+        const isTaiji = r.value === 'taiji';
+        $('zzThreeNumBox').classList.toggle('hidden', isTaiji);
+        $('zzSingleNumBox').classList.toggle('hidden', !isTaiji);
+        updateZizhanNumberPreview();
+      });
+    });
+    ['inpZzN1', 'inpZzN2', 'inpZzN3', 'inpZzSingleN'].forEach(id => {
+      $(id).addEventListener('input', updateZizhanNumberPreview);
     });
 
     // 四柱选择器联动 (自动遵循五虎遁、五鼠遁与干支阴阳配对)
@@ -5479,7 +5898,9 @@ html, body {
             solarHour: rec.solarHour,
             solarMinute: rec.solarMinute,
             longitude: rec.longitude || 120.0,
-            useTrueSolarTime: rec.useTrueSolarTime !== false
+            useTrueSolarTime: rec.useTrueSolarTime !== false,
+            customMingBranch: rec.customMingBranch,
+            zizhan: rec.zizhan
           };
           state.selectedBranch = null;
           recompute(false);
@@ -5511,17 +5932,15 @@ html, body {
     });
 
     // 常用功能按钮
+    $('btnOpenZizhan').addEventListener('click', () => {
+      closeModal('modalTools');
+      populateInputModal();
+      switchInputCalType('zizhan');
+      openModal('modalInput');
+    });
     $('btnJumpToday').addEventListener('click', () => {
       closeModal('modalTools');
       jumpToToday();
-    });
-    $('btnResetNatal').addEventListener('click', () => {
-      closeModal('modalTools');
-      state.transitSelection.level = 'natal';
-      state.transit = Z.computeTransit(state.chart, state.transitSelection);
-      syncSelectedBranchToTransit();
-      renderAll();
-      showToast('已复位为本命天盘');
     });
     $('btnInspectPalace').addEventListener('click', () => {
       closeModal('modalTools');
