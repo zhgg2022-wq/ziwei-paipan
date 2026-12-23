@@ -4539,12 +4539,11 @@ html, body {
     }
     dom.rowDecadal.innerHTML = decHtml;
 
-    // 2. 流年 / 小限行 (展示当前所选大限内的年份; 若为童限则展示出生年至首大限前)
+    // 2. 流年 / 小限行 (展示当前所选大限内的年份; 若为童限则连同第一大限一并展示，避免只有1~2格显得空荡)
     let startY, endY;
     if (sel.decadalIndex === -1) {
       startY = c.lunar.year;
-      endY = c.lunar.year + Math.max(0, c.bureau.num - 2);
-      if (endY < startY) endY = startY;
+      endY = c.decadals[0] ? c.decadals[0].endYear : (c.lunar.year + 9);
     } else {
       const dec = c.decadals[sel.decadalIndex] || c.decadals[0];
       startY = dec.startYear;
