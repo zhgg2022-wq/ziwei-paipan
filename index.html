@@ -136,19 +136,21 @@ html, body {
   text-overflow: ellipsis;
 }
 
-/* ---------- 命盘区域 ---------- */
+/* ---------- 命盘区域 (自适应撑满上下空间，参考文墨天机竖向修长布局) ---------- */
 .chart-stage {
   background: #ffffff;
-  padding: 2px 2px 4px;
-  flex: 1 0 auto;
+  padding: 0 2px;
+  flex: 1 1 auto;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  flex-direction: column;
 }
 
 .chart-outer {
   position: relative;
   width: 100%;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
   padding: 18px 18px 18px 18px;
 }
 
@@ -164,9 +166,11 @@ html, body {
 
 /* 4x4 十二宫格 */
 .palace-grid {
+  flex: 1 1 auto;
+  width: 100%;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: repeat(4, minmax(134px, auto));
+  grid-template-rows: repeat(4, minmax(126px, 1fr));
   border-top: 1px solid var(--border-grid);
   border-left: 1px solid var(--border-grid);
   background: #ffffff;
@@ -547,11 +551,11 @@ html, body {
 .center-content {
   position: relative;
   z-index: 2;
-  padding: 6px 8px 4px;
+  padding: 8px 8px 6px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
+  justify-content: space-evenly;
   height: 100%;
   text-align: center;
 }
@@ -1521,16 +1525,16 @@ html, body {
     padding: 15px 15px 15px 15px;
   }
   .palace-grid {
-    grid-template-rows: repeat(4, minmax(118px, auto));
+    grid-template-rows: repeat(4, minmax(118px, 1fr));
   }
   .palace-cell {
-    padding: 2px 1.5px 1.5px;
+    padding: 3px 1.5px 2px;
   }
   .star-col {
     flex: 0 1 11px;
   }
   .center-content {
-    padding: 3px 4px 2px;
+    padding: 5px 4px 4px;
   }
   .bottom-btn {
     padding: 6px 8px;
@@ -1544,10 +1548,13 @@ html, body {
 
 @media (min-width: 600px) {
   .palace-grid {
-    grid-template-rows: repeat(4, minmax(154px, auto));
+    grid-template-rows: repeat(4, minmax(154px, 1fr));
   }
   .chart-outer {
-    padding: 22px 24px 22px 24px;
+    padding: 20px 24px 20px 24px;
+  }
+  .palace-cell {
+    padding: 5px 5px 4px;
   }
 }
 
@@ -5361,15 +5368,19 @@ html, body {
       }
     });
 
-    // 窗口缩放时重绘 SVG 箭头与三方四正连线
+    // 窗口缩放或容器尺寸变化时重绘 SVG 箭头与三方四正连线
     let resizeTimer = null;
-    window.addEventListener('resize', () => {
+    const scheduleSvgRedraw = () => {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
         renderOuterSvg();
         renderCenterSvg();
-      }, 60);
-    });
+      }, 40);
+    };
+    window.addEventListener('resize', scheduleSvgRedraw);
+    if (typeof ResizeObserver !== 'undefined' && dom.chartOuter) {
+      new ResizeObserver(scheduleSvgRedraw).observe(dom.chartOuter);
+    }
   }
 
   function fallbackCopy(txt) {
