@@ -388,6 +388,23 @@ html, body {
   z-index: 2;
 }
 
+/* 流年/运限盘内「小限」方框标记 (严格参考文墨天机：置于年/大宫名正上方、绝对定位零高度跳动) */
+.xiaoxian-pill {
+  position: absolute;
+  left: 52%;
+  transform: translateX(-50%);
+  bottom: 0;
+  border: 1px solid #b5b9c2;
+  color: #555555;
+  background: rgba(255, 255, 255, 0.94);
+  border-radius: 2px;
+  font-size: clamp(7.8px, 1.95vw, 9.6px);
+  line-height: 1.1;
+  padding: 0 2.5px;
+  white-space: nowrap;
+  z-index: 3;
+}
+
 .ages-text {
   font-size: clamp(7.5px, 1.85vw, 9.5px);
   color: #555555;
@@ -1938,6 +1955,10 @@ html, body {
   }
   .v-tstar {
     font-size: 8.2px;
+  }
+  .xiaoxian-pill {
+    font-size: 7.4px;
+    padding: 0 2px;
   }
   .ages-text {
     font-size: 7px;
@@ -4699,7 +4720,12 @@ html, body {
       }
       starsHtml += '</div>';
 
-      // 2. 中部区域 (固定占高：本命盘显示流年/小限岁数；运限盘原位替换为右对齐竖排流曜，保证格高零变化)
+      const lblByLvl = {};
+      for (const lb of ov.labels) {
+        lblByLvl[lb.level] = lb;
+      }
+
+      // 2. 中部区域 (固定占高：本命盘显示流年/小限岁数；运限盘原位替换为右对齐竖排流曜 + 小限方框，保证格高零变化)
       const isTransitActive = (transit.level !== 'natal');
       let midHtml = '<div class="palace-mid">';
       if (!isTransitActive) {
@@ -4723,6 +4749,10 @@ html, body {
         if (transit.level === 'decadal' && ov.decadalYearText) {
           midHtml += '<div class="dec-year-tag">' + ov.decadalYearText + '</div>';
         }
+        // 流年(及更深运限)时，参考文墨天机在对应宫格内显示方框「小限」标记
+        if (lblByLvl.xiaoxian) {
+          midHtml += '<span class="xiaoxian-pill">小限</span>';
+        }
       }
       midHtml += '</div>';
 
@@ -4745,10 +4775,6 @@ html, body {
           + '<span class="palace-name">' + p.name + '</span>'
           + '</div>';
       } else {
-        const lblByLvl = {};
-        for (const lb of ov.labels) {
-          lblByLvl[lb.level] = lb;
-        }
         // 左侧叠放：流时 / 流日 / 流月 (流年盘未选流月时，在此位显示该宫对应的 正月~腊月!)
         let subColHtml = '<div class="foot-sub-col">';
         if (lblByLvl.hour) {
@@ -4761,8 +4787,6 @@ html, body {
           subColHtml += '<span class="tp-lbl lvl-month' + (lblByLvl.month.isMing ? ' is-ming' : '') + '">' + lblByLvl.month.text + '</span>';
         } else if (ov.monthTag) {
           subColHtml += '<span class="tp-lbl lvl-month">' + ov.monthTag + '</span>';
-        } else if (lblByLvl.xiaoxian) {
-          subColHtml += '<span class="tp-lbl lvl-xiaoxian">小限</span>';
         }
         subColHtml += '</div>';
 
