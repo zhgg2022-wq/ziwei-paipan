@@ -996,14 +996,14 @@ html, body {
   background: #dcdcdc;
 }
 
-/* ---------- 底部快捷操作栏 (6项均分：紫占 / 排盘 / 本命 / 年运 / 日运 / 时运) ---------- */
+/* ---------- 底部快捷操作栏 (7项均分：紫占 / 排盘 / 本命 / 年运 / 月运 / 日运 / 时运) ---------- */
 .bottom-bar {
   background: #ececec;
   border-top: 1px solid #d0d3d8;
   padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
   position: sticky;
   bottom: 0;
   z-index: 20;
@@ -2064,12 +2064,12 @@ html, body {
     font-size: 9.5px;
   }
   .bottom-bar {
-    padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px));
-    gap: 4px;
+    padding: 4px 5px calc(4px + env(safe-area-inset-bottom, 0px));
+    gap: 3.5px;
   }
   .bottom-btn {
     padding: 5.5px 0;
-    font-size: 12.5px;
+    font-size: 12px;
   }
   .wm-group-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -2169,12 +2169,13 @@ html, body {
       </div>
     </section>
 
-    <!-- 底部快捷操作栏 (紫占 / 排盘 / 本命 / 年运 / 日运 / 时运) -->
+    <!-- 底部快捷操作栏 (紫占 / 排盘 / 本命 / 年运 / 月运 / 日运 / 时运) -->
     <footer class="bottom-bar">
       <button id="btnBarZizhan" class="bottom-btn bottom-btn-zz" type="button">紫占</button>
       <button id="btnQuickInput" class="bottom-btn bottom-btn-primary" type="button">排盘</button>
       <button id="btnBarNatal" class="bottom-btn" data-bar-level="natal" type="button">本命</button>
       <button id="btnBarYear" class="bottom-btn" data-bar-level="year" type="button">年运</button>
+      <button id="btnBarMonth" class="bottom-btn" data-bar-level="month" type="button">月运</button>
       <button id="btnBarDay" class="bottom-btn" data-bar-level="day" type="button">日运</button>
       <button id="btnBarHour" class="bottom-btn" data-bar-level="hour" type="button">时运</button>
     </footer>
@@ -5924,6 +5925,7 @@ html, body {
     });
     $('btnBarNatal').addEventListener('click', () => jumpToTodayLevel('natal'));
     $('btnBarYear').addEventListener('click', () => jumpToTodayLevel('year'));
+    $('btnBarMonth').addEventListener('click', () => jumpToTodayLevel('month'));
     $('btnBarDay').addEventListener('click', () => jumpToTodayLevel('day'));
     $('btnBarHour').addEventListener('click', () => jumpToTodayLevel('hour'));
 
