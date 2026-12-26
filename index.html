@@ -4141,6 +4141,7 @@ html, body {
     },
     mode: 'sanhe',             // 'feixing' | 'sanhe' | 'sihua'
     selectedBranch: null,      // 当前选中宫位地支 (0..11)
+    showPalaceSihua: false,    // 宫位四化星曜变色：默认关闭，点击宫格才亮起
     chart: null,
     transitSelection: {
       level: 'natal',          // 'natal'|'decadal'|'year'|'month'|'day'|'hour'
@@ -4228,6 +4229,9 @@ html, body {
     if (state.selectedBranch === null || state.selectedBranch === undefined) {
       state.selectedBranch = state.chart.mingBranch;
     }
+    if (!keepTransit) {
+      state.showPalaceSihua = false;
+    }
 
     if (!keepTransit) {
       // 初始化默认运限列表指向第一大限首年，但层级保持本命天盘 (与文墨天机打开界面一致)
@@ -4286,12 +4290,14 @@ html, body {
     const tri1 = Z.mod12(selB + 4);
     const tri2 = Z.mod12(selB + 8);
 
-    // 获取当前选中宫位的宫干四化目标 (三合/飞星/四化模式点击任意宫位均即时显示)
-    const selFlies = Z.getPalaceFlyingSihua(chart, selB);
+    // 仅在点击宫格激活宫干四化 (或飞星模式) 时，才高亮目标星曜的四化变色
     const flyingMap = {};
-    for (const f of selFlies) {
-      if (!flyingMap[f.targetBranch]) flyingMap[f.targetBranch] = [];
-      flyingMap[f.targetBranch].push(f);
+    if (state.showPalaceSihua || state.mode === 'feixing') {
+      const selFlies = Z.getPalaceFlyingSihua(chart, selB);
+      for (const f of selFlies) {
+        if (!flyingMap[f.targetBranch]) flyingMap[f.targetBranch] = [];
+        flyingMap[f.targetBranch].push(f);
+      }
     }
 
     const cells = dom.palaceGrid.querySelectorAll('.palace-cell');
@@ -5472,6 +5478,7 @@ html, body {
   function syncSelectedBranchToTransit() {
     const t = state.transit;
     if (!t || !state.chart) return;
+    state.showPalaceSihua = false;
     if (t.level === 'hour' && t.hour) state.selectedBranch = t.hour.branch;
     else if (t.level === 'day' && t.day) state.selectedBranch = t.day.branch;
     else if (t.level === 'month' && t.month) state.selectedBranch = t.month.branch;
@@ -5564,20 +5571,21 @@ html, body {
       });
     });
 
-    // 点击十二宫：单击切换三方四正(或飞星源宫)，再次点击已选中宫位弹出宫位详批
+    // 点击十二宫：首次点击亮起该宫宫干四化与三方四正；已亮起状态下再点同一宫位弹出宫位详批
     dom.palaceGrid.addEventListener('click', e => {
       const cell = e.target.closest('.palace-cell');
       if (!cell) return;
       const b = parseInt(cell.dataset.branch, 10);
-      if (state.selectedBranch === b) {
+      if (state.selectedBranch === b && state.showPalaceSihua) {
         openPalaceDetail(b);
       } else {
         state.selectedBranch = b;
+        state.showPalaceSihua = true;
         renderAll();
       }
     });
 
-    // 中宫微调按钮 + [本|限|年|月|日|时] 六色一键运限切换条
+    // 中宫微调按钮 + [本|限|年|月|日|时] 六色一键运限切换条 (轻点中宫空白处可熄灭宫位四化亮色)
     dom.centerContent.addEventListener('click', e => {
       const lvlBtn = e.target.closest('.wm-lvl-btn');
       if (lvlBtn) {
@@ -5595,8 +5603,14 @@ html, body {
         return;
       }
       const btn = e.target.closest('.step-btn');
-      if (!btn) return;
-      handleCenterStep(btn.dataset.step);
+      if (btn) {
+        handleCenterStep(btn.dataset.step);
+        return;
+      }
+      if (state.showPalaceSihua) {
+        state.showPalaceSihua = false;
+        renderAll();
+      }
     });
 
     // 大限标签点击复位本命
