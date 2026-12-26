@@ -193,27 +193,24 @@ html, body {
 }
 
 .palace-cell:hover {
-  background: #fafcff;
+  background: #fafafa;
 }
 
 .palace-cell.is-selected {
-  background: #f2f8ff;
-  box-shadow: inset 0 0 0 1.5px rgba(22, 119, 255, 0.55);
+  background: #ffffff;
+}
+
+.palace-cell.is-selected.is-sihua-active {
+  box-shadow: inset 0 0 0 1.2px rgba(24, 119, 242, 0.45);
 }
 
 .palace-cell.is-sanfang {
-  background: #fafcff;
+  background: #ffffff;
 }
 
 .palace-cell.is-opposite {
-  background: #fffaf5;
+  background: #ffffff;
 }
-
-/* 飞星模式目标高亮 */
-.palace-cell.fly-lu { box-shadow: inset 0 0 0 1.5px var(--sihua-lu); }
-.palace-cell.fly-quan { box-shadow: inset 0 0 0 1.5px var(--sihua-quan); }
-.palace-cell.fly-ke { box-shadow: inset 0 0 0 1.5px var(--sihua-ke); }
-.palace-cell.fly-ji { box-shadow: inset 0 0 0 1.5px var(--sihua-ji); }
 
 /* ---------- 宫内上部：竖排星曜 (参考文墨天机：主辅杂曜等大常规体，清爽齐平) ---------- */
 .stars-row {
@@ -314,30 +311,27 @@ html, body {
 .sh-badge.type-2 { background: var(--sihua-ke); }
 .sh-badge.type-3 { background: var(--sihua-ji); }
 
-/* 点击宫格即时宫干四化：直接通过星曜变色+柔光底色标示 (禄绿/权紫/科蓝/忌红) */
+/* 点击宫格即时宫干四化：严格参考文墨天机——白字+纯色四化实心框 (禄绿/权紫/科蓝/忌红)，仅点击选中时显示 */
 .star-col.fly-star-t0 .star-name,
 .star-col.fly-star-t1 .star-name,
 .star-col.fly-star-t2 .star-name,
 .star-col.fly-star-t3 .star-name {
-  border-radius: 3px;
+  color: #ffffff;
+  font-weight: 400;
+  border-radius: 1.5px;
   padding: 1px 0;
-  font-weight: 700;
 }
 .star-col.fly-star-t0 .star-name {
-  color: #ffffff;
-  background: var(--sihua-lu);
+  background: #32a33a;
 }
 .star-col.fly-star-t1 .star-name {
-  color: #ffffff;
-  background: var(--sihua-quan);
+  background: #8b229e;
 }
 .star-col.fly-star-t2 .star-name {
-  color: #ffffff;
-  background: var(--sihua-ke);
+  background: #227be0;
 }
 .star-col.fly-star-t3 .star-name {
-  color: #ffffff;
-  background: var(--sihua-ji);
+  background: #ea4c38;
 }
 
 /* 右对齐竖排流曜 (参考文墨天机：月鸾/月禄/年禄/大禄，固定占位不撑高宫格) */
@@ -4688,9 +4682,11 @@ html, body {
       const p = chart.palaces[b];
       const ov = transit.palaceOverlays[b];
 
-      cell.classList.remove('is-selected', 'is-sanfang', 'is-opposite', 'fly-lu', 'fly-quan', 'fly-ke', 'fly-ji');
-      if (b === selB) cell.classList.add('is-selected');
-      else if (b === oppB) cell.classList.add('is-opposite');
+      cell.classList.remove('is-selected', 'is-sihua-active', 'is-sanfang', 'is-opposite');
+      if (b === selB) {
+        cell.classList.add('is-selected');
+        if (state.showPalaceSihua) cell.classList.add('is-sihua-active');
+      } else if (b === oppB) cell.classList.add('is-opposite');
       else if (b === tri1 || b === tri2) cell.classList.add('is-sanfang');
 
       const flyHere = flyingMap[b] || [];
@@ -6039,13 +6035,14 @@ html, body {
       openModal('modalInput');
     });
 
-    // 点击十二宫：首次点击亮起该宫宫干四化与三方四正；已亮起状态下再点同一宫位弹出宫位详批
+    // 点击十二宫：首次点击亮起该宫宫干四化白字彩框与三方四正；再次点击同一宫格立即取消变回原样
     dom.palaceGrid.addEventListener('click', e => {
       const cell = e.target.closest('.palace-cell');
       if (!cell) return;
       const b = parseInt(cell.dataset.branch, 10);
       if (state.selectedBranch === b && state.showPalaceSihua) {
-        openPalaceDetail(b);
+        state.showPalaceSihua = false;
+        renderAll();
       } else {
         state.selectedBranch = b;
         state.showPalaceSihua = true;
