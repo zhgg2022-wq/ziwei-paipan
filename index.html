@@ -996,15 +996,14 @@ html, body {
   background: #dcdcdc;
 }
 
-/* ---------- 底部功能栏 ---------- */
+/* ---------- 底部快捷操作栏 (6项均分：紫占 / 排盘 / 本命 / 年运 / 日运 / 时运) ---------- */
 .bottom-bar {
   background: #ececec;
   border-top: 1px solid #d0d3d8;
-  padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
   position: sticky;
   bottom: 0;
   z-index: 20;
@@ -1014,36 +1013,44 @@ html, body {
   background: #ffffff;
   border: 1px solid #cfd3d9;
   border-radius: 6px;
-  color: var(--nav-blue);
-  font-size: 14px;
+  color: #2b2b2b;
+  font-size: 13.5px;
   font-weight: 500;
-  padding: 7px 12px;
+  padding: 7px 2px;
   cursor: pointer;
   white-space: nowrap;
+  text-align: center;
+  font-family: inherit;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
 }
 
 .bottom-btn:active {
-  background: #eef5ff;
+  background: #e8f1ff;
 }
 
-.bottom-mid-btns {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
+.bottom-btn-zz {
+  color: #7b2cbf;
+  border-color: #d6c2ee;
+  background: #faf7ff;
 }
 
-.bottom-btn-mid {
-  padding: 6px 10px;
-  font-size: 13px;
-  color: #333333;
-  background: #fafafa;
-  border-color: #cfd3d9;
-}
-
-.bottom-btn-mid:hover {
-  background: #eef5ff;
+.bottom-btn-primary {
   color: var(--nav-blue);
-  border-color: #a9ccf8;
+  border-color: #b4d2fa;
+  background: #f4f9ff;
+}
+
+.bottom-btn.active {
+  background: #1877f2;
+  border-color: #1877f2;
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.setting-actions {
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid #eceef2;
 }
 
 /* ---------- 弹窗样式 ---------- */
@@ -2057,15 +2064,12 @@ html, body {
     font-size: 9.5px;
   }
   .bottom-bar {
-    padding: 4px 10px calc(4px + env(safe-area-inset-bottom, 0px));
+    padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px));
+    gap: 4px;
   }
   .bottom-btn {
-    padding: 5px 9px;
+    padding: 5.5px 0;
     font-size: 12.5px;
-  }
-  .bottom-btn-mid {
-    padding: 4.5px 8px;
-    font-size: 12px;
   }
   .wm-group-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -2165,15 +2169,14 @@ html, body {
       </div>
     </section>
 
-    <!-- 底部功能栏 (去除无用的飞星/四化按钮，保留简洁高频操作) -->
+    <!-- 底部快捷操作栏 (紫占 / 排盘 / 本命 / 年运 / 日运 / 时运) -->
     <footer class="bottom-bar">
-      <button id="btnTools" class="bottom-btn" type="button">常用功能</button>
-      <div class="bottom-mid-btns">
-        <button id="btnBarZizhan" class="bottom-btn bottom-btn-mid" type="button">紫占</button>
-        <button id="btnBarToday" class="bottom-btn bottom-btn-mid" type="button">今运</button>
-        <button id="btnBarNatal" class="bottom-btn bottom-btn-mid" type="button">本命</button>
-      </div>
-      <button id="btnQuickInput" class="bottom-btn" type="button">快捷排盘</button>
+      <button id="btnBarZizhan" class="bottom-btn bottom-btn-zz" type="button">紫占</button>
+      <button id="btnQuickInput" class="bottom-btn bottom-btn-primary" type="button">排盘</button>
+      <button id="btnBarNatal" class="bottom-btn" data-bar-level="natal" type="button">本命</button>
+      <button id="btnBarYear" class="bottom-btn" data-bar-level="year" type="button">年运</button>
+      <button id="btnBarDay" class="bottom-btn" data-bar-level="day" type="button">日运</button>
+      <button id="btnBarHour" class="bottom-btn" data-bar-level="hour" type="button">时运</button>
     </footer>
   </div>
 
@@ -2537,53 +2540,10 @@ html, body {
           <input type="checkbox" id="setShowMinorStars" checked />
           <span>显示全部杂曜与博士/将前/岁前十二神</span>
         </label>
-      </div>
-    </div>
-  </div>
-
-  <!-- 弹窗：常用功能 / 运限与宫位详情 -->
-  <div class="modal-mask hidden" id="modalTools">
-    <div class="modal-sheet">
-      <div class="modal-header">
-        <span class="modal-title">常用功能</span>
-        <button class="modal-close" data-close="modalTools" type="button">✕</button>
-      </div>
-      <div class="modal-body">
-        <div class="tools-grid">
-          <button type="button" class="tool-card tool-card-accent" id="btnOpenZizhan">
-            <div class="tool-icon" style="background:#7b2cbf;">占</div>
-            <div class="tool-name">紫占排盘 (紫微占卜)</div>
-            <div class="tool-desc">此时此刻 / 随机取盘 / 数字取盘</div>
-          </button>
-          <button type="button" class="tool-card" id="btnJumpToday">
-            <div class="tool-icon">今</div>
-            <div class="tool-name">一键定位今日流日</div>
-            <div class="tool-desc">自动展开今日大限·流年·流月·流日</div>
-          </button>
-          <button type="button" class="tool-card" id="btnInspectPalace">
-            <div class="tool-icon">宫</div>
-            <div class="tool-name">查看选中宫位详批</div>
-            <div class="tool-desc">宫干飞化、自化、三方四正汇总</div>
-          </button>
-          <button type="button" class="tool-card" id="btnCopyText">
-            <div class="tool-icon">文</div>
-            <div class="tool-name">复制文本命盘</div>
-            <div class="tool-desc">含十二宫星曜、自化与当前流日</div>
-          </button>
+        <div class="setting-actions">
+          <button type="button" class="btn-secondary" id="btnCopyText" style="width:100%;">复制当前文本命盘</button>
         </div>
-        <div id="transitSummaryBox" class="summary-box"></div>
       </div>
-    </div>
-  </div>
-
-  <!-- 弹窗：宫位详情 (飞化 & 自化 & 星曜) -->
-  <div class="modal-mask hidden" id="modalPalace">
-    <div class="modal-sheet">
-      <div class="modal-header">
-        <span class="modal-title" id="palaceModalTitle">宫位详情</span>
-        <button class="modal-close" data-close="modalPalace" type="button">✕</button>
-      </div>
-      <div class="modal-body" id="palaceModalBody"></div>
     </div>
   </div>
 
@@ -5301,6 +5261,11 @@ html, body {
     scrollActiveIntoView(dom.rowYear);
     scrollActiveIntoView(dom.rowMonth);
     scrollActiveIntoView(dom.rowHour);
+
+    // 同步底部快捷栏 本命/年运/日运/时运 激活态
+    document.querySelectorAll('.bottom-bar [data-bar-level]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.barLevel === sel.level);
+    });
   }
 
   function scrollActiveIntoView(container) {
@@ -5309,73 +5274,6 @@ html, body {
       const left = act.offsetLeft - container.clientWidth / 2 + act.clientWidth / 2;
       container.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
     }
-  }
-
-  // ---------- 宫位详情弹窗 ----------
-  function openPalaceDetail(branch) {
-    const c = state.chart;
-    const p = c.palaces[branch];
-    const ov = state.transit.palaceOverlays[branch];
-    const flies = Z.getPalaceFlyingSihua(c, branch);
-
-    dom.palaceModalTitle.textContent = p.name + ' (' + p.ganZhi + '宫 · ' + p.direction + ')';
-
-    const starsDesc = p.stars.map(s => {
-      let badge = '';
-      if (s.natalSihua !== null) badge += '[生' + Z.SIHUA_LABELS[s.natalSihua] + ']';
-      const ts = ov.sihua[s.name];
-      if (ts) badge += ts.map(x => '[' + LEVEL_SHORT[x.level] + x.label + ']').join('');
-      return '<b>' + s.name + '</b>' + (s.brightness ? '(' + s.brightness + ')' : '') + badge;
-    }).join('、');
-
-    const selfOutDesc = p.selfOut.length
-      ? p.selfOut.map(x => '<span class="lg-' + ['lu', 'quan', 'ke', 'ji'][x.type] + '">' + x.star + '离心自化' + x.label + '</span>').join('，')
-      : '无离心自化';
-
-    const selfInDesc = p.selfIn.length
-      ? p.selfIn.map(x => {
-        const oppP = c.palaces[x.targetBranch];
-        return '<span class="lg-' + ['lu', 'quan', 'ke', 'ji'][x.type] + '">本宫' + p.stemName + '干使对宫' + oppP.name + '(' + oppP.ganZhi + ')' + x.star + '化' + x.label + '（视同自化/向心）</span>';
-      }).join('<br/>')
-      : '无视同自化(向心自化)';
-
-    const flyHtml = '<div class="fly-list">' + flies.map(f => {
-      const note = f.isSelf ? '【本宫自化】' : (f.isOpposite ? '【视同自化/冲照】' : '');
-      return '<div class="fly-chip t' + f.type + '">'
-        + '<div><b>' + p.stemName + '干化' + f.label + '</b> → ' + f.star + '</div>'
-        + '<div>落 ' + f.targetPalaceName + '(' + f.targetGanZhi + ') ' + note + '</div>'
-        + '</div>';
-    }).join('') + '</div>';
-
-    const oppP = c.palaces[Z.mod12(branch + 6)];
-    const t1P = c.palaces[Z.mod12(branch + 4)];
-    const t2P = c.palaces[Z.mod12(branch + 8)];
-    const majorOnly = pal => pal.stars.filter(s => s.group === 'major').map(s => s.name + (s.brightness || '')).join('、') || '空宫';
-
-    dom.palaceModalBody.innerHTML = ''
-      + '<div class="detail-section">'
-      + '  <div class="detail-heading">宫内星曜' + (p.isShen ? '（身宫同度）' : '') + ' · 大限 ' + p.decadalStart + '~' + p.decadalEnd + '岁</div>'
-      + '  <div>' + starsDesc + '</div>'
-      + (ov.labels.length ? '<div style="margin-top:6px;color:#555">运限重迭：' + ov.labels.map(l => l.text).join(' / ') + '</div>' : '')
-      + '</div>'
-      + '<div class="detail-section">'
-      + '  <div class="detail-heading">自化与视同自化 (向心自化)</div>'
-      + '  <div>离心自化：' + selfOutDesc + '</div>'
-      + '  <div style="margin-top:4px">视同自化：' + selfInDesc + '</div>'
-      + '</div>'
-      + '<div class="detail-section">'
-      + '  <div class="detail-heading">宫干飞宫四化 (' + p.stemName + '干)</div>'
-      +    flyHtml
-      + '</div>'
-      + '<div class="detail-section">'
-      + '  <div class="detail-heading">三方四正主星一览</div>'
-      + '  <div>本宫 [' + p.name + '·' + p.ganZhi + ']：' + majorOnly(p) + '</div>'
-      + '  <div>对宫 [' + oppP.name + '·' + oppP.ganZhi + ']：' + majorOnly(oppP) + '</div>'
-      + '  <div>三合 [' + t1P.name + '·' + t1P.ganZhi + ']：' + majorOnly(t1P) + '</div>'
-      + '  <div>三合 [' + t2P.name + '·' + t2P.ganZhi + ']：' + majorOnly(t2P) + '</div>'
-      + '</div>';
-
-    openModal('modalPalace');
   }
 
   // ---------- 文本命盘导出 ----------
@@ -6012,28 +5910,22 @@ html, body {
       openModal('modalSettings');
     });
 
-    // 底部栏
-    $('btnTools').addEventListener('click', () => {
-      renderToolsSummary();
-      openModal('modalTools');
-    });
+    // 底部快捷栏：紫占 / 排盘 / 本命 / 年运 / 日运 / 时运
     $('btnBarZizhan').addEventListener('click', () => {
       state.editingRecordId = null;
       populateInputModal(null, '紫占');
       switchInputCalType('zizhan');
       openModal('modalInput');
     });
-    $('btnBarToday').addEventListener('click', () => {
-      jumpToToday();
-    });
-    $('btnBarNatal').addEventListener('click', () => {
-      jumpToTodayLevel('natal');
-    });
     $('btnQuickInput').addEventListener('click', () => {
       state.editingRecordId = null;
       populateInputModal();
       openModal('modalInput');
     });
+    $('btnBarNatal').addEventListener('click', () => jumpToTodayLevel('natal'));
+    $('btnBarYear').addEventListener('click', () => jumpToTodayLevel('year'));
+    $('btnBarDay').addEventListener('click', () => jumpToTodayLevel('day'));
+    $('btnBarHour').addEventListener('click', () => jumpToTodayLevel('hour'));
 
     // 点击十二宫：首次点击亮起该宫宫干四化白字彩框与三方四正；再次点击同一宫格立即取消变回原样
     dom.palaceGrid.addEventListener('click', e => {
@@ -6658,27 +6550,12 @@ html, body {
       });
     });
 
-    // 常用功能按钮
-    $('btnOpenZizhan').addEventListener('click', () => {
-      closeModal('modalTools');
-      state.editingRecordId = null;
-      populateInputModal(null, '紫占');
-      switchInputCalType('zizhan');
-      openModal('modalInput');
-    });
-    $('btnJumpToday').addEventListener('click', () => {
-      closeModal('modalTools');
-      jumpToToday();
-    });
-    $('btnInspectPalace').addEventListener('click', () => {
-      closeModal('modalTools');
-      openPalaceDetail(state.selectedBranch);
-    });
+    // 设置内复制文本命盘按钮
     $('btnCopyText').addEventListener('click', () => {
       const txt = buildPlainTextChart();
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(txt).then(() => {
-          closeModal('modalTools');
+          closeModal('modalSettings');
           showToast('文本命盘已复制到剪贴板');
         }).catch(() => fallbackCopy(txt));
       } else {
@@ -6710,7 +6587,7 @@ html, body {
     ta.select();
     try { document.execCommand('copy'); showToast('文本命盘已复制'); } catch (e) { showToast('复制失败，请手动复制'); }
     document.body.removeChild(ta);
-    closeModal('modalTools');
+    closeModal('modalSettings');
   }
 
   function initLunarDropdowns() {
@@ -6752,8 +6629,6 @@ html, body {
     dom.rowDay = $('rowDay');
     dom.rowHour = $('rowHour');
     dom.recordsList = $('recordsList');
-    dom.palaceModalTitle = $('palaceModalTitle');
-    dom.palaceModalBody = $('palaceModalBody');
     dom.toast = $('toast');
 
     loadSettings();
