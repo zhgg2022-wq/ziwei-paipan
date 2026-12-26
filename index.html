@@ -15,44 +15,44 @@
 :root {
   --bg-page: #e8eaed;
   --bg-shell: #ffffff;
-  --bg-bar: #f3f3f3;
-  --border-grid: #7a887d;
-  --border-light: #d4d7dc;
-  --nav-blue: #1677ff;
+  --bg-bar: #f5f5f5;
+  --border-grid: #9a9a9a;
+  --border-light: #d8dbe0;
+  --nav-blue: #1877f2;
 
-  /* 文墨天机星曜配色 */
-  --star-major: #b81d18;      /* 十四主星：深朱红 */
-  --star-peach: #b81d18;      /* 红鸾天喜：深朱红 */
-  --star-lucky: #702c91;      /* 六吉禄马：文墨紫 */
-  --star-malefic: #1d1d1f;    /* 六煞星：墨黑 */
-  --star-minor: #1d548a;      /* 杂曜：藏青蓝 */
+  /* 文墨天机经典星曜配色 (精准对齐截图) */
+  --star-major: #c42828;      /* 十四主星：文墨朱红 */
+  --star-peach: #c42828;      /* 红鸾天喜：文墨朱红 */
+  --star-lucky: #7830a0;      /* 六吉禄马：文墨紫 */
+  --star-malefic: #222222;    /* 六煞星：墨黑 */
+  --star-minor: #205c98;      /* 杂曜：文墨深蓝 */
 
   /* 宫名与底栏配色 */
-  --palace-name: #c02020;
-  --boshi-color: #0e7c86;
-  --shen-color: #c02020;
+  --palace-name: #c42828;
+  --boshi-color: #15848c;
+  --shen-color: #c42828;
 
   /* 自化箭头与按四化分色 */
-  --sihua-lu: #1ea34b;        /* 禄：绿 */
-  --sihua-quan: #8e24aa;      /* 权：紫 */
-  --sihua-ke: #1677ff;        /* 科：蓝 */
-  --sihua-ji: #d92b2b;        /* 忌：红 */
+  --sihua-lu: #28a03e;        /* 禄：绿 */
+  --sihua-quan: #8832a8;      /* 权：紫 */
+  --sihua-ke: #2478e0;        /* 科：蓝 */
+  --sihua-ji: #d62e28;        /* 忌：红 */
 
-  /* 运限层级分色 (严格对齐文墨天机：生红 / 大绿 / 年蓝 / 月橙 / 日紫 / 时青) */
-  --lvl-natal: #d02828;       /* 生年：红 */
-  --lvl-decadal: #1d8a4b;     /* 大限：绿 */
-  --lvl-year: #1677ff;        /* 流年：蓝 */
-  --lvl-xiaoxian: #5c6bc0;    /* 小限：靛蓝 */
-  --lvl-month: #e67e22;       /* 流月：橙 (与文墨截图一致) */
-  --lvl-day: #8e24aa;         /* 流日：紫 */
-  --lvl-hour: #00838f;        /* 流时：青 */
+  /* 运限层级分色 (严格对齐文墨天机：生红 / 大绿 / 年蓝 / 小青 / 月橙 / 日紫 / 时青) */
+  --lvl-natal: #d63228;       /* 生年：红 */
+  --lvl-decadal: #28983e;     /* 大限：绿 */
+  --lvl-year: #2478e0;        /* 流年：蓝 */
+  --lvl-xiaoxian: #1e9ac2;    /* 小限：天青 */
+  --lvl-month: #e68a1e;       /* 流月：暖橙 */
+  --lvl-day: #8832a8;         /* 流日：紫 */
+  --lvl-hour: #0f8791;        /* 流时：深青 */
 
   /* 八字五行色 (严格参考文墨天机) */
-  --wx-wood: #1ea34b;
-  --wx-fire: #d92b2b;
-  --wx-earth: #b46b24;
-  --wx-metal: #1e78d6;
-  --wx-water: #1a1a1a;
+  --wx-wood: #1fa03c;
+  --wx-fire: #d62b2b;
+  --wx-earth: #b86c1e;
+  --wx-metal: #1f76d6;
+  --wx-water: #222222;
 }
 
 * {
@@ -128,9 +128,9 @@ html, body {
 
 .nav-title {
   font-size: 17px;
-  font-weight: 600;
-  color: #1a1a1a;
-  letter-spacing: 0.5px;
+  font-weight: 400;
+  color: #1f1f1f;
+  letter-spacing: 0.6px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -215,7 +215,7 @@ html, body {
 .palace-cell.fly-ke { box-shadow: inset 0 0 0 1.5px var(--sihua-ke); }
 .palace-cell.fly-ji { box-shadow: inset 0 0 0 1.5px var(--sihua-ji); }
 
-/* ---------- 宫内上部：竖排星曜 ---------- */
+/* ---------- 宫内上部：竖排星曜 (参考文墨天机：主辅杂曜等大常规体，清爽齐平) ---------- */
 .stars-row {
   display: flex;
   flex-direction: row;
@@ -230,60 +230,51 @@ html, body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  flex: 0 1 13.5px;
+  flex: 0 1 15px;
   min-width: 0;
-  line-height: 1.02;
+  line-height: 1.06;
 }
 
 .star-name {
   writing-mode: vertical-rl;
   text-orientation: upright;
-  font-size: clamp(9.8px, 2.45vw, 13.5px);
-  letter-spacing: -0.8px;
+  font-size: clamp(10.5px, 2.75vw, 13.8px);
+  font-weight: 400;
+  letter-spacing: -0.15px;
   white-space: nowrap;
 }
 
 .star-col.g-major .star-name {
   color: var(--star-major);
-  font-weight: 600;
+  font-weight: 400;
 }
 
 .star-col.g-peach .star-name {
   color: var(--star-peach);
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .star-col.g-lucky .star-name {
   color: var(--star-lucky);
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .star-col.g-malefic .star-name {
   color: var(--star-malefic);
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .star-col.g-minor .star-name {
   color: var(--star-minor);
   font-weight: 400;
-  font-size: clamp(8.8px, 2.12vw, 11.8px);
-}
-
-/* 飞星/四化模式淡化杂曜 */
-.mode-feixing .star-col.g-minor,
-.mode-sihua .star-col.g-minor {
-  opacity: 0.25;
-}
-
-.mode-sihua .star-col:not(.has-sihua) {
-  opacity: 0.35;
 }
 
 .star-bright {
-  font-size: clamp(8.5px, 2.1vw, 10.5px);
-  color: #333333;
+  font-size: clamp(8.5px, 2.15vw, 10.5px);
+  color: #3a3a3a;
+  font-weight: 400;
   margin-top: 1px;
-  line-height: 1;
+  line-height: 1.05;
   min-height: 10px;
 }
 
@@ -299,12 +290,12 @@ html, body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 12px;
-  height: 12px;
+  min-width: 12.5px;
+  height: 12.5px;
   padding: 0 1px;
   border-radius: 2px;
-  font-size: clamp(8.5px, 2vw, 10px);
-  font-weight: 700;
+  font-size: clamp(8.5px, 2.05vw, 10.2px);
+  font-weight: 500;
   color: #ffffff;
   line-height: 1;
 }
@@ -404,9 +395,10 @@ html, body {
 }
 
 .ages-text {
-  font-size: clamp(7.2px, 1.8vw, 9.2px);
+  font-size: clamp(7.5px, 1.85vw, 9.5px);
   color: #555555;
-  line-height: 1.15;
+  line-height: 1.18;
+  text-align: center;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -414,10 +406,10 @@ html, body {
 
 /* 大限盘宫格内对应的流年年份与虚岁 (如 "2026年33岁"，参考文墨天机) */
 .dec-year-tag {
-  font-size: clamp(8.5px, 2.25vw, 11px);
+  font-size: clamp(8.8px, 2.25vw, 11px);
   color: #555555;
   text-align: center;
-  line-height: 1.15;
+  line-height: 1.18;
   margin-top: 2px;
   white-space: nowrap;
 }
@@ -436,15 +428,15 @@ html, body {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  font-size: clamp(8px, 2vw, 10px);
-  line-height: 1.14;
+  font-size: clamp(8.2px, 2.05vw, 10.2px);
+  line-height: 1.16;
   white-space: nowrap;
   min-width: 0;
 }
 
 .god-boshi { color: var(--boshi-color); }
-.god-jiang { color: #444444; }
-.god-sui { color: #444444; }
+.god-jiang { color: #4a4a4a; }
+.god-sui { color: #4a4a4a; }
 
 .foot-center {
   display: flex;
@@ -455,7 +447,7 @@ html, body {
   min-width: 0;
 }
 
-/* 运限激活时的双栏紧凑底栏 (左:日/月 右:年/大/本宫，严格对齐三行高度不跳动) */
+/* 运限激活时的双栏紧凑底栏 (左:流月/日/时 右:流年/大限/本宫，严格对齐三行高度不跳动) */
 .foot-transit-wrap {
   flex-direction: row;
   align-items: flex-end;
@@ -475,9 +467,9 @@ html, body {
 
 .tp-lbl {
   font-size: clamp(9.5px, 2.4vw, 12px);
-  font-weight: 600;
+  font-weight: 400;
   white-space: nowrap;
-  line-height: 1.14;
+  line-height: 1.16;
 }
 
 .tp-lbl.lvl-decadal { color: var(--lvl-decadal); }
@@ -485,26 +477,37 @@ html, body {
 .tp-lbl.lvl-month { color: var(--lvl-month); }
 .tp-lbl.lvl-day { color: var(--lvl-day); }
 .tp-lbl.lvl-hour { color: var(--lvl-hour); }
-.tp-lbl.lvl-xiaoxian { color: var(--lvl-xiaoxian); font-size: clamp(8px, 2vw, 10px); }
+.tp-lbl.lvl-xiaoxian { color: var(--lvl-xiaoxian); font-size: clamp(8.2px, 2vw, 10px); }
 
 .tp-lbl.is-ming {
-  font-weight: 700;
+  font-weight: 500;
   text-decoration: underline;
   text-underline-offset: 1px;
 }
 
 .decadal-range {
-  font-size: clamp(9px, 2.3vw, 11.5px);
-  color: #111111;
-  line-height: 1.1;
+  font-size: clamp(9.5px, 2.45vw, 12px);
+  color: #1f1f1f;
+  font-weight: 400;
+  line-height: 1.2;
   white-space: nowrap;
+  margin-bottom: 1px;
+}
+
+/* 本命盘当前虚岁所在大限：文墨天机经典红字斜体下划线 */
+.decadal-range.is-cur-dec {
+  color: #d62b2b;
+  font-style: italic;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .palace-name {
-  font-size: clamp(10.5px, 2.65vw, 13px);
-  font-weight: 700;
+  font-size: clamp(10.5px, 2.7vw, 13.2px);
+  font-weight: 500;
   color: var(--palace-name);
-  line-height: 1.14;
+  line-height: 1.15;
   white-space: nowrap;
 }
 
@@ -526,18 +529,18 @@ html, body {
 .changsheng-txt {
   writing-mode: vertical-rl;
   text-orientation: upright;
-  font-size: clamp(8.5px, 2vw, 10px);
-  color: #2c2c2c;
+  font-size: clamp(8.5px, 2.05vw, 10.2px);
+  color: #3a3a3a;
   margin-bottom: 1px;
 }
 
 .ganzhi-txt {
   writing-mode: vertical-rl;
   text-orientation: upright;
-  font-size: clamp(11px, 2.8vw, 13.5px);
-  font-weight: 700;
-  color: #111111;
-  letter-spacing: -0.5px;
+  font-size: clamp(11px, 2.85vw, 13.8px);
+  font-weight: 500;
+  color: #1a1a1a;
+  letter-spacing: -0.3px;
 }
 
 /* ---------- 中宫 (2x2) ---------- */
@@ -582,22 +585,23 @@ html, body {
 }
 
 .brand-main {
-  font-size: clamp(14px, 4vw, 19px);
-  font-weight: 600;
-  color: #3a3a3a;
+  font-size: clamp(14.5px, 4.1vw, 19.5px);
+  font-weight: 400;
+  color: #333333;
   letter-spacing: 1px;
 }
 
 .brand-sub {
   font-size: clamp(8.5px, 2vw, 10.5px);
   color: #7b4ca0;
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .center-meta {
   width: 100%;
   font-size: clamp(9.5px, 2.5vw, 12px);
-  color: #2b2b2b;
+  color: #333333;
+  font-weight: 400;
   line-height: 1.38;
   text-align: left;
   padding: 0 4px;
@@ -642,8 +646,8 @@ html, body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  font-size: clamp(11.5px, 3.1vw, 15px);
-  font-weight: 700;
+  font-size: clamp(12px, 3.2vw, 15.5px);
+  font-weight: 500;
   line-height: 1.12;
 }
 
@@ -698,7 +702,7 @@ html, body {
 
 .dayun-gz {
   font-size: clamp(9.5px, 2.35vw, 11.5px);
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .dayun-god {
@@ -726,13 +730,27 @@ html, body {
 
 .center-transit-line {
   font-size: clamp(9.5px, 2.4vw, 11.5px);
-  color: #222222;
-  font-weight: 500;
-  line-height: 1.25;
+  color: #333333;
+  font-weight: 400;
+  line-height: 1.22;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   max-width: 100%;
+}
+
+.self-legend {
+  font-size: clamp(9px, 2.3vw, 11.2px);
+  color: #3a3a3a;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.self-legend .lg-lu,
+.self-legend .lg-quan,
+.self-legend .lg-ke,
+.self-legend .lg-ji {
+  font-weight: 400;
 }
 
 /* 中宫快捷微调栏 [日↑][日↓][天盘▽][时↑][时↓] */
@@ -1014,30 +1032,24 @@ html, body {
   background: #eef5ff;
 }
 
-.mode-switch {
+.bottom-mid-btns {
   display: inline-flex;
-  background: #7c7e8c;
-  border-radius: 6px;
-  padding: 2px;
-  gap: 2px;
+  align-items: center;
+  gap: 5px;
 }
 
-.mode-tab {
-  border: none;
-  background: transparent;
-  color: #f0f0f4;
-  font-size: 13.5px;
-  font-weight: 500;
-  padding: 5px 11px;
-  border-radius: 5px;
-  cursor: pointer;
-  transition: background-color 0.15s ease;
+.bottom-btn-mid {
+  padding: 6px 10px;
+  font-size: 13px;
+  color: #333333;
+  background: #fafafa;
+  border-color: #cfd3d9;
 }
 
-.mode-tab.active {
-  background: #4e63eb;
-  color: #ffffff;
-  font-weight: 600;
+.bottom-btn-mid:hover {
+  background: #eef5ff;
+  color: var(--nav-blue);
+  border-color: #a9ccf8;
 }
 
 /* ---------- 弹窗样式 ---------- */
@@ -1050,6 +1062,10 @@ html, body {
   align-items: flex-end;
   justify-content: center;
   padding: 0;
+}
+
+#modalInput {
+  z-index: 120;
 }
 
 @media (min-width: 600px) {
@@ -1449,64 +1465,322 @@ html, body {
   cursor: pointer;
 }
 
-/* 命例库 */
-.records-toolbar {
-  display: flex;
-  gap: 8px;
+/* ---------- 命例管理弹窗 (参考文墨天机：顶栏 + 导入导出 + 搜索 + 自由分组 + 蓝头表格 + 底部4键) ---------- */
+.records-sheet {
+  max-width: 560px;
+  height: 88dvh;
+  max-height: 92dvh;
+  background: #e5e7eb;
 }
 
-.records-toolbar input {
-  flex: 1;
-  height: 34px;
-  border: 1px solid #cfd4dc;
-  border-radius: 6px;
-  padding: 0 10px;
-  font-size: 13.5px;
-}
-
-.records-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.record-card {
-  border: 1px solid #e1e4ea;
-  border-radius: 8px;
-  padding: 10px 12px;
+.wm-rec-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  padding: 8px 12px;
+  background: #f5f6f8;
+  border-bottom: 1px solid #d8dce2;
+  flex-shrink: 0;
+}
+
+.wm-rec-title {
+  font-size: 16px;
+  font-weight: 500;
+  color: #1f1f1f;
+}
+
+.wm-rec-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 10px 10px 8px;
+  display: flex;
+  flex-direction: column;
   gap: 8px;
+  overflow: hidden;
+}
+
+.wm-rec-io-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.wm-io-btn {
+  border: 1px solid #d5d9e0;
+  background: #f7f8fa;
+  color: #1877f2;
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-size: 13.5px;
+  font-weight: 500;
   cursor: pointer;
-  background: #fafbfc;
+  white-space: nowrap;
 }
 
-.record-card:hover {
-  border-color: #1677ff;
-  background: #f2f8ff;
+.wm-io-btn:active {
+  background: #e8f1ff;
 }
 
-.record-name {
-  font-weight: 600;
-  font-size: 14.5px;
-  color: #1a1a1a;
+.wm-io-save {
+  padding: 7px 12px;
 }
 
-.record-meta {
-  font-size: 12px;
-  color: #666666;
-  margin-top: 2px;
+.wm-rec-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #ffffff;
+  border: 1px solid #d5d9e0;
+  border-radius: 6px;
+  padding: 0 8px;
+  height: 36px;
+  flex-shrink: 0;
 }
 
-.record-del {
+.wm-search-ico {
+  font-size: 13px;
+  opacity: 0.65;
+}
+
+.wm-rec-search-wrap input {
+  flex: 1;
   border: none;
-  background: #ffecec;
-  color: #c8232c;
-  border-radius: 5px;
-  padding: 4px 8px;
-  font-size: 12px;
+  outline: none;
+  font-size: 13.5px;
+  color: #1f1f1f;
+  background: transparent;
+  font-family: inherit;
+}
+
+.wm-search-clear {
+  border: none;
+  background: #a0a4ad;
+  color: #ffffff;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  font-size: 11px;
+  line-height: 1;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wm-group-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.wm-grp-pill {
+  border: none;
+  background: #7b7e8a;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 400;
+  padding: 6px 4px;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: inherit;
+  transition: background-color 0.12s ease;
+}
+
+.wm-grp-pill:hover {
+  background: #696c79;
+}
+
+.wm-grp-pill.active {
+  background: #5b5fd6;
+  font-weight: 500;
+}
+
+.wm-grp-pill.wm-grp-gear {
+  background: #6c707e;
+  font-size: 14px;
+}
+
+.wm-grp-pill.wm-grp-gear.active {
+  background: #1877f2;
+}
+
+.wm-group-mgr {
+  background: #ffffff;
+  border: 1px solid #d0d5de;
+  border-radius: 6px;
+  padding: 8px 10px;
+  flex-shrink: 0;
+  max-height: 190px;
+  overflow-y: auto;
+}
+
+.wm-gm-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #444444;
+  margin-bottom: 6px;
+}
+
+.wm-gm-add {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.wm-gm-add input {
+  flex: 1;
+  height: 30px;
+  border: 1px solid #cfd4dc;
+  border-radius: 5px;
+  padding: 0 8px;
+  font-size: 13px;
+  font-family: inherit;
+}
+
+.wm-gm-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.wm-gm-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 0;
+  border-bottom: 1px solid #f0f1f4;
+}
+
+.wm-gm-row:last-child {
+  border-bottom: none;
+}
+
+.wm-gm-input {
+  flex: 1;
+  height: 26px;
+  border: 1px solid #d5d9e0;
+  border-radius: 4px;
+  padding: 0 6px;
+  font-size: 12.5px;
+  color: #1f1f1f;
+  font-family: inherit;
+}
+
+.wm-gm-count {
+  font-size: 11px;
+  color: #777777;
+  min-width: 28px;
+  text-align: right;
+}
+
+.wm-gm-btn {
+  border: 1px solid #cfd4dc;
+  background: #f5f6f8;
+  color: #333333;
+  border-radius: 4px;
+  padding: 2px 7px;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.wm-gm-btn.danger {
+  border-color: #f3c4c4;
+  background: #fff1f1;
+  color: #c8232c;
+}
+
+.wm-table-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1px solid #cfd4dc;
+  border-radius: 4px;
+}
+
+.wm-rec-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 13px;
+}
+
+.wm-rec-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #1d7cf2;
+  color: #ffffff;
+  font-weight: 500;
+  text-align: left;
+  padding: 7px 6px;
+  font-size: 13px;
+}
+
+.wm-rec-table tbody tr {
+  background: #ffffff;
+  cursor: pointer;
+  border-bottom: 1px solid #eceef2;
+}
+
+.wm-rec-table tbody tr:nth-child(even) {
+  background: #f5f6f8;
+}
+
+.wm-rec-table tbody tr.is-selected {
+  background: #a9aef7;
+  color: #151526;
+}
+
+.wm-rec-table tbody td {
+  padding: 7px 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #222222;
+}
+
+.wm-rec-empty td {
+  text-align: center;
+  color: #888888;
+  padding: 28px 8px;
+}
+
+.wm-rec-footer {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: #e5e7eb;
+  border-top: 1px solid #d4d7de;
+  flex-shrink: 0;
+}
+
+.wm-foot-btn {
+  border: 1px solid #d2d6de;
+  background: #f7f8fa;
+  color: #1877f2;
+  border-radius: 6px;
+  padding: 8px 4px;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.wm-foot-btn:active {
+  background: #e6f0ff;
+}
+
+.wm-foot-btn.wm-foot-primary {
+  background: #ffffff;
+  border-color: #9ec2f7;
+  font-weight: 600;
 }
 
 /* 常用功能网格 */
@@ -1643,22 +1917,23 @@ html, body {
     padding: 2px 1.5px 1.5px;
   }
   .star-col {
-    flex: 0 1 10.5px;
+    flex: 0 1 11.2px;
   }
   .star-name {
-    font-size: 9.8px;
+    font-size: 10.2px;
+    letter-spacing: -0.2px;
   }
   .star-col.g-minor .star-name {
-    font-size: 8.8px;
+    font-size: 10.2px;
   }
   .star-bright {
-    font-size: 8px;
-    min-height: 8px;
+    font-size: 8.2px;
+    min-height: 8.5px;
   }
   .sh-badge {
-    min-width: 10.5px;
-    height: 10.5px;
-    font-size: 7.8px;
+    min-width: 10.8px;
+    height: 10.8px;
+    font-size: 8px;
   }
   .v-tstar {
     font-size: 8.2px;
@@ -1668,30 +1943,30 @@ html, body {
     line-height: 1.08;
   }
   .dec-year-tag {
-    font-size: 8.6px;
+    font-size: 8.8px;
     margin-top: 1px;
   }
   .palace-foot {
     min-height: 32px;
   }
   .foot-left {
-    font-size: 7.5px;
+    font-size: 7.6px;
     line-height: 1.08;
   }
   .tp-lbl {
     font-size: 9.5px;
   }
   .decadal-range {
-    font-size: 8.5px;
+    font-size: 9px;
   }
   .palace-name {
-    font-size: 10.2px;
+    font-size: 10.5px;
   }
   .changsheng-txt {
     font-size: 7.8px;
   }
   .ganzhi-txt {
-    font-size: 10.5px;
+    font-size: 10.8px;
   }
   .center-content {
     padding: 4px 6px 22px;
@@ -1701,7 +1976,7 @@ html, body {
     margin-top: 0;
   }
   .brand-main {
-    font-size: 12.5px;
+    font-size: 13px;
   }
   .brand-sub {
     font-size: 7.5px;
@@ -1715,7 +1990,7 @@ html, body {
     font-size: 7px;
   }
   .pillar-col {
-    font-size: 10.6px;
+    font-size: 10.8px;
     line-height: 1.02;
   }
   .dayun-info {
@@ -1733,7 +2008,7 @@ html, body {
     min-width: 0;
   }
   .dayun-gz {
-    font-size: 8.5px;
+    font-size: 8.6px;
   }
   .dayun-god {
     font-size: 5.6px;
@@ -1745,14 +2020,17 @@ html, body {
   .center-transit-line {
     font-size: 8.4px;
   }
+  .self-legend {
+    font-size: 8px;
+  }
   .step-btn {
     font-size: 8.5px;
     padding: 1px 3.5px;
     line-height: 1.18;
   }
   .wm-lvl-btn {
-    font-size: 10px;
-    padding: 1.5px 0;
+    font-size: 9.8px;
+    padding: 1.2px 0;
   }
   .transit-row {
     min-height: 26px;
@@ -1791,8 +2069,14 @@ html, body {
     padding: 5px 9px;
     font-size: 12.5px;
   }
-  .mode-tab {
-    padding: 4px 8px;
+  .bottom-btn-mid {
+    padding: 4.5px 8px;
+    font-size: 12px;
+  }
+  .wm-group-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .wm-rec-table {
     font-size: 12px;
   }
 }
@@ -1887,13 +2171,13 @@ html, body {
       </div>
     </section>
 
-    <!-- 底部功能栏 (参考文墨天机) -->
+    <!-- 底部功能栏 (去除无用的飞星/四化按钮，保留简洁高频操作) -->
     <footer class="bottom-bar">
       <button id="btnTools" class="bottom-btn" type="button">常用功能</button>
-      <div class="mode-switch" role="tablist">
-        <button class="mode-tab" data-mode="feixing" type="button">飞星</button>
-        <button class="mode-tab active" data-mode="sanhe" type="button">三合</button>
-        <button class="mode-tab" data-mode="sihua" type="button">四化</button>
+      <div class="bottom-mid-btns">
+        <button id="btnBarZizhan" class="bottom-btn bottom-btn-mid" type="button">紫占</button>
+        <button id="btnBarToday" class="bottom-btn bottom-btn-mid" type="button">今运</button>
+        <button id="btnBarNatal" class="bottom-btn bottom-btn-mid" type="button">本命</button>
       </div>
       <button id="btnQuickInput" class="bottom-btn" type="button">快捷排盘</button>
     </footer>
@@ -1919,6 +2203,17 @@ html, body {
               <label class="seg-opt"><input type="radio" name="gender" value="F" /><span>女</span></label>
             </div>
           </div>
+        </div>
+
+        <div class="form-row two-col">
+          <label class="field">
+            <span>命例分组</span>
+            <select id="inpRecordGroup"></select>
+          </label>
+          <label class="field">
+            <span>备注 (选填)</span>
+            <input type="text" id="inpRecordNote" placeholder="如：本人/客户/问事备注" maxlength="40" />
+          </label>
         </div>
 
         <div class="form-row">
@@ -2125,19 +2420,56 @@ html, body {
     </div>
   </div>
 
-  <!-- 弹窗：命例库 -->
+  <!-- 弹窗：命例库 (参考文墨天机：导入导出 + 搜索 + 自由分组 + 表格列表 + 添加修改删除排盘) -->
   <div class="modal-mask hidden" id="modalRecords">
-    <div class="modal-sheet">
-      <div class="modal-header">
-        <span class="modal-title">命例管理</span>
-        <button class="modal-close" data-close="modalRecords" type="button">✕</button>
+    <div class="modal-sheet records-sheet">
+      <div class="wm-rec-header">
+        <button class="nav-btn" data-close="modalRecords" type="button">关闭</button>
+        <span class="wm-rec-title">命例管理</span>
+        <button class="nav-btn" data-close="modalRecords" type="button">命盘 <span class="nav-chevron">›</span></button>
       </div>
-      <div class="modal-body">
-        <div class="records-toolbar">
-          <input type="search" id="inpSearchRecords" placeholder="搜索姓名或日期..." />
-          <button type="button" class="btn-primary btn-sm" id="btnAddCurrentRecord">保存当前命盘</button>
+      <div class="wm-rec-body">
+        <div class="wm-rec-io-row">
+          <button type="button" class="wm-io-btn" id="btnExportRecords">导出命例</button>
+          <button type="button" class="wm-io-btn" id="btnImportRecords">导入命例</button>
+          <button type="button" class="wm-io-btn wm-io-save" id="btnAddCurrentRecord">存当前盘</button>
+          <input type="file" id="inpImportFile" accept=".json,application/json" class="hidden" />
         </div>
-        <div id="recordsList" class="records-list"></div>
+        <div class="wm-rec-search-wrap">
+          <span class="wm-search-ico">🔍</span>
+          <input type="text" id="inpSearchRecords" placeholder="搜索姓名、生辰或备注..." />
+          <button type="button" class="wm-search-clear hidden" id="btnClearSearch" aria-label="清空">✕</button>
+        </div>
+        <div class="wm-group-grid" id="groupGrid"></div>
+        <!-- 分组管理抽屉 -->
+        <div class="wm-group-mgr hidden" id="groupMgrPanel">
+          <div class="wm-gm-title">自由分组管理（新增 / 重命名 / 删除）</div>
+          <div class="wm-gm-add">
+            <input type="text" id="inpNewGroup" placeholder="输入新分组名称（如：亲戚、重点）" maxlength="12" />
+            <button type="button" class="btn-primary btn-sm" id="btnCreateGroup">新增分组</button>
+          </div>
+          <div class="wm-gm-list" id="groupMgrList"></div>
+        </div>
+        <!-- 命例表格 -->
+        <div class="wm-table-wrap">
+          <table class="wm-rec-table">
+            <thead>
+              <tr>
+                <th style="width:24%">姓名</th>
+                <th style="width:12%">性别</th>
+                <th style="width:42%">生辰</th>
+                <th style="width:22%">备注</th>
+              </tr>
+            </thead>
+            <tbody id="recordsList"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="wm-rec-footer">
+        <button type="button" class="wm-foot-btn" id="btnRecAdd">＋ 添加</button>
+        <button type="button" class="wm-foot-btn" id="btnRecEdit">✎ 修改</button>
+        <button type="button" class="wm-foot-btn" id="btnRecDel">✕ 删除</button>
+        <button type="button" class="wm-foot-btn wm-foot-primary" id="btnRecOpen">排盘</button>
       </div>
     </div>
   </div>
@@ -3798,7 +4130,8 @@ html, body {
       }
       for (let m = 1; m <= 12; m++) {
         const mb = mod12(monthStartB + m - 1);
-        result.palaceOverlays[mb].monthTag = L.LUNAR_MONTH_NAMES[m - 1] + '月';
+        const mStem = L.getMonthStemByYearStem(yStem, m);
+        result.palaceOverlays[mb].monthTag = L.LUNAR_MONTH_NAMES[m - 1] + '月 ' + STEMS[mStem];
       }
     }
 
@@ -4075,9 +4408,11 @@ html, body {
   const Z = window.ZiWeiLib;
 
   const STORAGE_RECORDS_KEY = 'ziwei_sanhe_records_v1';
+  const STORAGE_GROUPS_KEY = 'ziwei_sanhe_groups_v1';
   const STORAGE_SETTINGS_KEY = 'ziwei_sanhe_settings_v1';
+  const DEFAULT_GROUPS = ['家人', '朋友', '同学', '同事', '客户', '名人', '其他', '紫占'];
 
-  const SIHUA_COLORS = ['#1ea34b', '#8e24aa', '#1677ff', '#d92b2b']; // 禄绿 权紫 科蓝 忌红
+  const SIHUA_COLORS = ['#28a03e', '#8832a8', '#2478e0', '#d62e28']; // 禄绿 权紫 科蓝 忌红
   const LEVEL_NAMES = {
     natal: '生年',
     decadal: '大限',
@@ -4139,9 +4474,12 @@ html, body {
       showTransitStars: true,
       showMinorStars: true
     },
-    mode: 'sanhe',             // 'feixing' | 'sanhe' | 'sihua'
     selectedBranch: null,      // 当前选中宫位地支 (0..11)
     showPalaceSihua: false,    // 宫位四化星曜变色：默认关闭，点击宫格才亮起
+    activeGroup: '全部',       // 命例管理当前选中分组
+    selectedRecordId: null,    // 命例管理当前选中行 ID
+    editingRecordId: null,     // 正在修改的命例 ID (null 表示新建/排盘)
+    showGroupMgr: false,       // 是否展开自由分组管理抽屉
     chart: null,
     transitSelection: {
       level: 'natal',          // 'natal'|'decadal'|'year'|'month'|'day'|'hour'
@@ -4177,12 +4515,38 @@ html, body {
     } catch (e) { /* ignore */ }
   }
 
+  function loadGroups() {
+    try {
+      const raw = localStorage.getItem(STORAGE_GROUPS_KEY);
+      if (raw) {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr) && arr.length > 0) {
+          return arr.filter(g => typeof g === 'string' && g.trim()).map(g => g.trim());
+        }
+      }
+    } catch (e) { /* ignore */ }
+    return DEFAULT_GROUPS.slice();
+  }
+
+  function saveGroups(groups) {
+    try {
+      const clean = groups.filter(g => typeof g === 'string' && g.trim()).map(g => g.trim());
+      localStorage.setItem(STORAGE_GROUPS_KEY, JSON.stringify(clean.length ? clean : ['其他']));
+    } catch (e) { /* ignore */ }
+  }
+
+  function getRecordGroup(r) {
+    if (r && r.group && typeof r.group === 'string' && r.group.trim()) return r.group.trim();
+    if (r && r.zizhan) return '紫占';
+    return '家人';
+  }
+
   function loadRecords() {
     try {
       const raw = localStorage.getItem(STORAGE_RECORDS_KEY);
       if (raw) {
         const arr = JSON.parse(raw);
-        if (Array.isArray(arr) && arr.length > 0) return arr;
+        if (Array.isArray(arr)) return arr;
       }
     } catch (e) { /* ignore */ }
     // 默认预置示例命例 (与参考图完全一致，便于验证)
@@ -4191,6 +4555,8 @@ html, body {
         id: 'demo_20261223',
         name: '参考示例盘',
         gender: 'M',
+        group: '家人',
+        note: '默认示例',
         solarYear: 2026,
         solarMonth: 12,
         solarDay: 23,
@@ -4206,6 +4572,18 @@ html, body {
     try {
       localStorage.setItem(STORAGE_RECORDS_KEY, JSON.stringify(records));
     } catch (e) { /* ignore */ }
+  }
+
+  function populateGroupSelect(selectedVal) {
+    const sel = $('inpRecordGroup');
+    if (!sel) return;
+    const groups = loadGroups();
+    sel.innerHTML = groups.map(g => '<option value="' + escapeHtml(g) + '">' + escapeHtml(g) + '</option>').join('');
+    if (selectedVal && groups.includes(selectedVal)) {
+      sel.value = selectedVal;
+    } else if (groups.includes('家人')) {
+      sel.value = '家人';
+    }
   }
 
   function showToast(msg) {
@@ -4262,23 +4640,22 @@ html, body {
   }
 
   function renderAll() {
-    const appEl = $('app');
-    appEl.classList.remove('mode-sanhe', 'mode-feixing', 'mode-sihua');
-    appEl.classList.add('mode-' + state.mode);
-
-    const plateMap = { tian: '天盘', di: '地盘', ren: '人盘' };
-    const modeMap = { sanhe: '三合版', feixing: '飞星版', sihua: '四化版' };
-    dom.navTitle.textContent = '紫微斗数 · ' + modeMap[state.mode];
+    dom.navTitle.textContent = '紫微斗数 · 三合版';
 
     renderPalaces();
     renderCenter();
     renderTransitBar();
 
-    // 下一帧绘制 SVG 箭头与三方四正连线 (确保布局尺寸精确)
+    // 下一帧及布局稳定后绘制 SVG 箭头与三方四正连线 (确保手机端与弹窗关闭后坐标精确)
     requestAnimationFrame(() => {
       renderOuterSvg();
       renderCenterSvg();
     });
+    clearTimeout(renderAll._svgTimer);
+    renderAll._svgTimer = setTimeout(() => {
+      renderOuterSvg();
+      renderCenterSvg();
+    }, 80);
   }
 
   // ---------- 渲染十二宫 ----------
@@ -4290,9 +4667,14 @@ html, body {
     const tri1 = Z.mod12(selB + 4);
     const tri2 = Z.mod12(selB + 8);
 
-    // 仅在点击宫格激活宫干四化 (或飞星模式) 时，才高亮目标星曜的四化变色
+    // 今日农历虚岁，用于在本命盘以文墨风格红字斜体下划线标出当前所在大限
+    const nowDt = new Date();
+    const todayLn = L.solarToLunar(nowDt.getFullYear(), nowDt.getMonth() + 1, nowDt.getDate());
+    const curVirtualAge = todayLn.year - chart.lunar.year + 1;
+
+    // 仅在点击宫格激活宫干四化时，才高亮目标星曜的四化变色
     const flyingMap = {};
-    if (state.showPalaceSihua || state.mode === 'feixing') {
+    if (state.showPalaceSihua) {
       const selFlies = Z.getPalaceFlyingSihua(chart, selB);
       for (const f of selFlies) {
         if (!flyingMap[f.targetBranch]) flyingMap[f.targetBranch] = [];
@@ -4312,10 +4694,6 @@ html, body {
       else if (b === tri1 || b === tri2) cell.classList.add('is-sanfang');
 
       const flyHere = flyingMap[b] || [];
-      if (state.mode === 'feixing' && flyHere.length > 0) {
-        const clsNames = ['fly-lu', 'fly-quan', 'fly-ke', 'fly-ji'];
-        cell.classList.add(clsNames[flyHere[0].type]);
-      }
 
       // 1. 顶部星曜列
       const visibleStars = state.settings.showMinorStars
@@ -4404,8 +4782,9 @@ html, body {
       }
 
       if (!isTransitActive) {
+        const isCurDec = (curVirtualAge >= p.decadalStart && curVirtualAge <= p.decadalEnd);
         footHtml += '<div class="foot-center">'
-          + '<span class="decadal-range">' + p.decadalStart + '~' + p.decadalEnd + '</span>'
+          + '<span class="decadal-range' + (isCurDec ? ' is-cur-dec' : '') + '">' + p.decadalStart + '~' + p.decadalEnd + '</span>'
           + '<span class="palace-name">' + p.name + '</span>'
           + '</div>';
       } else {
@@ -4546,7 +4925,7 @@ html, body {
       if (t.level === 'decadal' && t.decadal) {
         infoTxt = '大限: ' + t.decadal.label + ' (' + L.STEMS[t.decadal.stem] + '干)';
       } else if (t.level === 'year' && t.year) {
-        infoTxt = '流年: ' + t.year.year + ' ' + t.year.ganZhi + '年 (' + t.year.age + '岁)';
+        infoTxt = '流年: ' + t.year.year + ' ' + t.year.ganZhi + '年 虚岁' + t.year.age + '岁';
       } else if (t.level === 'month' && t.month) {
         infoTxt = '流月: ' + t.year.year + ' ' + t.year.ganZhi + '年 农历' + t.month.label;
       } else if (t.level === 'day' && t.day) {
@@ -4556,6 +4935,8 @@ html, body {
       }
       statusLineHtml = '<div class="center-transit-line">' + infoTxt + '</div>';
     }
+
+    const selfLegendHtml = '<div class="self-legend">自化图示：<span class="lg-lu">→禄</span><span class="lg-quan">→权</span><span class="lg-ke">→科</span><span class="lg-ji">→忌</span></div>';
 
     // 文墨经典 6 色层级/一键今运条 [本 | 限 | 年 | 月 | 日 | 时]
     const lvlRankMap = { natal: 0, decadal: 1, year: 2, month: 3, day: 4, hour: 5 };
@@ -4599,6 +4980,7 @@ html, body {
       + '</div>'
       + '<div class="center-bottom-area">'
       +    statusLineHtml
+      +    selfLegendHtml
       +    levelBarHtml
       + '</div>';
   }
@@ -4665,32 +5047,6 @@ html, body {
           parts.push(svgArrow(sx, sy, ex, ey, SIHUA_COLORS[item.type], 1.6));
         });
       }
-    }
-
-    // 3. 飞星模式：绘制从选中宫位飞向目标宫位的彩色四化飞线
-    if (state.mode === 'feixing') {
-      const flies = Z.getPalaceFlyingSihua(state.chart, selB);
-      flies.forEach((f, idx) => {
-        if (f.targetBranch < 0 || f.targetBranch === selB) return;
-        const s = anchorPx(selB, w, h);
-        const e = anchorPx(f.targetBranch, w, h);
-        const dx = e.x - s.x;
-        const dy = e.y - s.y;
-        const dist = Math.hypot(dx, dy) || 1;
-        const ux = dx / dist;
-        const uy = dy / dist;
-        const px = -uy;
-        const py = ux;
-        const off = (idx - 1.5) * 4;
-        parts.push(svgArrow(
-          s.x + ux * 4 + px * off,
-          s.y + uy * 4 + py * off,
-          e.x - ux * 6 + px * off,
-          e.y - uy * 6 + py * off,
-          SIHUA_COLORS[f.type],
-          1.7
-        ));
-      });
     }
 
     svg.innerHTML = parts.join('');
@@ -5077,25 +5433,36 @@ html, body {
     $(id).classList.add('hidden');
   }
 
-  function populateInputModal() {
-    const inp = state.input;
-    $('inpName').value = inp.name === '匿名' ? '' : inp.name;
-    document.querySelector('input[name="gender"][value="' + inp.gender + '"]').checked = true;
+  function populateInputModal(recordToEdit, presetGroup) {
+    const inp = recordToEdit || state.input;
+    const isEditing = !!recordToEdit;
+    const modalTitleEl = document.querySelector('#modalInput .modal-title');
+    if (modalTitleEl) modalTitleEl.textContent = isEditing ? '修改命例' : '快捷排盘';
+
+    $('inpName').value = inp.name === '匿名' ? '' : (inp.name || '');
+    document.querySelector('input[name="gender"][value="' + (inp.gender || 'M') + '"]').checked = true;
+    const defaultGrp = recordToEdit
+      ? getRecordGroup(recordToEdit)
+      : (presetGroup || (inp.zizhan ? '紫占' : (inp.group || '家人')));
+    populateGroupSelect(defaultGrp);
+    $('inpRecordNote').value = inp.note || '';
+
     $('inpSolarDate').value = L.formatSolarDate(inp.solarYear, inp.solarMonth, inp.solarDay);
     $('inpSolarTime').value = L.pad2(inp.solarHour) + ':' + L.pad2(inp.solarMinute);
     $('inpUseTST').checked = inp.useTrueSolarTime !== false;
 
+    const lngVal = typeof inp.longitude === 'number' ? inp.longitude : 120.0;
     const citySel = $('inpCity');
-    const matchOpt = Array.from(citySel.options).find(o => o.value !== 'custom' && Math.abs(parseFloat(o.value) - inp.longitude) < 0.05);
+    const matchOpt = Array.from(citySel.options).find(o => o.value !== 'custom' && Math.abs(parseFloat(o.value) - lngVal) < 0.05);
     if (matchOpt) {
       citySel.value = matchOpt.value;
       $('customLngRow').classList.add('hidden');
     } else {
       citySel.value = 'custom';
-      $('inpCustomLng').value = inp.longitude;
+      $('inpCustomLng').value = lngVal;
       $('customLngRow').classList.remove('hidden');
     }
-    $('tstLngDisplay').textContent = (inp.useTrueSolarTime !== false ? '启用' : '关闭') + ' (' + inp.longitude.toFixed(1) + '°E)';
+    $('tstLngDisplay').textContent = (inp.useTrueSolarTime !== false ? '启用' : '关闭') + ' (' + lngVal.toFixed(1) + '°E)';
 
     // 同步农历表单初始值
     const ln = L.solarToLunar(inp.solarYear, inp.solarMonth, inp.solarDay);
@@ -5106,13 +5473,14 @@ html, body {
     $('inpLunarHour').value = String(L.hourToShichen(inp.solarHour));
 
     // 同步四柱(八字)表单初始值
-    const jq = state.chart.bazi.jieqi;
-    setBaziSelectors(jq.year.stem, jq.year.branch, jq.month.stem, jq.month.branch, jq.day.stem, jq.day.branch, jq.hour.stem, jq.hour.branch);
+    const bz = L.getBazi(inp.solarYear, inp.solarMonth, inp.solarDay, inp.solarHour, inp.solarMinute, inp.gender || 'M', inp.useTrueSolarTime !== false).jieqi;
+    setBaziSelectors(bz.year.stem, bz.year.branch, bz.month.stem, bz.month.branch, bz.day.stem, bz.day.branch, bz.hour.stem, bz.hour.branch);
     updateBaziMatches(inp.solarYear);
 
     // 同步紫占表单初始值
     $('inpZzQuestion').value = (inp.zizhan && inp.zizhan.question) ? inp.zizhan.question : '';
     updateZizhanPreviews();
+    switchInputCalType('solar');
   }
 
   let _zzRandomPending = null;
@@ -5166,7 +5534,13 @@ html, body {
     $('baziFields').classList.toggle('hidden', calType !== 'bazi');
     $('zizhanFields').classList.toggle('hidden', calType !== 'zizhan');
     if (calType === 'bazi') updateBaziMatches(state.input.solarYear);
-    if (calType === 'zizhan') updateZizhanPreviews();
+    if (calType === 'zizhan') {
+      updateZizhanPreviews();
+      const grpSel = $('inpRecordGroup');
+      if (grpSel && Array.from(grpSel.options).some(o => o.value === '紫占')) {
+        grpSel.value = '紫占';
+      }
+    }
   }
 
   let _baziMatches = [];
@@ -5294,29 +5668,34 @@ html, body {
     const useTST = $('inpUseTST').checked;
     const cityVal = $('inpCity').value;
     const longitude = cityVal === 'custom' ? (parseFloat($('inpCustomLng').value) || 120.0) : parseFloat(cityVal);
+    const group = ($('inpRecordGroup') && $('inpRecordGroup').value) || (calType === 'zizhan' ? '紫占' : '家人');
+    const note = ($('inpRecordNote') ? $('inpRecordNote').value.trim() : '');
 
     if (calType === 'zizhan') {
       const zzMode = document.querySelector('input[name="zzMode"]:checked').value;
       const question = $('inpZzQuestion').value.trim();
+      let res;
       if (zzMode === 'random') {
-        const res = _zzRandomPending
+        res = _zzRandomPending
           ? Object.assign({}, _zzRandomPending, { gender, name: question || '紫占问事' })
           : Z.generateZizhanInput('random', { gender, longitude, useTrueSolarTime: useTST, question });
         if (res.zizhan) res.zizhan.question = question;
         _zzRandomPending = null;
-        return res;
-      }
-      if (zzMode === 'number') {
+      } else if (zzMode === 'number') {
         const numSubMode = document.querySelector('input[name="zzNumSub"]:checked').value;
         const n1 = numSubMode === 'taiji' ? $('inpZzSingleN').value : $('inpZzN1').value;
         const n2 = $('inpZzN2').value;
         const n3 = $('inpZzN3').value;
-        return Z.generateZizhanInput('number', {
+        res = Z.generateZizhanInput('number', {
           gender, longitude, useTrueSolarTime: useTST, question,
           numSubMode, n1, n2, n3
         });
+      } else {
+        res = Z.generateZizhanInput('now', { gender, longitude, useTrueSolarTime: useTST, question });
       }
-      return Z.generateZizhanInput('now', { gender, longitude, useTrueSolarTime: useTST, question });
+      res.group = group || '紫占';
+      res.note = note || (res.zizhan ? res.zizhan.modeLabel : '');
+      return res;
     }
 
     let solarYear, solarMonth, solarDay, solarHour, solarMinute;
@@ -5374,36 +5753,122 @@ html, body {
     }
 
     return {
-      name, gender,
+      name, gender, group, note,
       solarYear, solarMonth, solarDay, solarHour, solarMinute,
       longitude, useTrueSolarTime: useTST
     };
   }
 
+  function formatRecordBirth(r) {
+    try {
+      const ln = L.solarToLunar(r.solarYear, r.solarMonth, r.solarDay);
+      const shichen = L.SHICHEN_NAMES[L.hourToShichen(r.solarHour)] || '';
+      const base = ln.year + ln.monthName + ln.dayName + shichen;
+      return r.zizhan ? ('紫占·' + base) : base;
+    } catch (e) {
+      return L.formatSolarDateTime(r.solarYear, r.solarMonth, r.solarDay, r.solarHour, r.solarMinute);
+    }
+  }
+
+  function renderGroupGrid() {
+    const groups = loadGroups();
+    if (state.activeGroup !== '全部' && !groups.includes(state.activeGroup)) {
+      state.activeGroup = '全部';
+    }
+    let html = '<button type="button" class="wm-grp-pill' + (state.activeGroup === '全部' ? ' active' : '') + '" data-grp="全部">全部</button>';
+    for (const g of groups) {
+      const act = state.activeGroup === g ? ' active' : '';
+      html += '<button type="button" class="wm-grp-pill' + act + '" data-grp="' + escapeHtml(g) + '">' + escapeHtml(g) + '</button>';
+    }
+    html += '<button type="button" class="wm-grp-pill wm-grp-gear' + (state.showGroupMgr ? ' active' : '') + '" data-grp="__mgr__" title="管理分组">⚙</button>';
+    $('groupGrid').innerHTML = html;
+  }
+
+  function renderGroupMgr() {
+    const panel = $('groupMgrPanel');
+    panel.classList.toggle('hidden', !state.showGroupMgr);
+    if (!state.showGroupMgr) return;
+
+    const groups = loadGroups();
+    const records = loadRecords();
+    $('groupMgrList').innerHTML = groups.map((g, idx) => {
+      const cnt = records.filter(r => getRecordGroup(r) === g).length;
+      const canDel = groups.length > 1;
+      return '<div class="wm-gm-row" data-gidx="' + idx + '">'
+        + '<input type="text" class="wm-gm-input" value="' + escapeHtml(g) + '" maxlength="12" />'
+        + '<span class="wm-gm-count">' + cnt + '条</span>'
+        + '<button type="button" class="wm-gm-btn" data-gact="rename">改名</button>'
+        + (canDel ? '<button type="button" class="wm-gm-btn danger" data-gact="del">删除</button>' : '')
+        + '</div>';
+    }).join('');
+  }
+
+  function loadRecordIntoChart(rec) {
+    if (!rec) return;
+    state.input = {
+      name: rec.name || '匿名',
+      gender: rec.gender || 'M',
+      group: getRecordGroup(rec),
+      note: rec.note || '',
+      solarYear: rec.solarYear,
+      solarMonth: rec.solarMonth,
+      solarDay: rec.solarDay,
+      solarHour: rec.solarHour,
+      solarMinute: rec.solarMinute,
+      longitude: typeof rec.longitude === 'number' ? rec.longitude : 120.0,
+      useTrueSolarTime: rec.useTrueSolarTime !== false,
+      customMingBranch: rec.customMingBranch,
+      zizhan: rec.zizhan
+    };
+    state.selectedBranch = null;
+    recompute(false);
+    closeModal('modalRecords');
+    showToast('已排盘：' + (rec.name || '匿名'));
+  }
+
   function renderRecordsModal() {
+    renderGroupGrid();
+    renderGroupMgr();
+
     const kw = $('inpSearchRecords').value.trim().toLowerCase();
-    const list = loadRecords().filter(r => {
+    $('btnClearSearch').classList.toggle('hidden', !kw);
+
+    const allRecords = loadRecords();
+    const list = allRecords.filter(r => {
+      const grp = getRecordGroup(r);
+      if (state.activeGroup !== '全部' && grp !== state.activeGroup) return false;
       if (!kw) return true;
       const dateStr = L.formatSolarDate(r.solarYear, r.solarMonth, r.solarDay);
-      return (r.name || '').toLowerCase().includes(kw) || dateStr.includes(kw);
+      const birthStr = formatRecordBirth(r).toLowerCase();
+      return (r.name || '').toLowerCase().includes(kw)
+        || (r.note || '').toLowerCase().includes(kw)
+        || grp.toLowerCase().includes(kw)
+        || dateStr.includes(kw)
+        || birthStr.includes(kw);
     });
 
     if (!list.length) {
-      dom.recordsList.innerHTML = '<div style="text-align:center;color:#888;padding:24px 0;">暂无匹配命例</div>';
+      state.selectedRecordId = null;
+      dom.recordsList.innerHTML = '<tr class="wm-rec-empty"><td colspan="4">当前分组暂无命例，可点击「＋ 添加」或「存当前盘」</td></tr>';
       return;
+    }
+
+    if (!list.some(r => r.id === state.selectedRecordId)) {
+      state.selectedRecordId = list[0].id;
     }
 
     dom.recordsList.innerHTML = list.map(r => {
       const g = r.gender === 'M' ? '男' : '女';
-      const dt = L.formatSolarDateTime(r.solarYear, r.solarMonth, r.solarDay, r.solarHour, r.solarMinute);
-      const zzTag = r.zizhan ? '<span class="record-badge-zz">紫占·' + escapeHtml(r.zizhan.modeLabel || '占卜') + '</span>' : '';
-      return '<div class="record-card" data-rid="' + r.id + '">'
-        + '<div>'
-        + '  <div class="record-name">' + zzTag + escapeHtml(r.name || '匿名') + ' <span style="font-weight:400;color:#666">(' + g + ')</span></div>'
-        + '  <div class="record-meta">' + (r.zizhan && r.zizhan.detail ? escapeHtml(r.zizhan.detail) + ' · ' : '公历 ') + dt + '</div>'
-        + '</div>'
-        + '<button type="button" class="record-del" data-del="' + r.id + '">删除</button>'
-        + '</div>';
+      const birth = formatRecordBirth(r);
+      const grp = getRecordGroup(r);
+      const noteDisplay = r.note ? r.note : (state.activeGroup === '全部' ? grp : '无');
+      const selCls = (r.id === state.selectedRecordId) ? ' class="is-selected"' : '';
+      return '<tr data-rid="' + escapeHtml(r.id) + '"' + selCls + '>'
+        + '<td>' + escapeHtml(r.name || '匿名') + '</td>'
+        + '<td>' + g + '</td>'
+        + '<td>' + escapeHtml(birth) + '</td>'
+        + '<td>' + escapeHtml(noteDisplay) + '</td>'
+        + '</tr>';
     }).join('');
   }
 
@@ -5556,19 +6021,22 @@ html, body {
       renderToolsSummary();
       openModal('modalTools');
     });
-    $('btnQuickInput').addEventListener('click', () => {
-      populateInputModal();
+    $('btnBarZizhan').addEventListener('click', () => {
+      state.editingRecordId = null;
+      populateInputModal(null, '紫占');
+      switchInputCalType('zizhan');
       openModal('modalInput');
     });
-
-    // 飞星 / 三合 / 四化 切换
-    document.querySelectorAll('.mode-tab').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.mode-tab').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        state.mode = btn.dataset.mode;
-        renderAll();
-      });
+    $('btnBarToday').addEventListener('click', () => {
+      jumpToToday();
+    });
+    $('btnBarNatal').addEventListener('click', () => {
+      jumpToTodayLevel('natal');
+    });
+    $('btnQuickInput').addEventListener('click', () => {
+      state.editingRecordId = null;
+      populateInputModal();
+      openModal('modalInput');
     });
 
     // 点击十二宫：首次点击亮起该宫宫干四化与三方四正；已亮起状态下再点同一宫位弹出宫位详批
@@ -5731,13 +6199,20 @@ html, body {
       });
     });
 
-    // 弹窗关闭
-    document.querySelectorAll('.modal-close').forEach(btn => {
-      btn.addEventListener('click', () => closeModal(btn.dataset.close));
+    // 弹窗关闭 (兼容顶部关闭按钮与 data-close 属性)
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.dataset.close;
+        if (targetId === 'modalInput') state.editingRecordId = null;
+        closeModal(targetId);
+      });
     });
     document.querySelectorAll('.modal-mask').forEach(mask => {
       mask.addEventListener('click', e => {
-        if (e.target === mask) mask.classList.add('hidden');
+        if (e.target === mask) {
+          if (mask.id === 'modalInput') state.editingRecordId = null;
+          mask.classList.add('hidden');
+        }
       });
     });
 
@@ -5891,10 +6366,22 @@ html, body {
       e.preventDefault();
       const data = readInputFromForm();
       if (!data) return;
+      if (state.editingRecordId) {
+        const records = loadRecords();
+        const idx = records.findIndex(r => r.id === state.editingRecordId);
+        if (idx >= 0) {
+          records[idx] = Object.assign({}, records[idx], data, { id: state.editingRecordId });
+          saveRecords(records);
+        }
+        state.editingRecordId = null;
+      }
       state.input = data;
       state.selectedBranch = null;
       recompute(false);
       closeModal('modalInput');
+      if (!$('modalRecords').classList.contains('hidden')) {
+        renderRecordsModal();
+      }
       showToast('排盘完成');
     });
 
@@ -5902,60 +6389,255 @@ html, body {
       const data = readInputFromForm();
       if (!data) return;
       const records = loadRecords();
-      records.unshift(Object.assign({ id: 'rec_' + Date.now() }, data));
+      if (state.editingRecordId) {
+        const idx = records.findIndex(r => r.id === state.editingRecordId);
+        if (idx >= 0) {
+          records[idx] = Object.assign({}, records[idx], data, { id: state.editingRecordId });
+          state.selectedRecordId = state.editingRecordId;
+        } else {
+          const newId = 'rec_' + Date.now();
+          records.unshift(Object.assign({ id: newId }, data));
+          state.selectedRecordId = newId;
+        }
+        state.editingRecordId = null;
+      } else {
+        const newId = 'rec_' + Date.now();
+        records.unshift(Object.assign({ id: newId }, data));
+        state.selectedRecordId = newId;
+      }
       saveRecords(records);
       state.input = data;
       state.selectedBranch = null;
       recompute(false);
       closeModal('modalInput');
+      closeModal('modalRecords');
       showToast('已保存命例并排盘');
     });
 
-    // 命例库交互
+    // 命例库交互 (搜索 / 分组切换 / 自由分组管理 / 导入导出 / 表格点选 / 添加修改删除排盘)
     $('inpSearchRecords').addEventListener('input', renderRecordsModal);
+    $('btnClearSearch').addEventListener('click', () => {
+      $('inpSearchRecords').value = '';
+      renderRecordsModal();
+    });
+
+    $('groupGrid').addEventListener('click', e => {
+      const btn = e.target.closest('.wm-grp-pill');
+      if (!btn) return;
+      const grp = btn.dataset.grp;
+      if (grp === '__mgr__') {
+        state.showGroupMgr = !state.showGroupMgr;
+        renderGroupGrid();
+        renderGroupMgr();
+        return;
+      }
+      state.activeGroup = grp;
+      renderRecordsModal();
+    });
+
+    $('btnCreateGroup').addEventListener('click', () => {
+      const name = $('inpNewGroup').value.trim();
+      if (!name) {
+        showToast('请输入新分组名称');
+        return;
+      }
+      if (name === '全部') {
+        showToast('“全部”为系统保留名称');
+        return;
+      }
+      const groups = loadGroups();
+      if (groups.includes(name)) {
+        showToast('分组“' + name + '”已存在');
+        return;
+      }
+      groups.push(name);
+      saveGroups(groups);
+      $('inpNewGroup').value = '';
+      state.activeGroup = name;
+      populateGroupSelect(name);
+      renderRecordsModal();
+      showToast('已新增分组：' + name);
+    });
+
+    $('groupMgrList').addEventListener('click', e => {
+      const btn = e.target.closest('.wm-gm-btn');
+      if (!btn) return;
+      const row = btn.closest('.wm-gm-row');
+      const idx = parseInt(row.dataset.gidx, 10);
+      const groups = loadGroups();
+      const oldName = groups[idx];
+      if (!oldName) return;
+
+      const act = btn.dataset.gact;
+      if (act === 'rename') {
+        const newName = row.querySelector('.wm-gm-input').value.trim();
+        if (!newName || newName === '全部') {
+          showToast('分组名称无效');
+          return;
+        }
+        if (newName === oldName) return;
+        if (groups.includes(newName)) {
+          showToast('已存在同名分组');
+          return;
+        }
+        groups[idx] = newName;
+        saveGroups(groups);
+        const records = loadRecords().map(r => (getRecordGroup(r) === oldName ? Object.assign({}, r, { group: newName }) : r));
+        saveRecords(records);
+        if (state.activeGroup === oldName) state.activeGroup = newName;
+        populateGroupSelect();
+        renderRecordsModal();
+        showToast('已将“' + oldName + '”改名为“' + newName + '”');
+      } else if (act === 'del') {
+        if (groups.length <= 1) {
+          showToast('至少保留一个分组');
+          return;
+        }
+        groups.splice(idx, 1);
+        saveGroups(groups);
+        const fallback = groups.includes('其他') ? '其他' : groups[0];
+        const records = loadRecords().map(r => (getRecordGroup(r) === oldName ? Object.assign({}, r, { group: fallback }) : r));
+        saveRecords(records);
+        if (state.activeGroup === oldName) state.activeGroup = '全部';
+        populateGroupSelect();
+        renderRecordsModal();
+        showToast('已删除分组，原命例已移至“' + fallback + '”');
+      }
+    });
+
     $('btnAddCurrentRecord').addEventListener('click', () => {
       const records = loadRecords();
-      records.unshift(Object.assign({ id: 'rec_' + Date.now() }, state.input));
+      const targetGroup = state.input.zizhan
+        ? '紫占'
+        : (state.activeGroup !== '全部' ? state.activeGroup : (state.input.group || '家人'));
+      const newId = 'rec_' + Date.now();
+      records.unshift(Object.assign({ id: newId }, state.input, { group: targetGroup }));
       saveRecords(records);
+      state.selectedRecordId = newId;
       renderRecordsModal();
-      showToast('已保存当前命盘到命例库');
+      showToast('已保存当前命盘到「' + targetGroup + '」');
+    });
+
+    $('btnExportRecords').addEventListener('click', () => {
+      const payload = {
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        groups: loadGroups(),
+        records: loadRecords()
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const d = new Date();
+      a.href = url;
+      a.download = 'ziwei-records-' + d.getFullYear() + L.pad2(d.getMonth() + 1) + L.pad2(d.getDate()) + '.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('已导出 ' + payload.records.length + ' 条命例');
+    });
+
+    $('btnImportRecords').addEventListener('click', () => {
+      $('inpImportFile').value = '';
+      $('inpImportFile').click();
+    });
+
+    $('inpImportFile').addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ''));
+          const incomingRecords = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.records) ? parsed.records : null);
+          if (!incomingRecords) {
+            showToast('文件格式不支持，请选择导出的 JSON 命例文件');
+            return;
+          }
+          const groups = loadGroups();
+          if (Array.isArray(parsed.groups)) {
+            parsed.groups.forEach(g => {
+              if (typeof g === 'string' && g.trim() && !groups.includes(g.trim())) groups.push(g.trim());
+            });
+          }
+          const existing = loadRecords();
+          const existIds = new Set(existing.map(r => r.id));
+          let added = 0;
+          incomingRecords.forEach((r, idx) => {
+            if (!r || typeof r.solarYear !== 'number') return;
+            const grp = getRecordGroup(r);
+            if (!groups.includes(grp)) groups.push(grp);
+            const id = (r.id && !existIds.has(r.id)) ? r.id : ('imp_' + Date.now() + '_' + idx);
+            existIds.add(id);
+            existing.unshift(Object.assign({}, r, { id, group: grp }));
+            added++;
+          });
+          saveGroups(groups);
+          saveRecords(existing);
+          populateGroupSelect();
+          renderRecordsModal();
+          showToast('成功导入 ' + added + ' 条命例');
+        } catch (err) {
+          showToast('导入失败：JSON 文件解析出错');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
     });
 
     dom.recordsList.addEventListener('click', e => {
-      const delBtn = e.target.closest('.record-del');
-      if (delBtn) {
-        e.stopPropagation();
-        const id = delBtn.dataset.del;
-        const records = loadRecords().filter(r => r.id !== id);
-        saveRecords(records);
-        renderRecordsModal();
-        showToast('已删除命例');
+      const tr = e.target.closest('tr[data-rid]');
+      if (!tr) return;
+      state.selectedRecordId = tr.dataset.rid;
+      dom.recordsList.querySelectorAll('tr').forEach(r => r.classList.remove('is-selected'));
+      tr.classList.add('is-selected');
+    });
+
+    dom.recordsList.addEventListener('dblclick', e => {
+      const tr = e.target.closest('tr[data-rid]');
+      if (!tr) return;
+      const rec = loadRecords().find(r => r.id === tr.dataset.rid);
+      if (rec) loadRecordIntoChart(rec);
+    });
+
+    $('btnRecAdd').addEventListener('click', () => {
+      state.editingRecordId = null;
+      const presetGrp = state.activeGroup !== '全部' ? state.activeGroup : '家人';
+      populateInputModal(null, presetGrp);
+      openModal('modalInput');
+    });
+
+    $('btnRecEdit').addEventListener('click', () => {
+      if (!state.selectedRecordId) {
+        showToast('请先选中要修改的命例');
         return;
       }
-      const card = e.target.closest('.record-card');
-      if (card) {
-        const id = card.dataset.rid;
-        const rec = loadRecords().find(r => r.id === id);
-        if (rec) {
-          state.input = {
-            name: rec.name,
-            gender: rec.gender,
-            solarYear: rec.solarYear,
-            solarMonth: rec.solarMonth,
-            solarDay: rec.solarDay,
-            solarHour: rec.solarHour,
-            solarMinute: rec.solarMinute,
-            longitude: rec.longitude || 120.0,
-            useTrueSolarTime: rec.useTrueSolarTime !== false,
-            customMingBranch: rec.customMingBranch,
-            zizhan: rec.zizhan
-          };
-          state.selectedBranch = null;
-          recompute(false);
-          closeModal('modalRecords');
-          showToast('已加载命例：' + rec.name);
-        }
+      const rec = loadRecords().find(r => r.id === state.selectedRecordId);
+      if (!rec) return;
+      state.editingRecordId = rec.id;
+      populateInputModal(rec);
+      openModal('modalInput');
+    });
+
+    $('btnRecDel').addEventListener('click', () => {
+      if (!state.selectedRecordId) {
+        showToast('请先选中要删除的命例');
+        return;
       }
+      const records = loadRecords().filter(r => r.id !== state.selectedRecordId);
+      saveRecords(records);
+      state.selectedRecordId = null;
+      renderRecordsModal();
+      showToast('已删除选中的命例');
+    });
+
+    $('btnRecOpen').addEventListener('click', () => {
+      if (!state.selectedRecordId) {
+        showToast('请先选中一条命例');
+        return;
+      }
+      const rec = loadRecords().find(r => r.id === state.selectedRecordId);
+      if (rec) loadRecordIntoChart(rec);
     });
 
     // 设置页实时生效
@@ -5982,7 +6664,8 @@ html, body {
     // 常用功能按钮
     $('btnOpenZizhan').addEventListener('click', () => {
       closeModal('modalTools');
-      populateInputModal();
+      state.editingRecordId = null;
+      populateInputModal(null, '紫占');
       switchInputCalType('zizhan');
       openModal('modalInput');
     });
@@ -6016,8 +6699,10 @@ html, body {
       }, 40);
     };
     window.addEventListener('resize', scheduleSvgRedraw);
-    if (typeof ResizeObserver !== 'undefined' && dom.chartOuter) {
-      new ResizeObserver(scheduleSvgRedraw).observe(dom.chartOuter);
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(scheduleSvgRedraw);
+      if (dom.chartOuter) ro.observe(dom.chartOuter);
+      if (dom.palaceGrid) ro.observe(dom.palaceGrid);
     }
   }
 
@@ -6076,6 +6761,7 @@ html, body {
 
     loadSettings();
     initLunarDropdowns();
+    populateGroupSelect();
     bindEvents();
     recompute(false);
   }
