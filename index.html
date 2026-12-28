@@ -804,6 +804,44 @@ html, body {
   background: #eceef1;
 }
 
+/* 中宫快捷操作行：紫占 / 排盘（替代原底部重复栏，释放纵向空间） */
+.center-quick-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  width: 96%;
+  margin-top: 2px;
+}
+
+.center-quick-btn {
+  border: 1px solid #b8bec7;
+  border-radius: 3px;
+  background: #f6f7f9;
+  color: #2c3545;
+  font-size: clamp(9.5px, 2.35vw, 11.5px);
+  font-weight: 500;
+  padding: 2.5px 4px;
+  line-height: 1.25;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.center-quick-btn:active {
+  opacity: 0.78;
+}
+
+.center-quick-btn.is-zz {
+  color: #6d28d9;
+  border-color: #c4b5fd;
+  background: #f5f3ff;
+}
+
+.center-quick-btn.is-paipan {
+  color: #1877f2;
+  border-color: #93c5fd;
+  background: #eff6ff;
+}
+
 .wm-lvl-btn {
   border: none;
   border-right: 1px solid #c5cad2;
@@ -838,6 +876,7 @@ html, body {
   border-top: 1px solid #b8bcc0;
   background: #f5f5f5;
   user-select: none;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 .transit-row {
@@ -2327,17 +2366,6 @@ html, body {
         <button class="transit-arrow" data-scroll="rowHour" type="button" aria-label="向右滚动">▷</button>
       </div>
     </section>
-
-    <!-- 底部快捷操作栏 (紫占 / 排盘 / 本命 / 年运 / 月运 / 日运 / 时运) -->
-    <footer class="bottom-bar">
-      <button id="btnBarZizhan" class="bottom-btn bottom-btn-zz" type="button">紫占</button>
-      <button id="btnQuickInput" class="bottom-btn bottom-btn-primary" type="button">排盘</button>
-      <button id="btnBarNatal" class="bottom-btn" data-bar-level="natal" type="button">本命</button>
-      <button id="btnBarYear" class="bottom-btn" data-bar-level="year" type="button">年运</button>
-      <button id="btnBarMonth" class="bottom-btn" data-bar-level="month" type="button">月运</button>
-      <button id="btnBarDay" class="bottom-btn" data-bar-level="day" type="button">日运</button>
-      <button id="btnBarHour" class="bottom-btn" data-bar-level="hour" type="button">时运</button>
-    </footer>
   </div>
 
   <!-- 弹窗：快捷排盘 -->
@@ -5502,6 +5530,11 @@ html, body {
       }).join('')
       + '</div>';
 
+    const quickRowHtml = '<div class="center-quick-row">'
+      + '<button type="button" class="center-quick-btn is-zz" data-center-act="zizhan">紫占起盘</button>'
+      + '<button type="button" class="center-quick-btn is-paipan" data-center-act="paipan">快捷排盘</button>'
+      + '</div>';
+
     dom.centerContent.innerHTML = ''
       + '<div class="center-brand">'
       + '  <span class="brand-main">' + brandTitle + '</span>'
@@ -5528,6 +5561,7 @@ html, body {
       +    statusLineHtml
       +    selfLegendHtml
       +    levelBarHtml
+      +    quickRowHtml
       + '</div>';
   }
 
@@ -5634,25 +5668,25 @@ html, body {
 
     const fontSize = W < 440 ? 9 : 11;
 
-    // 1. 十二方位标签 (参考文墨天机排布)
+    // 1. 十二方位标签（严格居中对齐各自对应宫格的正中位置）
     // 顶部: 午(正南方), 未(南偏西)
-    drawDirText(parts, cellRects[6].x + cellRects[6].w * 0.35, gy - 5, '正南方', fontSize, false);
-    drawDirText(parts, cellRects[7].x + cellRects[7].w * 0.65, gy - 5, '南偏西', fontSize, false);
+    drawDirText(parts, cellRects[6].x + cellRects[6].w * 0.5, gy - 5, '正南方', fontSize, false);
+    drawDirText(parts, cellRects[7].x + cellRects[7].w * 0.5, gy - 5, '南偏西', fontSize, false);
     // 底部: 丑(北偏东), 子(正北方)
-    drawDirText(parts, cellRects[1].x + cellRects[1].w * 0.35, gy + gh + fontSize + 2, '北偏东', fontSize, false);
-    drawDirText(parts, cellRects[0].x + cellRects[0].w * 0.65, gy + gh + fontSize + 2, '正北方', fontSize, false);
+    drawDirText(parts, cellRects[1].x + cellRects[1].w * 0.5, gy + gh + fontSize + 2, '北偏东', fontSize, false);
+    drawDirText(parts, cellRects[0].x + cellRects[0].w * 0.5, gy + gh + fontSize + 2, '正北方', fontSize, false);
     // 左侧竖排: 巳(南偏东), 辰(东偏南), 卯(正东方), 寅(东偏北)
-    drawDirText(parts, gx - fontSize * 0.65, cellRects[5].y + cellRects[5].h * 0.45, '南偏东', fontSize, true);
-    drawDirText(parts, gx - fontSize * 0.65, cellRects[4].y + cellRects[4].h * 0.32, '东偏南', fontSize, true);
-    drawDirText(parts, gx - fontSize * 0.65, cellRects[3].y + cellRects[3].h * 0.68, '正东方', fontSize, true);
-    drawDirText(parts, gx - fontSize * 0.65, cellRects[2].y + cellRects[2].h * 0.55, '东偏北', fontSize, true);
+    drawDirText(parts, gx - fontSize * 0.65, cellRects[5].y + cellRects[5].h * 0.5, '南偏东', fontSize, true);
+    drawDirText(parts, gx - fontSize * 0.65, cellRects[4].y + cellRects[4].h * 0.5, '东偏南', fontSize, true);
+    drawDirText(parts, gx - fontSize * 0.65, cellRects[3].y + cellRects[3].h * 0.5, '正东方', fontSize, true);
+    drawDirText(parts, gx - fontSize * 0.65, cellRects[2].y + cellRects[2].h * 0.5, '东偏北', fontSize, true);
     // 右侧竖排: 申(西偏南), 酉(正西方), 戌(西偏北), 亥(北偏西)
-    drawDirText(parts, gx + gw + fontSize * 0.65, cellRects[8].y + cellRects[8].h * 0.45, '西偏南', fontSize, true);
-    drawDirText(parts, gx + gw + fontSize * 0.65, cellRects[9].y + cellRects[9].h * 0.32, '正西方', fontSize, true);
-    drawDirText(parts, gx + gw + fontSize * 0.65, cellRects[10].y + cellRects[10].h * 0.68, '西偏北', fontSize, true);
-    drawDirText(parts, gx + gw + fontSize * 0.65, cellRects[11].y + cellRects[11].h * 0.55, '北偏西', fontSize, true);
+    drawDirText(parts, gx + gw + fontSize * 0.65, cellRects[8].y + cellRects[8].h * 0.5, '西偏南', fontSize, true);
+    drawDirText(parts, gx + gw + fontSize * 0.65, cellRects[9].y + cellRects[9].h * 0.5, '正西方', fontSize, true);
+    drawDirText(parts, gx + gw + fontSize * 0.65, cellRects[10].y + cellRects[10].h * 0.5, '西偏北', fontSize, true);
+    drawDirText(parts, gx + gw + fontSize * 0.65, cellRects[11].y + cellRects[11].h * 0.5, '北偏西', fontSize, true);
 
-    // 2. 离心自化外指箭头 (12宫各自外缘锚点与方向)
+    // 2. 离心自化外指箭头 (12宫各自外缘锚点与方向，避开居中的方位文字)
     if (state.settings.showSelfArrows) {
       const len = Math.max(12, Math.min(18, gx - 2));
       for (let b = 0; b < 12; b++) {
@@ -5665,28 +5699,28 @@ html, body {
         switch (b) {
           case 5: // 巳: 左上角向外
             sx = r.x; sy = r.y; ux = -0.71; uy = -0.71; break;
-          case 6: // 午: 顶边偏中向右一点(避开"正南方")
-            sx = r.x + r.w * 0.58; sy = r.y; ux = -0.22; uy = -0.97; break;
-          case 7: // 未: 顶边偏左(避开"南偏西")
-            sx = r.x + r.w * 0.42; sy = r.y; ux = 0.32; uy = -0.95; break;
+          case 6: // 午: 顶边偏右(避开居中"正南方")
+            sx = r.x + r.w * 0.80; sy = r.y; ux = 0.08; uy = -1.0; break;
+          case 7: // 未: 顶边偏左(避开居中"南偏西")
+            sx = r.x + r.w * 0.20; sy = r.y; ux = -0.08; uy = -1.0; break;
           case 8: // 申: 右上角向外
             sx = r.x + r.w; sy = r.y; ux = 0.71; uy = -0.71; break;
-          case 9: // 酉: 右边偏下(避开"正西方")
-            sx = r.x + r.w; sy = r.y + r.h * 0.60; ux = 0.92; uy = -0.39; break;
-          case 10: // 戌: 右边偏上(避开"西偏北")
-            sx = r.x + r.w; sy = r.y + r.h * 0.40; ux = 0.92; uy = 0.39; break;
+          case 9: // 酉: 右边偏上(避开居中"正西方")
+            sx = r.x + r.w; sy = r.y + r.h * 0.22; ux = 0.96; uy = -0.28; break;
+          case 10: // 戌: 右边偏下(避开居中"西偏北")
+            sx = r.x + r.w; sy = r.y + r.h * 0.78; ux = 0.96; uy = 0.28; break;
           case 11: // 亥: 右下角向外
             sx = r.x + r.w; sy = r.y + r.h; ux = 0.71; uy = 0.71; break;
-          case 0: // 子: 底边偏左(避开"正北方")
-            sx = r.x + r.w * 0.42; sy = r.y + r.h; ux = 0.25; uy = 0.97; break;
-          case 1: // 丑: 底边偏右(避开"北偏东")
-            sx = r.x + r.w * 0.58; sy = r.y + r.h; ux = -0.25; uy = 0.97; break;
+          case 0: // 子: 底边偏左(避开居中"正北方")
+            sx = r.x + r.w * 0.20; sy = r.y + r.h; ux = -0.08; uy = 1.0; break;
+          case 1: // 丑: 底边偏右(避开居中"北偏东")
+            sx = r.x + r.w * 0.80; sy = r.y + r.h; ux = 0.08; uy = 1.0; break;
           case 2: // 寅: 左下角向外
             sx = r.x; sy = r.y + r.h; ux = -0.71; uy = 0.71; break;
-          case 3: // 卯: 左边偏上(避开"正东方")
-            sx = r.x; sy = r.y + r.h * 0.40; ux = -0.92; uy = 0.39; break;
-          case 4: // 辰: 左边偏下(避开"东偏南")
-            sx = r.x; sy = r.y + r.h * 0.60; ux = -0.92; uy = -0.39; break;
+          case 3: // 卯: 左边偏下(避开居中"正东方")
+            sx = r.x; sy = r.y + r.h * 0.78; ux = -0.96; uy = 0.28; break;
+          case 4: // 辰: 左边偏上(避开居中"东偏南")
+            sx = r.x; sy = r.y + r.h * 0.22; ux = -0.96; uy = -0.28; break;
         }
 
         const px = -uy;
@@ -5851,11 +5885,6 @@ html, body {
     scrollActiveIntoView(dom.rowYear);
     scrollActiveIntoView(dom.rowMonth);
     scrollActiveIntoView(dom.rowHour);
-
-    // 同步底部快捷栏 本命/年运/日运/时运 激活态
-    document.querySelectorAll('.bottom-bar [data-bar-level]').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.barLevel === sel.level);
-    });
   }
 
   function scrollActiveIntoView(container) {
@@ -6500,24 +6529,6 @@ html, body {
       openModal('modalSettings');
     });
 
-    // 底部快捷栏：紫占 / 排盘 / 本命 / 年运 / 日运 / 时运
-    $('btnBarZizhan').addEventListener('click', () => {
-      state.editingRecordId = null;
-      populateInputModal(null, '紫占');
-      switchInputCalType('zizhan');
-      openModal('modalInput');
-    });
-    $('btnQuickInput').addEventListener('click', () => {
-      state.editingRecordId = null;
-      populateInputModal();
-      openModal('modalInput');
-    });
-    $('btnBarNatal').addEventListener('click', () => jumpToTodayLevel('natal'));
-    $('btnBarYear').addEventListener('click', () => jumpToTodayLevel('year'));
-    $('btnBarMonth').addEventListener('click', () => jumpToTodayLevel('month'));
-    $('btnBarDay').addEventListener('click', () => jumpToTodayLevel('day'));
-    $('btnBarHour').addEventListener('click', () => jumpToTodayLevel('hour'));
-
     // 点击十二宫：首次点击亮起该宫宫干四化白字彩框与三方四正；再次点击同一宫格立即取消变回原样
     dom.palaceGrid.addEventListener('click', e => {
       const cell = e.target.closest('.palace-cell');
@@ -6533,8 +6544,21 @@ html, body {
       }
     });
 
-    // 中宫微调按钮 + [本|限|年|月|日|时] 六色一键运限切换条 (轻点中宫空白处可熄灭宫位四化亮色)
+    // 中宫快捷按钮 ([紫占起盘] / [快捷排盘]) + [本|限|年|月|日|时] 六色运限条 (轻点中宫空白处可熄灭宫位四化亮色)
     dom.centerContent.addEventListener('click', e => {
+      const actBtn = e.target.closest('[data-center-act]');
+      if (actBtn) {
+        const act = actBtn.dataset.centerAct;
+        state.editingRecordId = null;
+        if (act === 'zizhan') {
+          populateInputModal(null, '紫占');
+          switchInputCalType('zizhan');
+        } else {
+          populateInputModal();
+        }
+        openModal('modalInput');
+        return;
+      }
       const lvlBtn = e.target.closest('.wm-lvl-btn');
       if (lvlBtn) {
         const targetLvl = lvlBtn.dataset.qlevel;
