@@ -1519,8 +1519,8 @@ html, body {
 
 .wm-rec-io-row {
   display: grid;
-  grid-template-columns: 1fr 1fr auto;
-  gap: 8px;
+  grid-template-columns: 1fr 1fr auto auto;
+  gap: 6px;
   flex-shrink: 0;
 }
 
@@ -1541,7 +1541,137 @@ html, body {
 }
 
 .wm-io-save {
-  padding: 7px 12px;
+  padding: 7px 10px;
+}
+
+.wm-io-cloud {
+  padding: 7px 10px;
+  color: #0f766e;
+  border-color: #99f6e4;
+  background: #f0fdfa;
+}
+
+.wm-io-cloud.is-on {
+  color: #047857;
+  border-color: #6ee7b7;
+  background: #ecfdf5;
+}
+
+.zw-cloud-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #10b981;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+
+.zw-cloud-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid #a7f3d0;
+  background: #ecfdf5;
+  border-radius: 6px;
+  font-size: 12px;
+  color: #065f46;
+  flex-shrink: 0;
+}
+
+.zw-cb-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.zw-cb-acts {
+  display: flex;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.zw-cb-btn {
+  border: 1px solid #6ee7b7;
+  background: #ffffff;
+  color: #047857;
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.zw-setting-dual {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.zw-btn-cloud-set {
+  color: #0f766e;
+  border-color: #99f6e4;
+  background: #f0fdfa;
+}
+
+.zw-auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 3px;
+  background: #f0f2f5;
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
+
+.zw-auth-tab {
+  border: none;
+  background: transparent;
+  color: #555;
+  padding: 7px 6px;
+  font-size: 13.5px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.zw-auth-tab.active {
+  background: #ffffff;
+  color: #1877f2;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.zw-auth-msg {
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  margin-bottom: 10px;
+  background: #f5f5f5;
+  color: #444;
+  border: 1px solid #e0e0e0;
+}
+
+.zw-auth-msg.err {
+  background: #fef2f2;
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+
+.zw-auth-msg.ok {
+  background: #ecfdf5;
+  color: #047857;
+  border-color: #a7f3d0;
+}
+
+.zw-auth-note {
+  font-size: 12px;
+  color: #6b7280;
+  line-height: 1.5;
+  margin-bottom: 12px;
 }
 
 .wm-rec-search-wrap {
@@ -2119,7 +2249,7 @@ html, body {
     <!-- 顶栏 (参考文墨天机) -->
     <header class="top-bar">
       <button id="btnRecords" class="nav-btn nav-left" type="button">
-        <span class="nav-chevron">‹</span> 命例
+        <span class="nav-chevron">‹</span> 命例<span id="zwCloudDot" class="zw-cloud-dot hidden" title="已登录云端同步"></span>
       </button>
       <div class="nav-title" id="navTitle">紫微斗数三合版</div>
       <button id="btnSettings" class="nav-btn nav-right" type="button">
@@ -2449,10 +2579,18 @@ html, body {
       </div>
       <div class="wm-rec-body">
         <div class="wm-rec-io-row">
-          <button type="button" class="wm-io-btn" id="btnExportRecords">导出命例</button>
-          <button type="button" class="wm-io-btn" id="btnImportRecords">导入命例</button>
+          <button type="button" class="wm-io-btn" id="btnExportRecords">导出</button>
+          <button type="button" class="wm-io-btn" id="btnImportRecords">导入</button>
           <button type="button" class="wm-io-btn wm-io-save" id="btnAddCurrentRecord">存当前盘</button>
+          <button type="button" class="wm-io-btn wm-io-cloud" id="btnCloudAuth">登录/云</button>
           <input type="file" id="inpImportFile" accept=".json,application/json" class="hidden" />
+        </div>
+        <div class="zw-cloud-banner hidden" id="zwCloudBanner">
+          <span class="zw-cb-text" id="zwCloudBannerText"></span>
+          <div class="zw-cb-acts">
+            <button type="button" class="zw-cb-btn" id="btnCloudSyncQuick">同步</button>
+            <button type="button" class="zw-cb-btn" id="btnCloudManageQuick">账号</button>
+          </div>
         </div>
         <div class="wm-rec-search-wrap">
           <span class="wm-search-ico">🔍</span>
@@ -2562,8 +2700,57 @@ html, body {
           <input type="checkbox" id="setShowMinorStars" checked />
           <span>显示全部杂曜与博士/将前/岁前十二神</span>
         </label>
-        <div class="setting-actions">
-          <button type="button" class="btn-secondary" id="btnCopyText" style="width:100%;">复制当前文本命盘</button>
+        <div class="setting-actions zw-setting-dual">
+          <button type="button" class="btn-secondary" id="btnCopyText">复制当前文本命盘</button>
+          <button type="button" class="btn-secondary zw-btn-cloud-set" id="btnSettingsCloud">云端账号与同步</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗：云端账号登录 / 注册（仅主动点击按钮弹出，永不自动弹窗） -->
+  <div class="modal-mask hidden" id="modalAuth">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span class="modal-title">云端账号与同步</span>
+        <button class="modal-close" data-close="modalAuth" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="zwAuthLoggedOut">
+          <div class="zw-auth-tabs">
+            <button type="button" class="zw-auth-tab active" id="zwAuthTabLogin">登录</button>
+            <button type="button" class="zw-auth-tab" id="zwAuthTabReg">注册新账号</button>
+          </div>
+          <div class="form-row">
+            <label class="field">
+              <span>邮箱账号</span>
+              <input type="email" id="zwAuthEmail" autocomplete="email" placeholder="请输入邮箱，例如 name@qq.com" />
+            </label>
+          </div>
+          <div class="form-row">
+            <label class="field">
+              <span>密码（至少 6 位）</span>
+              <input type="password" id="zwAuthPassword" autocomplete="current-password" placeholder="请输入密码" />
+            </label>
+          </div>
+          <div id="zwAuthMsg" class="zw-auth-msg hidden"></div>
+          <div class="zw-auth-note">不注册登录也能正常使用（命例保存在本机）。登录后可将命例与自定义分组云端同步，并与阴盘奇门共用同一账号。</div>
+          <div class="modal-footer-btns">
+            <button type="button" class="btn-secondary" data-close="modalAuth">暂不登录</button>
+            <button type="button" class="btn-primary" id="btnZwAuthSubmit">登录并同步</button>
+          </div>
+        </div>
+        <div id="zwAuthLoggedIn" class="hidden">
+          <div class="zw-cloud-banner" style="margin-bottom:10px;">
+            <span class="zw-cb-text" id="zwAuthUserEmail"></span>
+            <span style="font-size:11px;color:#0f766e;">已连接云端</span>
+          </div>
+          <div class="zw-auth-note" style="margin-bottom:10px;">新增、修改、删除命例及调整分组会自动同步到 Supabase 云端，也可手动全量同步本机与云端记录。</div>
+          <div id="zwAuthInMsg" class="zw-auth-msg hidden"></div>
+          <div class="modal-footer-btns">
+            <button type="button" class="btn-secondary" id="btnZwAuthLogout">退出登录</button>
+            <button type="button" class="btn-primary" id="btnZwAuthSync">立即同步本地与云端</button>
+          </div>
         </div>
       </div>
     </div>
@@ -4372,6 +4559,210 @@ html, body {
 
 </script>
 <script>
+/* Supabase 云端同步客户端（零 CDN、离线友好、与阴盘奇门共用同一账号体系） */
+(function (global) {
+  'use strict';
+
+  const SUPABASE_URL = 'https://imoqvckivthzejqgrwyc.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_bCnF0ue4anIREbbzD8EaUQ_q6zv0Ha-';
+  const SESSION_KEY = 'paipan_supabase_session_v1';
+
+  function readSession() {
+    try {
+      const raw = localStorage.getItem(SESSION_KEY);
+      if (!raw) return null;
+      const s = JSON.parse(raw);
+      return (s && s.access_token && s.user && s.user.id) ? s : null;
+    } catch (e) { return null; }
+  }
+
+  function writeSession(data) {
+    if (!data || !data.access_token) {
+      clearSession();
+      return null;
+    }
+    const sess = {
+      access_token: data.access_token,
+      refresh_token: data.refresh_token || '',
+      expires_at: data.expires_at || (Math.floor(Date.now() / 1000) + (data.expires_in || 3600)),
+      user: { id: data.user.id, email: data.user.email || '' }
+    };
+    try { localStorage.setItem(SESSION_KEY, JSON.stringify(sess)); } catch (e) { /* ignore */ }
+    return sess;
+  }
+
+  function clearSession() {
+    try { localStorage.removeItem(SESSION_KEY); } catch (e) { /* ignore */ }
+  }
+
+  function translateError(msg) {
+    const m = String(msg || '');
+    if (/Invalid login credentials/i.test(m)) return '邮箱或密码不正确，请核对后重试。';
+    if (/already registered|already exists/i.test(m)) return '该邮箱已注册，请直接切换到「登录」。';
+    if (/Email not confirmed/i.test(m)) return '该邮箱尚未验证，请先去邮箱点击验证链接后再登录。';
+    if (/at least\s*\d+\s*characters|password/i.test(m) && /short|least|weak/i.test(m)) return '密码长度至少需要 6 位。';
+    if (/invalid.*email|Unable to validate email/i.test(m)) return '邮箱格式不正确，请输入有效邮箱。';
+    if (/rate limit|too many/i.test(m)) return '操作过于频繁，请稍后再试。';
+    if (/Failed to fetch|NetworkError|AbortError/i.test(m)) return '网络暂时无法连接云端，可继续离线使用本机存储。';
+    return m || '操作失败，请稍后重试。';
+  }
+
+  async function fetchWithTimeout(url, opts, timeoutMs) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs || 10000);
+    try { return await fetch(url, Object.assign({}, opts, { signal: ctrl.signal })); }
+    finally { clearTimeout(timer); }
+  }
+
+  async function refreshSession() {
+    const s = readSession();
+    if (!s || !s.refresh_token) return null;
+    try {
+      const res = await fetchWithTimeout(SUPABASE_URL + '/auth/v1/token?grant_type=refresh_token', {
+        method: 'POST',
+        headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refresh_token: s.refresh_token })
+      });
+      if (!res.ok) {
+        if (res.status === 400 || res.status === 401) clearSession();
+        return null;
+      }
+      const data = await res.json();
+      return writeSession(data);
+    } catch (e) { return null; }
+  }
+
+  async function ensureSession() {
+    const s = readSession();
+    if (!s) return null;
+    const nowSec = Math.floor(Date.now() / 1000);
+    if (s.expires_at && s.expires_at - nowSec < 60 && s.refresh_token) {
+      const refreshed = await refreshSession();
+      return refreshed || s;
+    }
+    return s;
+  }
+
+  async function restFetch(path, opts) {
+    let s = await ensureSession();
+    if (!s) throw new Error('未登录');
+    const doReq = (token) => fetchWithTimeout(SUPABASE_URL + '/rest/v1/' + path, Object.assign({}, opts, {
+      headers: Object.assign({
+        apikey: SUPABASE_KEY,
+        Authorization: 'Bearer ' + token,
+        'Content-Type': 'application/json'
+      }, (opts && opts.headers) || {})
+    }));
+    let res = await doReq(s.access_token);
+    if (res.status === 401) {
+      const next = await refreshSession();
+      if (!next) { clearSession(); throw new Error('登录已过期，请重新登录'); }
+      s = next;
+      res = await doReq(s.access_token);
+    }
+    if (!res.ok) {
+      let errTxt = 'HTTP ' + res.status;
+      try { const j = await res.json(); errTxt = j.message || j.error_description || errTxt; } catch (e) { /* ignore */ }
+      throw new Error(errTxt);
+    }
+    return res;
+  }
+
+  global.PaipanCloud = {
+    getUser() { const s = readSession(); return s ? s.user : null; },
+    isLoggedIn() { return !!readSession(); },
+    translateError,
+
+    async signUp(email, password) {
+      const res = await fetchWithTimeout(SUPABASE_URL + '/auth/v1/signup', {
+        method: 'POST',
+        headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(translateError(data.msg || data.error_description || data.message || ('注册失败 (' + res.status + ')')));
+      if (data.access_token) return { session: writeSession(data), needsConfirm: false };
+      return { session: null, needsConfirm: true };
+    },
+
+    async signIn(email, password) {
+      const res = await fetchWithTimeout(SUPABASE_URL + '/auth/v1/token?grant_type=password', {
+        method: 'POST',
+        headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(translateError(data.msg || data.error_description || data.message || ('登录失败 (' + res.status + ')')));
+      return { session: writeSession(data) };
+    },
+
+    async signOut() {
+      const s = readSession();
+      clearSession();
+      if (s && s.access_token) {
+        try {
+          await fetchWithTimeout(SUPABASE_URL + '/auth/v1/logout', {
+            method: 'POST',
+            headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + s.access_token }
+          }, 5000);
+        } catch (e) { /* ignore */ }
+      }
+    },
+
+    async listRecords(appType) {
+      const res = await restFetch('paipan_records?app_type=eq.' + encodeURIComponent(appType) + '&select=client_id,title,group_name,payload,updated_at&order=updated_at.desc', { method: 'GET' });
+      return res.json();
+    },
+
+    async upsertRecords(appType, rows) {
+      const s = await ensureSession();
+      if (!s || !rows.length) return;
+      const body = rows.map(r => ({
+        user_id: s.user.id,
+        app_type: appType,
+        client_id: String(r.client_id),
+        title: String(r.title || '').slice(0, 120),
+        group_name: String(r.group_name || '其他').slice(0, 40),
+        payload: r.payload
+      }));
+      await restFetch('paipan_records?on_conflict=user_id,app_type,client_id', {
+        method: 'POST',
+        headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify(body)
+      });
+    },
+
+    async deleteRecord(appType, clientId) {
+      await restFetch('paipan_records?app_type=eq.' + encodeURIComponent(appType) + '&client_id=eq.' + encodeURIComponent(String(clientId)), {
+        method: 'DELETE',
+        headers: { Prefer: 'return=minimal' }
+      });
+    },
+
+    async getGroups(appType) {
+      const res = await restFetch('paipan_groups?app_type=eq.' + encodeURIComponent(appType) + '&select=groups', { method: 'GET' });
+      const rows = await res.json();
+      return (rows && rows[0] && Array.isArray(rows[0].groups)) ? rows[0].groups : null;
+    },
+
+    async saveGroups(appType, groups) {
+      const s = await ensureSession();
+      if (!s) return;
+      await restFetch('paipan_groups?on_conflict=user_id,app_type', {
+        method: 'POST',
+        headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify([{
+          user_id: s.user.id,
+          app_type: appType,
+          groups
+        }])
+      });
+    }
+  };
+})(window);
+
+</script>
+<script>
 /**
  * 紫微斗数 · 三合排盘交互控制器
  * 支持：十二宫渲染、三方四正连线、离心自化/视同自化矢量箭头、飞星连线、
@@ -4504,10 +4895,146 @@ html, body {
     return DEFAULT_GROUPS.slice();
   }
 
+  const C = window.PaipanCloud || null;
+  let zwAuthMode = 'login';
+
+  function updateZwCloudUI() {
+    const user = C ? C.getUser() : null;
+    const dot = $('zwCloudDot');
+    const recBtn = $('btnCloudAuth');
+    const banner = $('zwCloudBanner');
+    const bannerTxt = $('zwCloudBannerText');
+    const setBtn = $('btnSettingsCloud');
+    if (dot) dot.classList.toggle('hidden', !user);
+    if (recBtn) {
+      recBtn.classList.toggle('is-on', !!user);
+      recBtn.textContent = user ? '☁ 云端' : '登录/云';
+      recBtn.title = user ? ('已登录：' + user.email) : '登录或注册以云端同步命例';
+    }
+    if (banner && bannerTxt) {
+      banner.classList.toggle('hidden', !user);
+      if (user) bannerTxt.textContent = '☁ ' + user.email;
+    }
+    if (setBtn) setBtn.textContent = user ? '☁ 云端账号' : '云端账号与同步';
+    const lo = $('zwAuthLoggedOut');
+    const li = $('zwAuthLoggedIn');
+    if (lo && li) {
+      lo.classList.toggle('hidden', !!user);
+      li.classList.toggle('hidden', !user);
+      if (user && $('zwAuthUserEmail')) $('zwAuthUserEmail').textContent = '☁ ' + user.email;
+    }
+  }
+
+  function setZwAuthMsg(id, text, cls) {
+    const el = $(id);
+    if (!el) return;
+    if (!text) { el.classList.add('hidden'); el.textContent = ''; return; }
+    el.className = 'zw-auth-msg ' + (cls || '');
+    el.textContent = text;
+  }
+
+  function switchZwAuthTab(mode) {
+    zwAuthMode = mode;
+    $('zwAuthTabLogin').classList.toggle('active', mode === 'login');
+    $('zwAuthTabReg').classList.toggle('active', mode === 'reg');
+    $('btnZwAuthSubmit').textContent = mode === 'login' ? '登录并同步' : '注册并开始云同步';
+    setZwAuthMsg('zwAuthMsg', '');
+  }
+
+  function openZwAuthModal(mode) {
+    updateZwCloudUI();
+    if (mode) switchZwAuthTab(mode);
+    setZwAuthMsg('zwAuthMsg', '');
+    setZwAuthMsg('zwAuthInMsg', '');
+    openModal('modalAuth');
+  }
+
+  function toCloudRecordRow(rec) {
+    return {
+      client_id: String(rec.id),
+      title: String(rec.name || '匿名'),
+      group_name: getRecordGroup(rec),
+      payload: rec
+    };
+  }
+
+  function pushCloudRecord(rec) {
+    if (!C || !C.isLoggedIn() || !rec || !rec.id) return;
+    C.upsertRecords('ziwei', [toCloudRecordRow(rec)]).catch(() => { /* offline safe */ });
+  }
+
+  function pushCloudRecordsBulk(recs) {
+    if (!C || !C.isLoggedIn() || !recs || !recs.length) return;
+    C.upsertRecords('ziwei', recs.map(toCloudRecordRow)).catch(() => { /* offline safe */ });
+  }
+
+  function pushCloudGroups(groups) {
+    if (!C || !C.isLoggedIn()) return;
+    C.saveGroups('ziwei', groups).catch(() => { /* offline safe */ });
+  }
+
+  async function syncZiweiWithCloud(manual) {
+    if (!C || !C.isLoggedIn()) return;
+    try {
+      if (manual) setZwAuthMsg('zwAuthInMsg', '正在同步本机与云端命例...', '');
+      const [cloudRows, cloudGroups] = await Promise.all([
+        C.listRecords('ziwei'),
+        C.getGroups('ziwei')
+      ]);
+
+      const localGroups = loadGroups();
+      const mergedGroups = [];
+      const addGrp = g => {
+        if (typeof g === 'string' && g.trim() && !mergedGroups.includes(g.trim())) mergedGroups.push(g.trim());
+      };
+      (cloudGroups || []).forEach(addGrp);
+      localGroups.forEach(addGrp);
+      if (!mergedGroups.length) DEFAULT_GROUPS.forEach(addGrp);
+      try { localStorage.setItem(STORAGE_GROUPS_KEY, JSON.stringify(mergedGroups)); } catch (e) { /* ignore */ }
+      if (!cloudGroups || mergedGroups.length !== cloudGroups.length) {
+        C.saveGroups('ziwei', mergedGroups).catch(() => { /* ignore */ });
+      }
+
+      const map = new Map();
+      const localOnly = [];
+      cloudRows.forEach(row => {
+        if (row.payload && row.payload.solarYear) {
+          const rec = Object.assign({}, row.payload, { id: row.payload.id || row.client_id });
+          map.set(String(rec.id), rec);
+        }
+      });
+      const localRecs = loadRecords();
+      localRecs.forEach(loc => {
+        const cid = String(loc.id);
+        if (!map.has(cid)) {
+          map.set(cid, loc);
+          localOnly.push(toCloudRecordRow(loc));
+        }
+      });
+      if (localOnly.length) {
+        await C.upsertRecords('ziwei', localOnly);
+      }
+      const mergedRecs = Array.from(map.values());
+      saveRecords(mergedRecs);
+      populateGroupSelect();
+      if (!$('modalRecords').classList.contains('hidden')) renderRecordsModal();
+      const msg = '同步完成：共 ' + mergedRecs.length + ' 条命例' + (localOnly.length ? ('（已上传本机 ' + localOnly.length + ' 条）') : '');
+      setZwAuthMsg('zwAuthInMsg', msg, 'ok');
+      if (manual) showToast(msg);
+    } catch (e) {
+      const em = C.translateError(e.message);
+      setZwAuthMsg('zwAuthInMsg', em, 'err');
+      if (manual) showToast(em);
+      updateZwCloudUI();
+    }
+  }
+
   function saveGroups(groups) {
     try {
       const clean = groups.filter(g => typeof g === 'string' && g.trim()).map(g => g.trim());
-      localStorage.setItem(STORAGE_GROUPS_KEY, JSON.stringify(clean.length ? clean : ['其他']));
+      const finalGroups = clean.length ? clean : ['其他'];
+      localStorage.setItem(STORAGE_GROUPS_KEY, JSON.stringify(finalGroups));
+      pushCloudGroups(finalGroups);
     } catch (e) { /* ignore */ }
   }
 
@@ -6287,6 +6814,7 @@ html, body {
         if (idx >= 0) {
           records[idx] = Object.assign({}, records[idx], data, { id: state.editingRecordId });
           saveRecords(records);
+          pushCloudRecord(records[idx]);
         }
         state.editingRecordId = null;
       }
@@ -6304,29 +6832,34 @@ html, body {
       const data = readInputFromForm();
       if (!data) return;
       const records = loadRecords();
+      let savedRec = null;
       if (state.editingRecordId) {
         const idx = records.findIndex(r => r.id === state.editingRecordId);
         if (idx >= 0) {
           records[idx] = Object.assign({}, records[idx], data, { id: state.editingRecordId });
+          savedRec = records[idx];
           state.selectedRecordId = state.editingRecordId;
         } else {
           const newId = 'rec_' + Date.now();
-          records.unshift(Object.assign({ id: newId }, data));
+          savedRec = Object.assign({ id: newId }, data);
+          records.unshift(savedRec);
           state.selectedRecordId = newId;
         }
         state.editingRecordId = null;
       } else {
         const newId = 'rec_' + Date.now();
-        records.unshift(Object.assign({ id: newId }, data));
+        savedRec = Object.assign({ id: newId }, data);
+        records.unshift(savedRec);
         state.selectedRecordId = newId;
       }
       saveRecords(records);
+      if (savedRec) pushCloudRecord(savedRec);
       state.input = data;
       state.selectedBranch = null;
       recompute(false);
       closeModal('modalInput');
       closeModal('modalRecords');
-      showToast('已保存命例并排盘');
+      showToast((C && C.isLoggedIn()) ? '已保存命例并同步云端' : '已保存命例并排盘');
     });
 
     // 命例库交互 (搜索 / 分组切换 / 自由分组管理 / 导入导出 / 表格点选 / 添加修改删除排盘)
@@ -6399,6 +6932,7 @@ html, body {
         saveGroups(groups);
         const records = loadRecords().map(r => (getRecordGroup(r) === oldName ? Object.assign({}, r, { group: newName }) : r));
         saveRecords(records);
+        pushCloudRecordsBulk(records.filter(r => r.group === newName));
         if (state.activeGroup === oldName) state.activeGroup = newName;
         populateGroupSelect();
         renderRecordsModal();
@@ -6413,6 +6947,7 @@ html, body {
         const fallback = groups.includes('其他') ? '其他' : groups[0];
         const records = loadRecords().map(r => (getRecordGroup(r) === oldName ? Object.assign({}, r, { group: fallback }) : r));
         saveRecords(records);
+        pushCloudRecordsBulk(records.filter(r => r.group === fallback));
         if (state.activeGroup === oldName) state.activeGroup = '全部';
         populateGroupSelect();
         renderRecordsModal();
@@ -6426,11 +6961,13 @@ html, body {
         ? '紫占'
         : (state.activeGroup !== '全部' ? state.activeGroup : (state.input.group || '家人'));
       const newId = 'rec_' + Date.now();
-      records.unshift(Object.assign({ id: newId }, state.input, { group: targetGroup }));
+      const newRec = Object.assign({ id: newId }, state.input, { group: targetGroup });
+      records.unshift(newRec);
       saveRecords(records);
+      pushCloudRecord(newRec);
       state.selectedRecordId = newId;
       renderRecordsModal();
-      showToast('已保存当前命盘到「' + targetGroup + '」');
+      showToast((C && C.isLoggedIn()) ? ('已保存并同步至「' + targetGroup + '」') : ('已保存当前命盘到「' + targetGroup + '」'));
     });
 
     $('btnExportRecords').addEventListener('click', () => {
@@ -6490,6 +7027,7 @@ html, body {
           });
           saveGroups(groups);
           saveRecords(existing);
+          if (added > 0) pushCloudRecordsBulk(existing.slice(0, added));
           populateGroupSelect();
           renderRecordsModal();
           showToast('成功导入 ' + added + ' 条命例');
@@ -6539,8 +7077,10 @@ html, body {
         showToast('请先选中要删除的命例');
         return;
       }
-      const records = loadRecords().filter(r => r.id !== state.selectedRecordId);
+      const delId = state.selectedRecordId;
+      const records = loadRecords().filter(r => r.id !== delId);
       saveRecords(records);
+      if (C && C.isLoggedIn()) C.deleteRecord('ziwei', delId).catch(() => { /* ignore */ });
       state.selectedRecordId = null;
       renderRecordsModal();
       showToast('已删除选中的命例');
@@ -6657,11 +7197,62 @@ html, body {
     dom.recordsList = $('recordsList');
     dom.toast = $('toast');
 
+    // 账号登录 / 注册与云端同步（仅点击按钮弹出）
+    $('btnCloudAuth').addEventListener('click', () => openZwAuthModal('login'));
+    $('btnSettingsCloud').addEventListener('click', () => openZwAuthModal('login'));
+    $('btnCloudManageQuick').addEventListener('click', () => openZwAuthModal('login'));
+    $('btnCloudSyncQuick').addEventListener('click', () => syncZiweiWithCloud(true));
+    $('zwAuthTabLogin').addEventListener('click', () => switchZwAuthTab('login'));
+    $('zwAuthTabReg').addEventListener('click', () => switchZwAuthTab('reg'));
+    $('btnZwAuthSubmit').addEventListener('click', async () => {
+      if (!C) return;
+      const email = $('zwAuthEmail').value.trim();
+      const password = $('zwAuthPassword').value;
+      if (!email || !email.includes('@')) { setZwAuthMsg('zwAuthMsg', '请输入有效的邮箱地址。', 'err'); return; }
+      if (!password || password.length < 6) { setZwAuthMsg('zwAuthMsg', '密码至少需要 6 位。', 'err'); return; }
+      const btn = $('btnZwAuthSubmit');
+      btn.disabled = true;
+      setZwAuthMsg('zwAuthMsg', zwAuthMode === 'login' ? '正在登录...' : '正在注册...', '');
+      try {
+        if (zwAuthMode === 'login') {
+          await C.signIn(email, password);
+          updateZwCloudUI();
+          await syncZiweiWithCloud(true);
+          closeModal('modalAuth');
+        } else {
+          const res = await C.signUp(email, password);
+          if (res.session) {
+            updateZwCloudUI();
+            await syncZiweiWithCloud(true);
+            closeModal('modalAuth');
+            showToast('注册成功，已开启云端同步');
+          } else {
+            setZwAuthMsg('zwAuthMsg', '注册成功！请先打开邮箱点击验证链接后再登录。（若需免验证注册，可在 Supabase 后台关闭 Confirm email）', 'ok');
+          }
+        }
+      } catch (e) {
+        setZwAuthMsg('zwAuthMsg', e.message, 'err');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+    $('btnZwAuthSync').addEventListener('click', () => syncZiweiWithCloud(true));
+    $('btnZwAuthLogout').addEventListener('click', async () => {
+      if (!C) return;
+      await C.signOut();
+      updateZwCloudUI();
+      showToast('已退出登录（本机命例仍保留）');
+    });
+
     loadSettings();
     initLunarDropdowns();
     populateGroupSelect();
     bindEvents();
+    updateZwCloudUI();
     recompute(false);
+    if (C && C.isLoggedIn()) {
+      syncZiweiWithCloud(false);
+    }
   }
 
   document.addEventListener('DOMContentLoaded', init);
