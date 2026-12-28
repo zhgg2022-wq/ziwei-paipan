@@ -2723,18 +2723,18 @@ html, body {
           </div>
           <div class="form-row">
             <label class="field">
-              <span>邮箱账号</span>
-              <input type="email" id="zwAuthEmail" autocomplete="email" placeholder="请输入邮箱，例如 name@qq.com" />
+              <span>账号（数字、字母、中文或邮箱均可）</span>
+              <input type="text" id="zwAuthEmail" autocomplete="username" placeholder="例如：12345、abc、张三 或邮箱" />
             </label>
           </div>
           <div class="form-row">
             <label class="field">
-              <span>密码（至少 6 位）</span>
+              <span>密码（任意组合，不限长度）</span>
               <input type="password" id="zwAuthPassword" autocomplete="current-password" placeholder="请输入密码" />
             </label>
           </div>
           <div id="zwAuthMsg" class="zw-auth-msg hidden"></div>
-          <div class="zw-auth-note">不注册登录也能正常使用（命例保存在本机）。登录后可将命例与自定义分组云端同步，并与阴盘奇门共用同一账号。</div>
+          <div class="zw-auth-note">不注册登录也能正常使用（命例保存在本机）。登录后所有排盘与抽牌工具共用同一账号，各自记录互相独立。</div>
           <div class="modal-footer-btns">
             <button type="button" class="btn-secondary" data-close="modalAuth">暂不登录</button>
             <button type="button" class="btn-primary" id="btnZwAuthSubmit">登录并同步</button>
@@ -4567,6 +4567,32 @@ html, body {
   const SUPABASE_KEY = 'sb_publishable_bCnF0ue4anIREbbzD8EaUQ_q6zv0Ha-';
   const SESSION_KEY = 'paipan_supabase_session_v1';
 
+  function toSupabaseEmail(rawAccount) {
+    const clean = String(rawAccount || '').trim();
+    if (!clean) return '';
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) return clean.toLowerCase();
+    const lower = clean.toLowerCase();
+    if (/^[a-z0-9._-]+$/.test(lower)) return 'u_' + lower + '@paipan.example.com';
+    const bytes = new TextEncoder().encode(lower);
+    let hex = '';
+    for (let i = 0; i < bytes.length; i++) hex += bytes[i].toString(16).padStart(2, '0');
+    return 'x_' + hex + '@paipan.example.com';
+  }
+
+  function toSupabasePassword(rawPassword) {
+    const p = String(rawPassword == null ? '' : rawPassword);
+    return p.length >= 6 ? p : ('pp!' + p + '!2026');
+  }
+
+  function formatDisplayAccount(user, fallbackLabel) {
+    if (fallbackLabel) return fallbackLabel;
+    if (!user) return '';
+    if (user.user_metadata && user.user_metadata.account_label) return user.user_metadata.account_label;
+    const em = String(user.email || '');
+    const m = em.match(/^u_([a-z0-9._-]+)@paipan\.example\.com$/i);
+    return m ? m[1] : em;
+  }
+
   function readSession() {
     try {
       const raw = localStorage.getItem(SESSION_KEY);
@@ -4576,7 +4602,7 @@ html, body {
     } catch (e) { return null; }
   }
 
-  function writeSession(data) {
+  function writeSession(data, rawAccountLabel) {
     if (!data || !data.access_token) {
       clearSession();
       return null;
@@ -4585,7 +4611,7 @@ html, body {
       access_token: data.access_token,
       refresh_token: data.refresh_token || '',
       expires_at: data.expires_at || (Math.floor(Date.now() / 1000) + (data.expires_in || 3600)),
-      user: { id: data.user.id, email: data.user.email || '' }
+      user: { id: data.user.id, email: data.user.email || '', label: formatDisplayAccount(data.user, rawAccountLabel) }
     };
     try { localStorage.setItem(SESSION_KEY, JSON.stringify(sess)); } catch (e) { /* ignore */ }
     return sess;
@@ -4597,11 +4623,9 @@ html, body {
 
   function translateError(msg) {
     const m = String(msg || '');
-    if (/Invalid login credentials/i.test(m)) return '邮箱或密码不正确，请核对后重试。';
-    if (/already registered|already exists/i.test(m)) return '该邮箱已注册，请直接切换到「登录」。';
-    if (/Email not confirmed/i.test(m)) return '该邮箱尚未验证，请先去邮箱点击验证链接后再登录。';
-    if (/at least\s*\d+\s*characters|password/i.test(m) && /short|least|weak/i.test(m)) return '密码长度至少需要 6 位。';
-    if (/invalid.*email|Unable to validate email/i.test(m)) return '邮箱格式不正确，请输入有效邮箱。';
+    if (/Invalid login credentials/i.test(m)) return '账号或密码不正确，请核对后重试。';
+    if (/already registered|already exists/i.test(m)) return '该账号已被注册，请直接切换到「登录」。';
+    if (/Email not confirmed/i.test(m)) return '该账号尚未完成验证，请稍后重试。';
     if (/rate limit|too many/i.test(m)) return '操作过于频繁，请稍后再试。';
     if (/Failed to fetch|NetworkError|AbortError/i.test(m)) return '网络暂时无法连接云端，可继续离线使用本机存储。';
     return m || '操作失败，请稍后重试。';
@@ -4628,7 +4652,7 @@ html, body {
         return null;
       }
       const data = await res.json();
-      return writeSession(data);
+      return writeSession(data, s.user && s.user.label);
     } catch (e) { return null; }
   }
 
@@ -4673,19 +4697,25 @@ html, body {
     isLoggedIn() { return !!readSession(); },
     translateError,
 
-    async signUp(email, password) {
+    async signUp(rawAccount, rawPassword) {
+      const email = toSupabaseEmail(rawAccount);
+      const password = toSupabasePassword(rawPassword);
+      const label = String(rawAccount || '').trim();
       const res = await fetchWithTimeout(SUPABASE_URL + '/auth/v1/signup', {
         method: 'POST',
         headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password })
+        body: JSON.stringify({ email, password, data: { account_label: label } })
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(translateError(data.msg || data.error_description || data.message || ('注册失败 (' + res.status + ')')));
-      if (data.access_token) return { session: writeSession(data), needsConfirm: false };
+      if (data.access_token) return { session: writeSession(data, label), needsConfirm: false };
       return { session: null, needsConfirm: true };
     },
 
-    async signIn(email, password) {
+    async signIn(rawAccount, rawPassword) {
+      const email = toSupabaseEmail(rawAccount);
+      const password = toSupabasePassword(rawPassword);
+      const label = String(rawAccount || '').trim();
       const res = await fetchWithTimeout(SUPABASE_URL + '/auth/v1/token?grant_type=password', {
         method: 'POST',
         headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
@@ -4693,7 +4723,7 @@ html, body {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(translateError(data.msg || data.error_description || data.message || ('登录失败 (' + res.status + ')')));
-      return { session: writeSession(data) };
+      return { session: writeSession(data, label) };
     },
 
     async signOut() {
@@ -4909,11 +4939,11 @@ html, body {
     if (recBtn) {
       recBtn.classList.toggle('is-on', !!user);
       recBtn.textContent = user ? '☁ 云端' : '登录/云';
-      recBtn.title = user ? ('已登录：' + user.email) : '登录或注册以云端同步命例';
+      recBtn.title = user ? ('已登录：' + (user.label || user.email)) : '登录或注册以云端同步命例';
     }
     if (banner && bannerTxt) {
       banner.classList.toggle('hidden', !user);
-      if (user) bannerTxt.textContent = '☁ ' + user.email;
+      if (user) bannerTxt.textContent = '☁ ' + (user.label || user.email);
     }
     if (setBtn) setBtn.textContent = user ? '☁ 云端账号' : '云端账号与同步';
     const lo = $('zwAuthLoggedOut');
@@ -4921,7 +4951,7 @@ html, body {
     if (lo && li) {
       lo.classList.toggle('hidden', !!user);
       li.classList.toggle('hidden', !user);
-      if (user && $('zwAuthUserEmail')) $('zwAuthUserEmail').textContent = '☁ ' + user.email;
+      if (user && $('zwAuthUserEmail')) $('zwAuthUserEmail').textContent = '☁ ' + (user.label || user.email);
     }
   }
 
@@ -7208,8 +7238,8 @@ html, body {
       if (!C) return;
       const email = $('zwAuthEmail').value.trim();
       const password = $('zwAuthPassword').value;
-      if (!email || !email.includes('@')) { setZwAuthMsg('zwAuthMsg', '请输入有效的邮箱地址。', 'err'); return; }
-      if (!password || password.length < 6) { setZwAuthMsg('zwAuthMsg', '密码至少需要 6 位。', 'err'); return; }
+      if (!email) { setZwAuthMsg('zwAuthMsg', '请输入账号（数字、字母、中文或邮箱均可）。', 'err'); return; }
+      if (!password) { setZwAuthMsg('zwAuthMsg', '请输入密码。', 'err'); return; }
       const btn = $('btnZwAuthSubmit');
       btn.disabled = true;
       setZwAuthMsg('zwAuthMsg', zwAuthMode === 'login' ? '正在登录...' : '正在注册...', '');
