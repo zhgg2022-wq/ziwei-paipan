@@ -164,13 +164,13 @@ html, body {
   overflow: visible;
 }
 
-/* 4x4 十二宫格 (固定等高行：彻底杜绝本命/流年/时运切换时盘面变长变短) */
+/* 4x4 十二宫格 (自适应撑满高度：无底部空白、四化堆叠绝不裁切文字；配合固定 .palace-foot 确保每行 流年/小限 严格对齐) */
 .palace-grid {
   flex: 1 1 auto;
   width: 100%;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: repeat(4, 178px);
+  grid-template-rows: repeat(4, minmax(168px, 1fr));
   border-top: 1px solid var(--border-grid);
   border-left: 1px solid var(--border-grid);
   background: #ffffff;
@@ -190,8 +190,6 @@ html, body {
   transition: background-color 0.12s ease;
   min-width: 0;
   min-height: 0;
-  height: 100%;
-  overflow: hidden;
 }
 
 .palace-cell:hover {
@@ -222,8 +220,7 @@ html, body {
   align-items: flex-start;
   gap: 0px;
   width: 100%;
-  min-height: 0;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .star-col {
@@ -2067,7 +2064,7 @@ html, body {
     padding: 12px 13px 12px 13px;
   }
   .palace-grid {
-    grid-template-rows: repeat(4, 138px);
+    grid-template-rows: repeat(4, minmax(126px, 1fr));
   }
   .palace-cell {
     padding: 2px 1.5px 1.5px;
@@ -2243,7 +2240,7 @@ html, body {
 
 @media (min-width: 600px) {
   .palace-grid {
-    grid-template-rows: repeat(4, 178px);
+    grid-template-rows: repeat(4, minmax(168px, 1fr));
   }
   .chart-outer {
     padding: 20px 24px 20px 24px;
