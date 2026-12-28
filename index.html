@@ -2366,6 +2366,17 @@ html, body {
         <button class="transit-arrow" data-scroll="rowHour" type="button" aria-label="向右滚动">▷</button>
       </div>
     </section>
+
+    <!-- 底部大按钮快捷栏 (紫占 / 排盘 / 本命 / 年运 / 月运 / 日运 / 时运，唯一入口无冲突) -->
+    <footer class="bottom-bar">
+      <button id="btnBarZizhan" class="bottom-btn bottom-btn-zz" type="button">紫占</button>
+      <button id="btnQuickInput" class="bottom-btn bottom-btn-primary" type="button">排盘</button>
+      <button id="btnBarNatal" class="bottom-btn" data-bar-level="natal" type="button">本命</button>
+      <button id="btnBarYear" class="bottom-btn" data-bar-level="year" type="button">年运</button>
+      <button id="btnBarMonth" class="bottom-btn" data-bar-level="month" type="button">月运</button>
+      <button id="btnBarDay" class="bottom-btn" data-bar-level="day" type="button">日运</button>
+      <button id="btnBarHour" class="bottom-btn" data-bar-level="hour" type="button">时运</button>
+    </footer>
   </div>
 
   <!-- 弹窗：快捷排盘 -->
@@ -5512,29 +5523,6 @@ html, body {
 
     const selfLegendHtml = '<div class="self-legend">自化图示：<span class="lg-lu">→禄</span><span class="lg-quan">→权</span><span class="lg-ke">→科</span><span class="lg-ji">→忌</span></div>';
 
-    // 文墨经典 6 色层级/一键今运条 [本 | 限 | 年 | 月 | 日 | 时]
-    const lvlRankMap = { natal: 0, decadal: 1, year: 2, month: 3, day: 4, hour: 5 };
-    const curRank = lvlRankMap[t.level] || 0;
-    const barBtns = [
-      { key: 'natal', text: '本', rank: 0 },
-      { key: 'decadal', text: '限', rank: 1 },
-      { key: 'year', text: '年', rank: 2 },
-      { key: 'month', text: '月', rank: 3 },
-      { key: 'day', text: '日', rank: 4 },
-      { key: 'hour', text: '时', rank: 5 }
-    ];
-    const levelBarHtml = '<div class="wm-level-bar" id="wmLevelBar">'
-      + barBtns.map(b => {
-        const on = (b.rank === 0 ? curRank === 0 : curRank >= b.rank);
-        return '<button type="button" class="wm-lvl-btn lvl-' + b.key + (on ? ' active' : '') + '" data-qlevel="' + b.key + '">' + b.text + '</button>';
-      }).join('')
-      + '</div>';
-
-    const quickRowHtml = '<div class="center-quick-row">'
-      + '<button type="button" class="center-quick-btn is-zz" data-center-act="zizhan">紫占起盘</button>'
-      + '<button type="button" class="center-quick-btn is-paipan" data-center-act="paipan">快捷排盘</button>'
-      + '</div>';
-
     dom.centerContent.innerHTML = ''
       + '<div class="center-brand">'
       + '  <span class="brand-main">' + brandTitle + '</span>'
@@ -5560,8 +5548,6 @@ html, body {
       + '<div class="center-bottom-area">'
       +    statusLineHtml
       +    selfLegendHtml
-      +    levelBarHtml
-      +    quickRowHtml
       + '</div>';
   }
 
@@ -5885,6 +5871,11 @@ html, body {
     scrollActiveIntoView(dom.rowYear);
     scrollActiveIntoView(dom.rowMonth);
     scrollActiveIntoView(dom.rowHour);
+
+    // 同步底部大按钮栏 本命/年运/月运/日运/时运 激活态
+    document.querySelectorAll('.bottom-bar [data-bar-level]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.barLevel === sel.level);
+    });
   }
 
   function scrollActiveIntoView(container) {
@@ -6529,6 +6520,24 @@ html, body {
       openModal('modalSettings');
     });
 
+    // 底部大按钮快捷栏：紫占 / 排盘 / 本命 / 年运 / 月运 / 日运 / 时运
+    $('btnBarZizhan').addEventListener('click', () => {
+      state.editingRecordId = null;
+      populateInputModal(null, '紫占');
+      switchInputCalType('zizhan');
+      openModal('modalInput');
+    });
+    $('btnQuickInput').addEventListener('click', () => {
+      state.editingRecordId = null;
+      populateInputModal();
+      openModal('modalInput');
+    });
+    $('btnBarNatal').addEventListener('click', () => jumpToTodayLevel('natal'));
+    $('btnBarYear').addEventListener('click', () => jumpToTodayLevel('year'));
+    $('btnBarMonth').addEventListener('click', () => jumpToTodayLevel('month'));
+    $('btnBarDay').addEventListener('click', () => jumpToTodayLevel('day'));
+    $('btnBarHour').addEventListener('click', () => jumpToTodayLevel('hour'));
+
     // 点击十二宫：首次点击亮起该宫宫干四化白字彩框与三方四正；再次点击同一宫格立即取消变回原样
     dom.palaceGrid.addEventListener('click', e => {
       const cell = e.target.closest('.palace-cell');
@@ -6544,36 +6553,8 @@ html, body {
       }
     });
 
-    // 中宫快捷按钮 ([紫占起盘] / [快捷排盘]) + [本|限|年|月|日|时] 六色运限条 (轻点中宫空白处可熄灭宫位四化亮色)
+    // 中宫微调按钮 (日↑/日↓/天盘▽/时↑/时↓)；轻点中宫空白处可熄灭宫位四化亮色
     dom.centerContent.addEventListener('click', e => {
-      const actBtn = e.target.closest('[data-center-act]');
-      if (actBtn) {
-        const act = actBtn.dataset.centerAct;
-        state.editingRecordId = null;
-        if (act === 'zizhan') {
-          populateInputModal(null, '紫占');
-          switchInputCalType('zizhan');
-        } else {
-          populateInputModal();
-        }
-        openModal('modalInput');
-        return;
-      }
-      const lvlBtn = e.target.closest('.wm-lvl-btn');
-      if (lvlBtn) {
-        const targetLvl = lvlBtn.dataset.qlevel;
-        // 若当前在本命盘直接点 限/年/月/日/时 -> 一键定位到今日对应运限；
-        // 若已在运限中点击更低或更高层级 -> 在当前已选日期基础上展开/收起（若想重置回今日可点常用功能或点本后再点）
-        if (targetLvl === 'natal' || state.transitSelection.level === 'natal') {
-          jumpToTodayLevel(targetLvl);
-        } else {
-          state.transitSelection.level = targetLvl;
-          state.transit = Z.computeTransit(state.chart, state.transitSelection);
-          syncSelectedBranchToTransit();
-          renderAll();
-        }
-        return;
-      }
       const btn = e.target.closest('.step-btn');
       if (btn) {
         handleCenterStep(btn.dataset.step);
