@@ -164,13 +164,13 @@ html, body {
   overflow: visible;
 }
 
-/* 4x4 十二宫格 */
+/* 4x4 十二宫格 (固定等高行：彻底杜绝本命/流年/时运切换时盘面变长变短) */
 .palace-grid {
   flex: 1 1 auto;
   width: 100%;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: repeat(4, minmax(126px, 1fr));
+  grid-template-rows: repeat(4, 178px);
   border-top: 1px solid var(--border-grid);
   border-left: 1px solid var(--border-grid);
   background: #ffffff;
@@ -189,6 +189,8 @@ html, body {
   cursor: pointer;
   transition: background-color 0.12s ease;
   min-width: 0;
+  min-height: 0;
+  height: 100%;
   overflow: hidden;
 }
 
@@ -220,6 +222,7 @@ html, body {
   align-items: flex-start;
   gap: 0px;
   width: 100%;
+  min-height: 0;
   overflow: hidden;
 }
 
@@ -279,7 +282,7 @@ html, body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1px;
+  gap: 0.5px;
   margin-top: 1px;
 }
 
@@ -287,11 +290,11 @@ html, body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 12.5px;
-  height: 12.5px;
+  min-width: 13.5px;
+  height: 13.5px;
   padding: 0 1px;
   border-radius: 2px;
-  font-size: clamp(8.5px, 2.05vw, 10.2px);
+  font-size: clamp(9.5px, 2.45vw, 11.4px);
   font-weight: 500;
   color: #ffffff;
   line-height: 1;
@@ -425,14 +428,16 @@ html, body {
   white-space: nowrap;
 }
 
-/* ---------- 宫内底部：三栏固定三行高度 (神煞 | 运限叠宫名 | 长生与干支) ---------- */
+/* ---------- 宫内底部：三栏固定像素高度 (确保每行 流年/小限 严格处于同一水平线，不受 长生/养 等字数差异影响) ---------- */
 .palace-foot {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 2px;
   margin-top: 1px;
-  min-height: 36px;
+  height: 52px;
+  min-height: 52px;
+  flex: 0 0 52px;
 }
 
 .foot-left {
@@ -534,6 +539,7 @@ html, body {
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
+  height: 100%;
   line-height: 1.05;
 }
 
@@ -561,6 +567,8 @@ html, body {
   position: relative;
   background: #ffffff;
   overflow: hidden;
+  min-height: 0;
+  height: 100%;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -2059,7 +2067,7 @@ html, body {
     padding: 12px 13px 12px 13px;
   }
   .palace-grid {
-    grid-template-rows: repeat(4, minmax(104px, 1fr));
+    grid-template-rows: repeat(4, 138px);
   }
   .palace-cell {
     padding: 2px 1.5px 1.5px;
@@ -2079,9 +2087,10 @@ html, body {
     min-height: 8.5px;
   }
   .sh-badge {
-    min-width: 10.8px;
-    height: 10.8px;
-    font-size: 8px;
+    min-width: 11px;
+    height: 11.5px;
+    padding: 0 0.5px;
+    font-size: 9.8px;
   }
   .v-tstar {
     font-size: 8.2px;
@@ -2099,7 +2108,9 @@ html, body {
     margin-top: 1px;
   }
   .palace-foot {
-    min-height: 32px;
+    height: 44px;
+    min-height: 44px;
+    flex: 0 0 44px;
   }
   .foot-left {
     font-size: 7.6px;
@@ -2232,7 +2243,7 @@ html, body {
 
 @media (min-width: 600px) {
   .palace-grid {
-    grid-template-rows: repeat(4, minmax(154px, 1fr));
+    grid-template-rows: repeat(4, 178px);
   }
   .chart-outer {
     padding: 20px 24px 20px 24px;
