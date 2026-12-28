@@ -4594,6 +4594,8 @@ html, body {
     SIHUA_SCHOOLS,
     SIHUA_LABELS,
     DIRECTION_NAMES,
+    JIANGQIAN_12,
+    SUIQIAN_12,
     buildChart,
     getPalaceFlyingSihua,
     computeTransit,
@@ -5360,13 +5362,27 @@ html, body {
       }
       midHtml += '</div>';
 
-      // 3. 底部三栏 (固定三行高度：本命盘显示大限岁数+宫名；运限盘原位切换为 月/日/年/大 叠宫名，零高度跳动)
+      // 3. 底部三栏 (固定高度：博士十二神固定随生年禄存；将前/岁前十二神依文墨天机规则随大限/流年地支动态切换)
       let footHtml = '<div class="palace-foot">';
       if (state.settings.showMinorStars) {
+        let curJiang = p.jiangQian;
+        let curSui = p.suiQian;
+        if (isTransitActive) {
+          let activeBranch = chart.yearBranch;
+          if (transit.level === 'decadal' && transit.decadal) {
+            activeBranch = transit.decadal.branch;
+          } else if (transit.year) {
+            activeBranch = transit.year.branch;
+          }
+          const jiangStartMap = [0, 9, 6, 3, 0, 9, 6, 3, 0, 9, 6, 3];
+          const jStart = jiangStartMap[activeBranch];
+          curJiang = Z.JIANGQIAN_12[(b - jStart + 12) % 12];
+          curSui = Z.SUIQIAN_12[(b - activeBranch + 12) % 12];
+        }
         footHtml += '<div class="foot-left">'
           + '<span class="god-boshi">' + p.boShi + '</span>'
-          + '<span class="god-jiang">' + p.jiangQian + '</span>'
-          + '<span class="god-sui">' + p.suiQian + '</span>'
+          + '<span class="god-jiang">' + curJiang + '</span>'
+          + '<span class="god-sui">' + curSui + '</span>'
           + '</div>';
       } else {
         footHtml += '<div class="foot-left"></div>';
