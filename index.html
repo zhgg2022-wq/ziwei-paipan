@@ -5539,6 +5539,24 @@ html, body {
 
     const selfLegendHtml = '<div class="self-legend">自化图示：<span class="lg-lu">→禄</span><span class="lg-quan">→权</span><span class="lg-ke">→科</span><span class="lg-ji">→忌</span></div>';
 
+    // 恢复文墨经典 6 色层级指示/切换条 [本 | 限 | 年 | 月 | 日 | 时]（清晰对照限运颜色）
+    const lvlRankMap = { natal: 0, decadal: 1, year: 2, month: 3, day: 4, hour: 5 };
+    const curRank = lvlRankMap[t.level] || 0;
+    const barBtns = [
+      { key: 'natal', text: '本', rank: 0 },
+      { key: 'decadal', text: '限', rank: 1 },
+      { key: 'year', text: '年', rank: 2 },
+      { key: 'month', text: '月', rank: 3 },
+      { key: 'day', text: '日', rank: 4 },
+      { key: 'hour', text: '时', rank: 5 }
+    ];
+    const levelBarHtml = '<div class="wm-level-bar" id="wmLevelBar">'
+      + barBtns.map(b => {
+        const on = (b.rank === 0 ? curRank === 0 : curRank >= b.rank);
+        return '<button type="button" class="wm-lvl-btn lvl-' + b.key + (on ? ' active' : '') + '" data-qlevel="' + b.key + '">' + b.text + '</button>';
+      }).join('')
+      + '</div>';
+
     dom.centerContent.innerHTML = ''
       + '<div class="center-brand">'
       + '  <span class="brand-main">' + brandTitle + '</span>'
@@ -5564,6 +5582,7 @@ html, body {
       + '<div class="center-bottom-area">'
       +    statusLineHtml
       +    selfLegendHtml
+      +    levelBarHtml
       + '</div>';
   }
 
@@ -6569,8 +6588,21 @@ html, body {
       }
     });
 
-    // 中宫微调按钮 (日↑/日↓/天盘▽/时↑/时↓)；轻点中宫空白处可熄灭宫位四化亮色
+    // 中宫微调按钮 (日↑/日↓/天盘▽/时↑/时↓) + [本|限|年|月|日|时] 六色层级指示/切换条；轻点中宫空白处可熄灭宫位四化亮色
     dom.centerContent.addEventListener('click', e => {
+      const lvlBtn = e.target.closest('.wm-lvl-btn');
+      if (lvlBtn) {
+        const targetLvl = lvlBtn.dataset.qlevel;
+        if (targetLvl === 'natal' || state.transitSelection.level === 'natal') {
+          jumpToTodayLevel(targetLvl);
+        } else {
+          state.transitSelection.level = targetLvl;
+          state.transit = Z.computeTransit(state.chart, state.transitSelection);
+          syncSelectedBranchToTransit();
+          renderAll();
+        }
+        return;
+      }
       const btn = e.target.closest('.step-btn');
       if (btn) {
         handleCenterStep(btn.dataset.step);
