@@ -1947,9 +1947,9 @@ html, body {
 
 .wm-rec-footer {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-  padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  padding: 8px 8px calc(10px + env(safe-area-inset-bottom, 0px));
   background: #e5e7eb;
   border-top: 1px solid #d4d7de;
   flex-shrink: 0;
@@ -1960,11 +1960,38 @@ html, body {
   background: #f7f8fa;
   color: #1877f2;
   border-radius: 6px;
-  padding: 8px 4px;
-  font-size: 13.5px;
+  padding: 8px 2px;
+  font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
   font-family: inherit;
+  white-space: nowrap;
+}
+
+.wm-foot-btn.wm-foot-default {
+  color: #b45309;
+  border-color: #f3d28f;
+  background: #fffbeb;
+}
+
+.wm-foot-btn.wm-foot-default.is-on {
+  color: #ffffff;
+  border-color: #d97706;
+  background: #d97706;
+}
+
+.wm-default-badge {
+  display: inline-block;
+  margin-right: 3px;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: #fef3c7;
+  border: 1px solid #f59e0b;
+  color: #b45309;
+  font-size: 9.5px;
+  line-height: 1.25;
+  vertical-align: middle;
+  font-weight: 600;
 }
 
 .wm-foot-btn:active {
@@ -2672,9 +2699,10 @@ html, body {
         </div>
       </div>
       <div class="wm-rec-footer">
-        <button type="button" class="wm-foot-btn" id="btnRecAdd">＋ 添加</button>
-        <button type="button" class="wm-foot-btn" id="btnRecEdit">✎ 修改</button>
-        <button type="button" class="wm-foot-btn" id="btnRecDel">✕ 删除</button>
+        <button type="button" class="wm-foot-btn" id="btnRecAdd">＋添加</button>
+        <button type="button" class="wm-foot-btn" id="btnRecEdit">✎修改</button>
+        <button type="button" class="wm-foot-btn wm-foot-default" id="btnRecDefault">★默认</button>
+        <button type="button" class="wm-foot-btn" id="btnRecDel">✕删除</button>
         <button type="button" class="wm-foot-btn wm-foot-primary" id="btnRecOpen">排盘</button>
       </div>
     </div>
@@ -5098,6 +5126,15 @@ html, body {
       const mergedRecs = Array.from(map.values());
       saveRecords(mergedRecs);
       populateGroupSelect();
+      if (!userManuallyChangedChart) {
+        const cloudDef = getDefaultRecord(mergedRecs);
+        if (cloudDef && String(cloudDef.id) !== String(activeLoadedRecordId || '')) {
+          applyRecordInput(cloudDef);
+          activeLoadedRecordId = cloudDef.id;
+          state.selectedBranch = null;
+          recompute(false);
+        }
+      }
       if (!$('modalRecords').classList.contains('hidden')) renderRecordsModal();
       const msg = '同步完成：共 ' + mergedRecs.length + ' 条命例' + (localOnly.length ? ('（已上传本机 ' + localOnly.length + ' 条）') : '');
       setZwAuthMsg('zwAuthInMsg', msg, 'ok');
@@ -6344,7 +6381,10 @@ html, body {
     }).join('');
   }
 
-  function loadRecordIntoChart(rec) {
+  let userManuallyChangedChart = false;
+  let activeLoadedRecordId = null;
+
+  function applyRecordInput(rec) {
     if (!rec) return;
     state.input = {
       name: rec.name || '匿名',
@@ -6361,6 +6401,33 @@ html, body {
       customMingBranch: rec.customMingBranch,
       zizhan: rec.zizhan
     };
+  }
+
+  function getDefaultRecord(records) {
+    const list = records || loadRecords();
+    const defId = state.settings && state.settings.defaultRecordId;
+    if (defId) {
+      const hit = list.find(r => String(r.id) === String(defId));
+      if (hit) return hit;
+    }
+    return list.find(r => r && r.isDefault === true) || null;
+  }
+
+  function updateDefaultRecBtn() {
+    const btn = $('btnRecDefault');
+    if (!btn) return;
+    const defRec = getDefaultRecord();
+    const isSelDef = !!(defRec && state.selectedRecordId && String(defRec.id) === String(state.selectedRecordId));
+    btn.classList.toggle('is-on', isSelDef);
+    btn.textContent = isSelDef ? '★已默认' : '★默认';
+    btn.title = isSelDef ? '点击取消默认启动显示' : '设为打开软件时默认显示的命盘';
+  }
+
+  function loadRecordIntoChart(rec) {
+    if (!rec) return;
+    userManuallyChangedChart = true;
+    activeLoadedRecordId = rec.id || null;
+    applyRecordInput(rec);
     state.selectedBranch = null;
     recompute(false);
     closeModal('modalRecords');
@@ -6391,6 +6458,7 @@ html, body {
     if (!list.length) {
       state.selectedRecordId = null;
       dom.recordsList.innerHTML = '<tr class="wm-rec-empty"><td colspan="4">当前分组暂无命例，可点击「＋ 添加」或「存当前盘」</td></tr>';
+      updateDefaultRecBtn();
       return;
     }
 
@@ -6398,19 +6466,23 @@ html, body {
       state.selectedRecordId = list[0].id;
     }
 
+    const defRec = getDefaultRecord(allRecords);
+    const defId = defRec ? String(defRec.id) : '';
     dom.recordsList.innerHTML = list.map(r => {
       const g = r.gender === 'M' ? '男' : '女';
       const birth = formatRecordBirth(r);
       const grp = getRecordGroup(r);
       const noteDisplay = r.note ? r.note : (state.activeGroup === '全部' ? grp : '无');
       const selCls = (r.id === state.selectedRecordId) ? ' class="is-selected"' : '';
+      const defTag = (defId && String(r.id) === defId) ? '<span class="wm-default-badge" title="默认启动命盘">★</span>' : '';
       return '<tr data-rid="' + escapeHtml(r.id) + '"' + selCls + '>'
-        + '<td>' + escapeHtml(r.name || '匿名') + '</td>'
+        + '<td>' + defTag + escapeHtml(r.name || '匿名') + '</td>'
         + '<td>' + g + '</td>'
         + '<td>' + escapeHtml(birth) + '</td>'
         + '<td>' + escapeHtml(noteDisplay) + '</td>'
         + '</tr>';
     }).join('');
+    updateDefaultRecBtn();
   }
 
   function syncSettingsUI() {
@@ -7137,6 +7209,7 @@ html, body {
       state.selectedRecordId = tr.dataset.rid;
       dom.recordsList.querySelectorAll('tr').forEach(r => r.classList.remove('is-selected'));
       tr.classList.add('is-selected');
+      updateDefaultRecBtn();
     });
 
     dom.recordsList.addEventListener('dblclick', e => {
@@ -7165,6 +7238,38 @@ html, body {
       openModal('modalInput');
     });
 
+    $('btnRecDefault').addEventListener('click', () => {
+      if (!state.selectedRecordId) {
+        showToast('请先选中一条命例');
+        return;
+      }
+      const selId = String(state.selectedRecordId);
+      const records = loadRecords();
+      const curDef = getDefaultRecord(records);
+      const turningOff = !!(curDef && String(curDef.id) === selId);
+      const changed = [];
+      const updated = records.map(r => {
+        const shouldDef = !turningOff && String(r.id) === selId;
+        if (Boolean(r.isDefault) !== shouldDef) {
+          const next = Object.assign({}, r, { isDefault: shouldDef });
+          changed.push(next);
+          return next;
+        }
+        return r;
+      });
+      saveRecords(updated);
+      if (changed.length) pushCloudRecordsBulk(changed);
+      state.settings.defaultRecordId = turningOff ? '' : selId;
+      saveSettings();
+      renderRecordsModal();
+      const target = updated.find(r => String(r.id) === selId);
+      if (turningOff) {
+        showToast('已取消默认启动命盘');
+      } else {
+        showToast('已设为默认启动显示：' + (target ? (target.name || '匿名') : '该命例'));
+      }
+    });
+
     $('btnRecDel').addEventListener('click', () => {
       if (!state.selectedRecordId) {
         showToast('请先选中要删除的命例');
@@ -7173,6 +7278,10 @@ html, body {
       const delId = state.selectedRecordId;
       const records = loadRecords().filter(r => r.id !== delId);
       saveRecords(records);
+      if (state.settings && String(state.settings.defaultRecordId || '') === String(delId)) {
+        state.settings.defaultRecordId = '';
+        saveSettings();
+      }
       if (C && C.isLoggedIn()) C.deleteRecord('ziwei', delId).catch(() => { /* ignore */ });
       state.selectedRecordId = null;
       renderRecordsModal();
@@ -7338,6 +7447,11 @@ html, body {
     });
 
     loadSettings();
+    const startupDef = getDefaultRecord();
+    if (startupDef) {
+      applyRecordInput(startupDef);
+      activeLoadedRecordId = startupDef.id;
+    }
     initLunarDropdowns();
     populateGroupSelect();
     bindEvents();
