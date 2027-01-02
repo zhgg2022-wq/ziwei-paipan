@@ -33,6 +33,7 @@
   --palace-name: #c42828;
   --boshi-color: #15848c;
   --shen-color: #c42828;
+  --laiyin-color: #b45309;
 
   /* 自化箭头与按四化分色 */
   --sihua-lu: #28a03e;        /* 禄：绿 */
@@ -373,13 +374,19 @@ html, body {
   min-height: 18px;
 }
 
-.shen-pill {
+.palace-corner-pills {
   position: absolute;
   right: 0;
   top: -8px;
-  border: 1px solid var(--shen-color);
-  color: var(--shen-color);
-  background: #ffffff;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 2px;
+  z-index: 2;
+}
+
+.shen-pill,
+.laiyin-pill {
   border-radius: 3px;
   font-size: clamp(8px, 1.95vw, 9.5px);
   line-height: 1.02;
@@ -387,7 +394,17 @@ html, body {
   writing-mode: vertical-rl;
   text-orientation: upright;
   font-weight: 600;
-  z-index: 2;
+  background: #ffffff;
+}
+
+.shen-pill {
+  border: 1px solid var(--shen-color);
+  color: var(--shen-color);
+}
+
+.laiyin-pill {
+  border: 1px solid var(--laiyin-color);
+  color: var(--laiyin-color);
 }
 
 /* 流年/运限盘内「小限」方框标记 (严格参考文墨天机：置于年/大宫名正上方、绝对定位零高度跳动) */
@@ -3802,6 +3819,15 @@ html, body {
     const shenZhu = SHENZHU_MAP[yearBranch];
     const ziDouJun = mod12(0 - (effLunarMonth - 1) + hourBranch);
 
+    // 来因宫：宫干同生年天干，依正统/文墨天机规则仅取寅~亥十宫（子丑不作来因宫）
+    let laiYinBranch = -1;
+    for (let b = 2; b < 12; b++) {
+      if (palaceStems[b] === yearStem) {
+        laiYinBranch = b;
+        break;
+      }
+    }
+
     // 初始化十二宫 (索引 0=子 .. 11=亥)
     const palaces = [];
     for (let b = 0; b < 12; b++) {
@@ -3818,6 +3844,7 @@ html, body {
         palaceIndex: pIdx, // 0=命宫 .. 11=父母
         isMing: b === mingBranch,
         isShen: b === shenBranch,
+        isLaiYin: b === laiYinBranch,
         direction: DIRECTION_NAMES[b],
         stars: [], // { name, group: 'major'|'lucky'|'peach'|'malefic'|'minor', brightness, natalSihua: null|0..3 }
         changSheng: '',
@@ -4122,6 +4149,7 @@ html, body {
       mingBranch: mingBranch,
       tianMingBranch: tianMingBranch,
       shenBranch: shenBranch,
+      laiYinBranch: laiYinBranch,
       mingZhu: mingZhu,
       shenZhu: shenZhu,
       ziDouJun: ziDouJun,
@@ -5374,8 +5402,15 @@ html, body {
       const isTransitActive = (transit.level !== 'natal');
       let midHtml = '<div class="palace-mid">';
       if (!isTransitActive) {
-        if (p.isShen) {
-          midHtml += '<span class="shen-pill">身宫</span>';
+        if (p.isShen || p.isLaiYin) {
+          midHtml += '<div class="palace-corner-pills">';
+          if (p.isLaiYin) {
+            midHtml += '<span class="laiyin-pill" title="来因宫（宫干同生年天干）">来因</span>';
+          }
+          if (p.isShen) {
+            midHtml += '<span class="shen-pill">身宫</span>';
+          }
+          midHtml += '</div>';
         }
         midHtml += '<div class="ages-text">流年:' + p.liuNianAges.join(',') + '</div>';
         midHtml += '<div class="ages-text">小限:' + p.xiaoXianAges.join(',') + '</div>';
@@ -5996,7 +6031,7 @@ html, body {
         ...p.selfIn.map(x => '视同自化' + x.label + '(' + x.star + ')')
       ].join(' ');
       const tLabels = ov.labels.map(l => l.text).join('/');
-      lines.push(p.name + '[' + p.ganZhi + (p.isShen ? '·身' : '') + ' ' + p.decadalStart + '~' + p.decadalEnd + ']'
+      lines.push(p.name + '[' + p.ganZhi + (p.isShen ? '·身' : '') + (p.isLaiYin ? '·来因' : '') + ' ' + p.decadalStart + '~' + p.decadalEnd + ']'
         + (tLabels ? '<' + tLabels + '>' : '') + '：' + (mainStars || '空宫') + (selfStr ? ' | ' + selfStr : ''));
     }
     return lines.join('\n');
